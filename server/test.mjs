@@ -1,14 +1,14 @@
-// Test mot den driftsatta servern (frostline.8bitcat.io): provar hela kontraktet med påhittade spelare – hej, vänkod,
+// Test mot den driftsatta servern (pixelzoo.8bitcat.io): provar hela kontraktet med påhittade spelare – hej, vänkod,
 // lägg till/ta bort vän, felen, dagens storfisk, placering, vänlistan, vänpush-planen (via /test/van och /test/dagens, som
 // inte skickar något), kom-tillbaka-planen vid olika tider, Apples svar för en påhittad pushkod (BadDeviceToken =
-// nyckeln och JWT:n godtas) och städning. Nyckeln läses ur C:/Users/palss/.secrets/frostline-test.txt och skrivs aldrig ut.
+// nyckeln och JWT:n godtas) och städning. Nyckeln läses ur C:/Users/palss/.secrets/pixelzoo-test.txt och skrivs aldrig ut.
 //   node server/test.mjs
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { ADJ, VAXT, namnAvKod, namnText } from './src/namn.js';
 
-const URL = process.env.PP_SERVER || 'https://frostline.8bitcat.io';
-const nyckel = fs.readFileSync('C:/Users/palss/.secrets/frostline-test.txt', 'utf8').trim();
+const URL = process.env.PP_SERVER || 'https://pixelzoo.8bitcat.io';
+const nyckel = fs.readFileSync('C:/Users/palss/.secrets/pixelzoo-test.txt', 'utf8').trim();
 const post = async (p, body) => { const r = await fetch(URL + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); return { status: r.status, ...(await r.json()) }; };
 let fel = 0;
 const check = (ok, what) => { console.log((ok ? 'OK   ' : 'FEL  ') + what); if (!ok) fel++; };
@@ -49,43 +49,43 @@ try {
   check((await post('/van', { id: A.id, kod: A.kod })).fel === 'egen_kod', 'van: egen kod → egen_kod');
   r = await post('/test/van', { nyckel, id: A.id, kod: C.kod.toLowerCase() });
   check(r.ok && r.van.kod === C.kod && lika(r.van.namn, C.namn) && r.ny === true, 'van: A lägger till C (små bokstäver går bra)');
-  check(r.push.length === 1 && r.push[0].kod === C.kod && r.push[0].text === `${namnText(A.namn, 'sv')} lade till dig som vän i Frostline Angler. 🎣`, `van: C får pushen «${r.push?.[0]?.text}»`);
+  check(r.push.length === 1 && r.push[0].kod === C.kod && r.push[0].text === `${namnText(A.namn, 'sv')} lade till dig som vän i Pixel Zoo. 🦁`, `van: C får pushen «${r.push?.[0]?.text}»`);
   r = await post('/test/van', { nyckel, id: A.id, kod: C.kod });
   check(r.ok && r.ny === false && r.push.length === 0, 'van: samma vän igen → ok, ingen ny push');
   r = await post('/test/van', { nyckel, id: A.id, kod: B.kod });
   check(r.ok && r.push.length === 0, 'van: A lägger till B, natt hos B → ingen push');
   r = await post('/test/van', { nyckel, id: B.id, kod: C.kod });
-  check(r.ok && r.push.length === 1 && r.push[0].text === `${namnText(B.namn, 'sv')} lade till dig som vän i Frostline Angler. 🎣`, 'van: B lägger till C, pushen på mottagarens språk');
+  check(r.ok && r.push.length === 1 && r.push[0].text === `${namnText(B.namn, 'sv')} lade till dig som vän i Pixel Zoo. 🦁`, 'van: B lägger till C, pushen på mottagarens språk');
   check((await post('/test/van', { nyckel: 'fel', id: A.id, kod: B.kod })).status === 403, 'fel testnyckel nekas');
 
-  // ---------- dagens storfisk (t = gram, h = art) ----------
-  check((await post('/dagens', { id: A.id, dag: DAG - 2, t: 100, h: 0, s: 3 })).fel === 'dag', 'dagens: för gammal dag nekas');
-  check((await post('/dagens', { id: A.id, dag: DAG + 2, t: 100, h: 0, s: 3 })).fel === 'dag', 'dagens: framtida dag nekas');
-  check((await post('/dagens', { id: A.id, dag: DAG, t: 3, h: 0, s: 3 })).fel === 'resultat', 'dagens: 3 gram nekas');
-  check((await post('/dagens', { id: A.id, dag: DAG, t: 100, h: 0, s: 4 })).fel === 'resultat', 'dagens: 4 stjärnor nekas');
-  check((await post('/dagens', { id: A.id, dag: DAG, t: 500, h: 60, s: 1 })).fel === 'resultat', 'dagens: okänd art nekas');
+  // ---------- dagens besökare (t = besökare, h = nivå, s = stjärnor) ----------
+  check((await post('/dagens', { id: A.id, dag: DAG - 2, t: 100, h: 1, s: 3 })).fel === 'dag', 'dagens: för gammal dag nekas');
+  check((await post('/dagens', { id: A.id, dag: DAG + 2, t: 100, h: 1, s: 3 })).fel === 'dag', 'dagens: framtida dag nekas');
+  check((await post('/dagens', { id: A.id, dag: DAG, t: 3, h: 1, s: 3 })).fel === 'resultat', 'dagens: 3 besökare nekas');
+  check((await post('/dagens', { id: A.id, dag: DAG, t: 100, h: 1, s: 6 })).fel === 'resultat', 'dagens: 6 stjärnor nekas');
+  check((await post('/dagens', { id: A.id, dag: DAG, t: 500, h: 21, s: 1 })).fel === 'resultat', 'dagens: nivå 21 nekas');
   r = await post('/test/dagens', { nyckel, id: A.id, dag: DAG - 1, t: 4210, h: 18, s: 2 });
   check(r.ok && r.plats === 1 && r.ny === true, 'dagens: A fiskar i går, plats 1');
-  check(r.push.length === 1 && r.push[0].kod === C.kod && /^.+ drog just upp en .+ på 4,21 kg\. Kan du slå det\?$/.test(r.push[0].text) && r.push[0].text.startsWith(namnText(A.namn, 'sv')), `dagens: bara C får push (natt hos B): «${r.push?.[0]?.text}»`);
-  r = await post('/test/dagens', { nyckel, id: A.id, dag: DAG, t: 950, h: 0, s: 3 });
+  check(r.push.length === 1 && r.push[0].kod === C.kod && /^.+s zoo har redan 4210 besökare i dag\. Hur går det för ditt\?$/.test(r.push[0].text) && r.push[0].text.startsWith(namnText(A.namn, 'sv')), `dagens: bara C får push (natt hos B): «${r.push?.[0]?.text}»`);
+  r = await post('/test/dagens', { nyckel, id: A.id, dag: DAG, t: 950, h: 3, s: 3 });
   check(r.ok && r.plats === 1 && r.push.length === 0, 'dagens: A fiskar i dag – C har redan fått dagens enda vänpush, natt hos B → ingen push');
-  r = await post('/test/dagens', { nyckel, id: A.id, dag: DAG, t: 100, h: 0, s: 1 });
-  check(r.ok && r.ny === false && r.dagens.t === 950 && r.push.length === 0, 'dagens: en mindre fisk ändrar inget');
-  r = await post('/test/dagens', { nyckel, id: A.id, dag: DAG, t: 1200, h: 0, s: 3 });
-  check(r.ok && r.ny === false && r.dagens.t === 1200 && r.push.length === 0, 'dagens: en större fisk ersätter, ingen ny push');
+  r = await post('/test/dagens', { nyckel, id: A.id, dag: DAG, t: 100, h: 3, s: 1 });
+  check(r.ok && r.ny === false && r.dagens.t === 950 && r.push.length === 0, 'dagens: färre besökare ändrar inget');
+  r = await post('/test/dagens', { nyckel, id: A.id, dag: DAG, t: 1200, h: 3, s: 3 });
+  check(r.ok && r.ny === false && r.dagens.t === 1200 && r.push.length === 0, 'dagens: fler besökare ersätter, ingen ny push');
   await post('/hej', { id: B.id, lang: 'en', tz: TZ_DAG });   // nu är det dag hos B (pushkoden ligger kvar)
-  r = await post('/test/dagens', { nyckel, id: C.id, dag: DAG, t: 2500, h: 0, s: 3 });
-  check(r.ok && r.plats === 1 && r.push.length === 1 && r.push[0].kod === B.kod && r.push[0].text === `${namnText(C.namn, 'en')} just landed a perch of 2.50 kg. Can you beat that?`, `dagens: C fiskar, B får push på engelska (A har fiskat och saknar pushkod): «${r.push?.[0]?.text}»`);
-  r = await post('/test/dagens', { nyckel, id: B.id, dag: DAG, t: 1500, h: 0, s: 3 });
+  r = await post('/test/dagens', { nyckel, id: C.id, dag: DAG, t: 2500, h: 3, s: 3 });
+  check(r.ok && r.plats === 1 && r.push.length === 1 && r.push[0].kod === B.kod && r.push[0].text === `${namnText(C.namn, 'en')}'s zoo already has 2500 visitors today. How is yours doing?`, `dagens: C fiskar, B får push på engelska (A har fiskat och saknar pushkod): «${r.push?.[0]?.text}»`);
+  r = await post('/test/dagens', { nyckel, id: B.id, dag: DAG, t: 1500, h: 3, s: 3 });
   check(r.ok && r.plats === 2 && r.push.length === 0, 'dagens: B drar 1,5 kg → plats 2, ingen push (alla vänner har fiskat)');
-  r = await post('/dagens', { id: E.id, dag: DAG, t: 100000, h: 59, s: 1 });
+  r = await post('/dagens', { id: E.id, dag: DAG, t: 100000, h: 20, s: 1 });
   check(r.ok && r.plats === 1, 'dagens (riktiga adressen): spelare utan vänner får plats 1');
 
   // ---------- vänlistan ----------
   r = await post('/vanner', { id: A.id, dag: DAG });
   check(r.ok && r.kod === A.kod && lika(r.namn, A.namn) && r.svit === 2 && r.dagens.t === 1200, 'vanner: A ser sin kod, sitt namn, sin svit (2) och sitt resultat');
   check(r.vanner.length === 2 && r.vanner[0].kod === C.kod && r.vanner[1].kod === B.kod, 'vanner: största först (C 2,5 kg, B 1,5 kg)');
-  check(lika(r.vanner[0], { kod: C.kod, namn: C.namn, inne: true, dagens: { t: 2500, h: 0, s: 3 }, svit: 1 }), 'vanner: raden har kod, namn, inne, dagens och svit');
+  check(lika(r.vanner[0], { kod: C.kod, namn: C.namn, inne: true, dagens: { t: 2500, h: 3, s: 3 }, svit: 1 }), 'vanner: raden har kod, namn, inne, dagens och svit');
   r = await post('/vanner', { id: B.id, dag: DAG + 1 });
   check(r.vanner.length === 2 && r.vanner.every((v) => v.dagens === null) && r.vanner.find((v) => v.kod === A.kod).svit === 2 && r.svit === 1, 'vanner i morgon: ingen har fiskat, sviten räknas från i går (A 2, B 1)');
 

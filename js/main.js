@@ -134,17 +134,17 @@ rt.hand.ljud = (n) => play(n);
 rt.hand.toast = (s) => G.toast(t(s));
 rt.hand.onArt = (art, kalla, ny) => {
   save.stat.djur = (save.stat.djur || 0) + 1;
-  if (kalla === 'rop') { save.stat.rop = (save.stat.rop || 0) + 1; save.dag.rop = (save.dag.rop || 0) + 1; if (save.stat.rop === 1) st8('forsta_vinst'); }
+  if (kalla === 'rop') { save.stat.rop = (save.stat.rop || 0) + 1; if (save.stat.rop === 1) st8('forsta_vinst'); }
   if (ny) { G.st8Once('art_' + art); const n = Object.keys(save.kand).length; if (n === 5 || n === 10 || n === 20) G.st8Once('arter_' + n); }
   play('djur_kommer', { delay: 0.2 });
   G.visaSnart('nytt', { art, ny, kalla });
   if (ny && ART[art].rar >= 2) happyMoment('art', save.days.length);
 };
 rt.hand.onAgg = (art, kalla) => { play('agg_spricker'); G.toast(kalla === 'avel' ? t('Ett ägg! Det ligger i Kläckeriet.') : t('Ägget ligger i Kläckeriet.')); save.dag.agg = (save.dag.agg || 0) + 1; };
-rt.hand.onKlack = () => { save.dag.klack = (save.dag.klack || 0) + 1; };
+rt.hand.onKlack = () => {};
 rt.hand.onNiva = (n) => { play('nivaupp'); G.st8Once('niva_' + n); G.visaSnart('niva', n); };
 rt.hand.onUnge = (e) => { G.toast(t('En unge föddes hos {0}!', t(ART[e.art].namn))); play('djur_' + e.art, { reserv: 'belonning' }); };
-rt.hand.onSale = () => { save.dag.salj = (save.dag.salj || 0) + 1; };
+rt.hand.onSale = () => {};
 
 resize();
 window.addEventListener('resize', resize);
@@ -160,7 +160,7 @@ function ritaStart(g, dt) {
   dim(g, 0.25);
   const cx = ui.W >> 1;
   // loggan
-  const lo = spr('app', 'logga', 0), z = Math.max(1, Math.min(3, Math.floor((ui.W - 40) / lo.w)));
+  const lo = spr('app', 'logga', 0), z = 1;
   const ly = Math.round(ui.H * 0.16 + Math.sin(startT * 1.4) * 2);
   g.drawImage(lo.c, Math.round(cx - (lo.w * z) / 2), ly, lo.w * z, lo.h * z);
   // ett djur som promenerar under loggan

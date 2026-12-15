@@ -36,6 +36,13 @@ function djurRuta(g, art, x, y, w, h, z = 1, f = 0, dold = false) {
   if (z === 1) blit(g, s, sx, sy); else g.drawImage(s.c, sx, sy, s.w * z, s.h * z);
   g.restore();
 }
+// en byggnad i en ruta i 1× (aldrig halvskalad): klipps till rutan; höga motiv visar överdelen
+function byggRuta(g, id, x, y, w, h) {
+  const s = spr('bygg', id, 0);
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  blit(g, s, Math.round(x + w / 2 - s.w / 2), s.h <= h ? y + h - s.h : y);
+  g.restore();
+}
 const dagNr = () => Math.floor((Date.now() - Date.UTC(2026, 11, 1)) / 864e5);
 
 // ---------- dagens uppdrag ----------
@@ -83,11 +90,7 @@ const DRAW = {
         text(g, fit(t(MARK[id].namn), cw - 4, 'small'), cx + cw / 2, cy + 30, { font: 'small', align: 'center' });
         text(g, t('{0}/ruta', PRIS.mark + PRIS.staket), cx + cw / 2, cy + 41, { font: 'small', align: 'center', color: C.brown });
       } else {
-        const s = spr('bygg', id, 0);
-        g.save(); g.beginPath(); g.rect(cx + 2, cy + 2, cw - 4, 32); g.clip();
-        if (s.w <= cw - 4 && s.h <= 34) blit(g, s, Math.round(cx + cw / 2 - s.w / 2), cy + 34 - s.h);
-        else { const sw = s.w / 2, sh = s.h / 2; g.drawImage(s.c, Math.round(cx + cw / 2 - sw / 2), Math.round(cy + 34 - sh), sw, sh); }
-        g.restore();
+        byggRuta(g, id, cx + 2, cy + 2, cw - 4, 32);
         text(g, fit(t(BYGG[id].namn), cw - 4, 'small'), cx + cw / 2, cy + 36, { font: 'small', align: 'center' });
         text(g, tal(BYGG[id].pris), cx + cw / 2, cy + 45, { font: 'small', align: 'center', color: save.kr >= BYGG[id].pris ? C.brown : C.red });
       }
@@ -113,7 +116,7 @@ const DRAW = {
     // djuret överst
     nine(g, 'bubbla', p.x, p.y, p.w, 52);
     if (a) {
-      djurRuta(g, e.art, p.x + 2, p.y + 2, 70, 48, a.w > 30 || (ART[e.art] && spr('djur', e.art, 0).w > 34) ? 1 : 2, Math.floor(ui.t * 1.5) % 2);
+      djurRuta(g, e.art, p.x + 2, p.y + 2, 70, 48, 1, Math.floor(ui.t * 1.5) % 2);
       RarBand(g, a.rar, p.x + 76, p.y + 4, p.w - 80);
       text(g, t('{0} av {1} djur', e.djur.length, kapacitet(e)), p.x + 76, p.y + 17, { font: 'small', color: C.ink });
       text(g, t('Trivsel'), p.x + 76, p.y + 29, { font: 'small', color: C.brown });
@@ -167,7 +170,7 @@ const DRAW = {
     const o = M.arg, b = BYGG[o.typ];
     const w = PW(220), h = 150, [x, y] = center(w, h), p = panel(g, x, y, w, h, t(b.namn), close);
     const s = spr('bygg', o.typ, 0);
-    g.save(); g.beginPath(); g.rect(p.x, p.y, 52, 60); g.clip(); if (s.h > 58) g.drawImage(s.c, p.x + 26 - s.w / 4, p.y + 58 - s.h / 2, s.w / 2, s.h / 2); else blit(g, s, p.x + 26 - (s.w >> 1), p.y + 58 - s.h); g.restore();
+    byggRuta(g, o.typ, p.x, p.y, 52, 60);
     const info = b.typ === 'kiosk' ? t('Säljer till besökare som går förbi på gången. {0} mynt per köp.', b.kr)
       : o.typ === 'soptunna' ? t('Besökarna slänger skräpet här i stället för på gången.')
         : o.typ === 'bank' ? t('Trötta besökare vilar här och blir gladare.')
@@ -280,7 +283,7 @@ const DRAW = {
     g.restore(); g.globalAlpha = 1;
     const p = panel(g, x, y, w, h, ny ? t('Ny art!') : kalla === 'agg' ? t('Ägget kläcktes!') : t('Ett djur kom!'), null);
     RarBand(g, a.rar, p.x + 20, p.y, p.w - 40);
-    djurRuta(g, art, p.x, p.y + 10, p.w, 78, 3, Math.floor(ui.t * 2) % 2);
+    djurRuta(g, art, p.x, p.y + 10, p.w, 78, 1, Math.floor(ui.t * 2) % 2);
     text(g, t(a.namn), p.x + p.w / 2, p.y + 92, { font: 'big', align: 'center' });
     text(g, fit(t('Vill ha {0} · {1} rutor var · flock {2}–{3}', t(MARK[a.mark].namn), a.rum, a.flock[0], a.flock[1]), p.w, 'small'), p.x + p.w / 2, p.y + 108, { font: 'small', align: 'center', color: C.brown });
     const bw = (p.w - 4) >> 1, by = p.y + p.h - 22;
@@ -306,7 +309,7 @@ const DRAW = {
       if (!e) { text(g, t('Tom'), cx + cw / 2, cy + 30, { font: 'small', align: 'center', color: C.grey }); continue; }
       const kvar = (e.klar - Date.now()) / 1000, klar = kvar <= 0;
       const s = spr('agg', e.art, klar ? 1 : 0), skak = klar ? Math.round(Math.sin(ui.t * 20) * 1) : 0;
-      g.drawImage(s.c, Math.round(cx + cw / 2 - s.w + skak), cy + 8, s.w * 2, s.h * 2);
+      blit(g, s, Math.round(cx + cw / 2 - s.w / 2 + skak), cy + 30 - s.h);
       RarBand(g, ART[e.art].rar, cx + 3, cy + 40, cw - 6);
       if (klar) button(g, cx + 3, cy + 51, cw - 6, 20, t('Kläck!'), () => { const a = klack(i); if (a) { play('agg_klackt'); G.guideDone?.('klack'); } }, { color: 'gul', font: 'small' });
       else { bar(g, cx + 4, cy + 53, cw - 8, 1 - kvar / (ART[e.art] ? RAR[ART[e.art].rar].klack * 60 * (owns('allt') ? 0.5 : 1) : 60), 6, C.sky); text(g, fmtTid(kvar), cx + cw / 2, cy + 62, { font: 'small', align: 'center', color: C.brown }); }
@@ -330,7 +333,7 @@ const DRAW = {
       const a = ART[sel], kand = !!save.kand[sel];
       const p = panel(g, x, y, w, h, kand ? t(a.namn) : '???', () => { M.bokSel = null; });
       nine(g, 'bubbla', p.x, p.y, p.w, 78);
-      djurRuta(g, sel, p.x + 2, p.y + 2, p.w - 4, 74, spr('djur', sel, 0).w > 30 ? 2 : 3, Math.floor(ui.t * 1.5) % 2, !kand);
+      djurRuta(g, sel, p.x + 2, p.y + 2, p.w - 4, 74, 1, Math.floor(ui.t * 1.5) % 2, !kand);
       RarBand(g, a.rar, p.x + 8, p.y + 82, p.w - 16);
       const rad = (i, k, v) => { text(g, k, p.x + 2, p.y + 96 + i * 12, { font: 'small', color: C.brown }); text(g, fit(v, p.w - 80, 'small'), p.x + p.w - 2, p.y + 96 + i * 12, { font: 'small', align: 'right' }); };
       rad(0, t('Mark'), t(MARK[a.mark].namn));
@@ -419,7 +422,7 @@ const DRAW = {
       let ux = p.x + 31;
       for (const it of u.slice(0, plats)) {
         if (it.typ === 'art') djurRuta(g, it.id, ux, yy + 2, 25, 24, 1, 0, !save.kand[it.id] && n > save.lvl);
-        else if (it.typ === 'bygg') { const s = spr('bygg', it.id, 0); g.save(); g.beginPath(); g.rect(ux, yy + 2, 25, 24); g.clip(); if (s.w <= 25 && s.h <= 24) blit(g, s, ux + 12 - (s.w >> 1), yy + 26 - s.h); else g.drawImage(s.c, ux + 12 - s.w / 4, yy + 26 - s.h / 2, s.w / 2, s.h / 2); g.restore(); }
+        else if (it.typ === 'bygg') byggRuta(g, it.id, ux, yy + 2, 25, 24);
         else icon(g, it.typ === 'mark' ? MARK[it.id].ikon : 'agg', ux + 4, yy + 6);
         ux += 26;
       }
@@ -621,7 +624,7 @@ const DRAW = {
       const iRad = Math.min(4, u.length - Math.floor(i / 4) * 4), cx = Math.round(p.x + p.w / 2 - (iRad * 42) / 2 + (i % 4) * 42), cy = p.y + 14 + Math.floor(i / 4) * 56;
       nine(g, 'bubbla', cx, cy, 40, 52);
       if (it.typ === 'art') djurRuta(g, it.id, cx + 1, cy + 2, 38, 34, 1);
-      else if (it.typ === 'bygg') { const s = spr('bygg', it.id, 0); g.save(); g.beginPath(); g.rect(cx + 1, cy + 2, 38, 34); g.clip(); if (s.h <= 34 && s.w <= 38) blit(g, s, cx + 20 - (s.w >> 1), cy + 36 - s.h); else g.drawImage(s.c, cx + 20 - s.w / 4, cy + 36 - s.h / 2, s.w / 2, s.h / 2); g.restore(); }
+      else if (it.typ === 'bygg') byggRuta(g, it.id, cx + 1, cy + 2, 38, 34);
       else icon(g, it.typ === 'mark' ? MARK[it.id].ikon : 'agg', cx + 12, cy + 10);
       text(g, fit(malText([it]), 38, 'small'), cx + 20, cy + 40, { font: 'small', align: 'center' });
     });

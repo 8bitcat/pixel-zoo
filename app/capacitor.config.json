@@ -1,14 +1,14 @@
 {
-  "appId": "io.eightbitcat.frostlineangler",
-  "appName": "Frostline Angler",
+  "appId": "io.eightbitcat.pixelzoo",
+  "appName": "Pixel Zoo",
   "webDir": "www",
-  "backgroundColor": "#14213d",
+  "backgroundColor": "#4c8a36",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
     "allowsLinkPreview": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#14213d"
+    "backgroundColor": "#4c8a36"
   },
   "plugins": {
     "CapacitorUpdater": {
@@ -29,7 +29,7 @@
       ]
     },
     "LocalNotifications": {
-      "iconColor": "#4fb3d9"
+      "iconColor": "#86c04a"
     }
   }
 }

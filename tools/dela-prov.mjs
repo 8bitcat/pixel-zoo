@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './serve.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 8987, LANK = 'https://apps.apple.com/app/id6846837547';
+const PORT = 8987, LANK = 'https://apps.apple.com/app/id6847596953';
 const srv = await startServer(PORT);
 const b = await chromium.launch();
 const fel = [];
@@ -37,10 +37,10 @@ ok(delat2?.url === LANK && delat2?.text === 'Prov', 'dela med text: texten + lä
 // 2. Fler spel med nät
 await p.evaluate(() => window.__fa.G.menus.show('more'));
 await p.evaluate(async () => { const m = await import('./js/more.js'); for (let i = 0; i < 100 && !m.fler.lista; i++) await new Promise((r) => setTimeout(r, 100)); });
-const on = await p.evaluate(() => import('./js/more.js').then((m) => ({ n: m.fler.lista?.length || 0, ikon: m.fler.lista?.[0]?.ikon || '', url: m.fler.lista?.[0]?.url || '', sjalv: m.fler.lista?.some((a) => a.bundle === 'io.eightbitcat.frostlineangler') })));
+const on = await p.evaluate(() => import('./js/more.js').then((m) => ({ n: m.fler.lista?.length || 0, ikon: m.fler.lista?.[0]?.ikon || '', url: m.fler.lista?.[0]?.url || '', sjalv: m.fler.lista?.some((a) => a.bundle === 'io.eightbitcat.pixelzoo') })));
 ok(on.n > 0 && /mzstatic/.test(on.ikon), `listan från servern: ${on.n} spel med Apples ikoner`);
-ok(/^https:\/\/apps\.apple\.com\//.test(on.url) && /ct=frostline-flerspel/.test(on.url), 'länkarna går till App Store med kampanjkoden');
-ok(!on.sjalv, 'Frostline Angler själv finns inte i listan');
+ok(/^https:\/\/apps\.apple\.com\//.test(on.url) && /ct=pixelzoo-flerspel/.test(on.url), 'länkarna går till App Store med kampanjkoden');
+ok(!on.sjalv, 'Pixel Zoo själv finns inte i listan');
 await p.waitForTimeout(2500);
 await p.screenshot({ path: path.join(ROOT, 'shots/fler-online.png') });
 await p.context().close();

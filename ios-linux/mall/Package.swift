@@ -1,6 +1,6 @@
 // swift-tools-version: 5.9
 // Mall: appen som SwiftPM-app (forbered.sh fyller i namnet efter varianten, variant.sh) för xtool (bygge utan Mac, i WSL).
-// Samma beroenden som app/ios/App/CapApp-SPM/Package.swift (Capacitor 8.7.1 + Frostline Anglers sju plugins); plugins/
+// Samma beroenden som app/ios/App/CapApp-SPM/Package.swift (Capacitor 8.7.1 + Pixel Zoos sju plugins); plugins/
 // fylls av ios-linux/forbered.sh med kopior ur app/node_modules.
 import PackageDescription
 
@@ -20,8 +20,6 @@ let package = Package(
         .package(name: "CapgoNativePurchases", path: "plugins/native-purchases"),
         // 1.1: iOS delningsruta (flerspel8.dela, tornet 2026-12-15)
         .package(name: "CapacitorShare", path: "plugins/share"),
-        // 1.1: Game Center, lokal plugin i app/plugins/frostline-gamecenter (forbered.sh kopierar den hit)
-        .package(name: "FrostlineGamecenter", path: "plugins/frostline-gamecenter"),
     ],
     targets: [
         .target(
@@ -36,7 +34,6 @@ let package = Package(
                 .product(name: "CapgoCapacitorUpdater", package: "CapgoCapacitorUpdater"),
                 .product(name: "CapgoNativePurchases", package: "CapgoNativePurchases"),
                 .product(name: "CapacitorShare", package: "CapacitorShare"),
-                .product(name: "FrostlineGamecenter", package: "FrostlineGamecenter"),
             ]
         ),
     ]

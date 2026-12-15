@@ -1,4 +1,4 @@
-// Bygger app/www/ – Frostline Angler som det ligger i iPhone-appen (Capacitor). Spelet har inga byggsteg, så det här
+// Bygger app/www/ – Pixel Zoo som det ligger i iPhone-appen (Capacitor). Spelet har inga byggsteg, så det här
 // kopierar bara filerna och kontrollerar att index.html inte hämtar något utifrån (allt ska ligga lokalt, så att
 // appen startar utan nät). Grafiken ligger i assets/ (Fables pixelbilder, utom _preview) och ljuden i audio/.
 //   node build.mjs       (körs av "npm run sync", av app/paket.mjs och i codemagic.yaml)

@@ -1,9 +1,9 @@
-# Frostline Angler – servern
+# Pixel Zoo – servern
 
-Cloudflare Worker `frostline` + en SQLite-Durable Object (`Hub`), gratisnivån. Adress: `https://frostline.8bitcat.io`
-(reserv: `https://frostline.pixelcity-kbk-push.workers.dev`). Bundle/topic: `io.eightbitcat.frostlineangler`.
+Cloudflare Worker `pixelzoo` + en SQLite-Durable Object (`Hub`), gratisnivån. Adress: `https://pixelzoo.8bitcat.io`
+(reserv: `https://pixelzoo.pixelcity-kbk-push.workers.dev`). Bundle/topic: `io.eightbitcat.pixelzoo`.
 
-Den gör tre saker: vänner med vänkod, dagens storfisk (största fisken i dag, placering, vänpush) och kom-tillbaka-push.
+Den gör tre saker: vänner med vänkod, dagens besökare (flest besökare i dag, placering, vänpush) och kom-tillbaka-push.
 Ingen inloggning och inga namn som spelaren skriver själv: namnet hittas på av vänkoden (`src/namn.js`, som också
 kopieras till klienten).
 
@@ -55,12 +55,12 @@ Kör i Git Bash. Skriptet läser Cloudflare-nyckeln och Apples .p8 själv och sk
 ## Test
 
 ```bash
-node server/test.mjs                   # mot frostline.8bitcat.io, ska sluta med SERVERTEST GODKÄNT
-PP_SERVER=https://frostline.pixelcity-kbk-push.workers.dev node server/test.mjs
+node server/test.mjs                   # mot pixelzoo.8bitcat.io, ska sluta med SERVERTEST GODKÄNT
+PP_SERVER=https://pixelzoo.pixelcity-kbk-push.workers.dev node server/test.mjs
 ```
 
 Testet skapar påhittade spelare, provar hela kontraktet och städar efter sig. Testadresserna kräver `nyckel`
-(= `TEST_NYCKEL`, i `C:/Users/palss/.secrets/frostline-test.txt`):
+(= `TEST_NYCKEL`, i `C:/Users/palss/.secrets/pixelzoo-test.txt`):
 
 - `/test/van`, `/test/dagens` – som `/van` och `/dagens` men skickar inget; svaret får `push: [{kod, text}]`.
 - `/test/plan {nu?}` – pushkoderna som skulle få kom-tillbaka vid tiden `nu`.

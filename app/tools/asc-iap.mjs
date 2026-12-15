@@ -1,4 +1,4 @@
-// Frostline Angler köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
+// Pixel Zoo köp i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager) – kopierad från
 // santa-surfer/app/tools/asc-iap.mjs. Priser i USD med USA som basland (Apple räknar om övriga länder), priserna
 // ur betalplanen i KONCEPT.md. Alla länder utom Kina. Spelets sida: js/kop.js (PRODUCTS) + js/menus.js (butiken).
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut. Verktyget skickar aldrig in något
@@ -14,7 +14,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR, '..', 'store');
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6846837547';   // Frostline Angler
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6847596953';   // Pixel Zoo
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/tur.mjs --en --size iap --only butik)
 const REVIEW = 'Open the shop with the shop button (the sixth round button in the bottom row of the lake screen). Polar Night Starter Pack (non-consumable) gives the iron drill, one extra tip-up and 500 coins; from the third session it is also offered in the shore kiosk (tap the kiosk on the right) for 72 hours. Wood Stove (non-consumable) doubles how many fish the tip-ups can catch while the player is away (the ice box limit). Deep Lake Chart (non-consumable) opens the two zones of Deep Lake on the lake chart (map button) right away; without it they open by playing (polar drill and 26 species). Coin Bucket (consumable) gives 2,000 coins to spend in the kiosk. Arctic Fjord Chart (non-consumable, 1.1) opens the three zones of the Arctic Fjord on the lake chart (map button, then the arrow at the top right) right away; without it they open by playing (polar drill and 38 species). Fjord Pack (non-consumable, 1.1) gives the Icebreaker Drill, the Herring Bait and 3,000 coins; it is also offered in the shore kiosk for 72 hours once Deep Lake is reached. Wardrobe (non-consumable, 1.1) unlocks four hats and the seal pup companion, shown in the Wardrobe (settings, gear top right, then Wardrobe); these are cosmetic only. Non-consumables can be restored with Restore purchases in the shop. All 80 species, all three lakes and every upgrade can be reached without buying anything. No account needed.';
@@ -41,7 +41,7 @@ async function alla(p) { const out = []; let next = p; while (next) { const j = 
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });
 
 // ---------- köpen (1.0, betalplanen i KONCEPT.md; innehållet som i js/kop.js PRODUCTS). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
-const PFX = 'io.eightbitcat.frostlineangler.';
+const PFX = 'io.eightbitcat.pixelzoo.';
 const PRODUKTER = [
   { sku: PFX + 'polarnatt', typ: 'NON_CONSUMABLE', usd: 2.99, loc: {
     'en-US': ['Polar Night Starter Pack', 'Iron drill, extra tip-up and 500 coins'], sv: ['Startpaket Polarnatt', 'Järnborr, en extra sax och 500 mynt'] } },

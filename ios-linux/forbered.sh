@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Lägger upp Frostline Angler som SwiftPM-projekt för xtool i WSL
+# Lägger upp Pixel Zoo som SwiftPM-projekt för xtool i WSL
 # (~/xt/<APPNAMN>, se variant.sh). Mallen är ios-linux/mall/ (@BUNDLE@, @APPNAMN@ … byts här).
 # Före: på Windows i repot  cd app && npm ci && node build.mjs && npx cap sync ios
 # (bygg.sh gör allt i ordning).
-#   bash ios-linux/forbered.sh <version> <byggnummer> [frostline]      (t.ex. 1.0 1)
+#   bash ios-linux/forbered.sh <version> <byggnummer> [pixelzoo]      (t.ex. 1.0 1)
 set -euo pipefail
 VERSION=${1:?version}
 BUILD=${2:?byggnummer}
 HAR=$(cd "$(dirname "$0")" && pwd)
-. "$HAR/variant.sh" "${3:-frostline}"
+. "$HAR/variant.sh" "${3:-pixelzoo}"
 REPO=$(cd "$HAR/.." && pwd)
 APP="$REPO/app"
 UT="${UT:-$HOME/xt/$APPNAMN}"
@@ -47,7 +47,7 @@ for p in @capacitor-community/in-app-review @capacitor/app @capacitor/local-noti
     if [ ! -e "$UT/plugins/$n/$d" ]; then mkdir -p "$UT/plugins/$n/$d"; echo "// tom (saknas i npm-paketet)" > "$UT/plugins/$n/$d/Tom.swift"; fi
   done
 done
-# egna plugins i app/plugins/ (1.1: frostline-gamecenter = Game Center). I node_modules är de bara en länk (npm file:),
+# egna plugins i app/plugins/ (inga i Pixel Zoo 1.0). I node_modules är de bara en länk (npm file:),
 # så de kopieras direkt från källan. mall/Package.swift pekar på plugins/<mappnamn>.
 for d in "$APP"/plugins/*/; do
   [ -f "$d/Package.swift" ] || continue

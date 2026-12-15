@@ -6,7 +6,7 @@
 //   node ios-linux/asc-xtool.mjs uppladdning <buildUploadId>         status för en uppladdning
 //   node ios-linux/asc-xtool.mjs bygge <version> <bygge> [--vanta]   bygget i ASC: processingState (--vanta: tills VALID)
 //   node ios-linux/asc-xtool.mjs nasta                               nästa lediga byggnummer (bara siffran)
-//   --variant frostline (samma som ios-linux/variant.sh), eller --bundle … --app … (standard: frostline = Frostline Angler)
+//   --variant pixelzoo (samma som ios-linux/variant.sh), eller --bundle … --app … (standard: pixelzoo = Pixel Zoo)
 // Körs med Windows-node (node.exe från WSL): nyckelsökvägarna nedan är Windows-sökvägar.
 import fs from 'fs';
 import os from 'os';
@@ -18,8 +18,8 @@ const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const DISTKEY = path.join(os.homedir(), '.secrets', 'apple-dist-8bitcat.key');
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args.splice(i, 2)[1] : d; };
-const VARIANTER = { frostline: ['io.eightbitcat.frostlineangler', '6846837547'] };
-const VAR = opt('variant', 'frostline');
+const VARIANTER = { pixelzoo: ['io.eightbitcat.pixelzoo', '6847596953'] };
+const VAR = opt('variant', 'pixelzoo');
 if (!VARIANTER[VAR]) { console.error(`okänd variant ${VAR}`); process.exit(1); }
 const BUNDLE = opt('bundle', VARIANTER[VAR][0]);
 const APPID = opt('app', VARIANTER[VAR][1]);
@@ -70,15 +70,14 @@ async function signering(ut) {
   if (!bid) throw new Error(`inget App ID ${BUNDLE}`);
   // App ID:ts förmågor styr vad profilen tillåter: push (aps-environment i App.entitlements) och köp i appen.
   // Utan PUSH_NOTIFICATIONS här avvisar Apple bygget med ITMS-90163 (Frostline Angler bygge 1, 13 dec).
-  // 1.1: GAME_CENTER (com.apple.developer.game-center i App.entitlements, Game Center-pluginen). Gratis förmåga.
   const har = new Set((await alla(`/v1/bundleIds/${bid.id}/bundleIdCapabilities`)).map((c) => c.attributes.capabilityType));
-  for (const typ of ['PUSH_NOTIFICATIONS', 'IN_APP_PURCHASE', 'GAME_CENTER']) {
+  for (const typ of ['PUSH_NOTIFICATIONS', 'IN_APP_PURCHASE']) {
     if (har.has(typ)) continue;
     await call('POST', '/v1/bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: typ }, relationships: { bundleId: rel('bundleIds', bid.id) } } });
     console.log(`förmåga påslagen på App ID: ${typ}`);
   }
   // nycklarna som profilen måste tillåta (paketera.sh stoppar annars, Apple svarar ITMS-90163)
-  const KRAV = ['aps-environment', 'com.apple.developer.game-center'];
+  const KRAV = ['aps-environment'];
   const profiler = await alla(`/v1/bundleIds/${bid.id}/profiles?limit=50`);
   let prof = null;
   for (const p of profiler) {

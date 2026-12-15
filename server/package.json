@@ -1,5 +1,5 @@
 {
-  "name": "frostline-server",
+  "name": "pixelzoo-server",
   "private": true,
   "type": "module",
   "scripts": { "test": "node test.mjs" },

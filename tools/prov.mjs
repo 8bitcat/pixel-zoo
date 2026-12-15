@@ -59,6 +59,34 @@ if (arg.includes('--steg')) {
   logg.push('mynt ' + await sida.evaluate(() => window.__pz.save.kr) + ', inh ' + await sida.evaluate(() => window.__pz.save.inh.length) + ', djur ' + await sida.evaluate(() => window.__pz.rt.djur.length));
   console.log(logg.join('\n'));
 }
+if (arg.includes('--spela')) {
+  const r = await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), rop = await import('/js/rop.js'), { save, persist } = await import('/js/state.js');
+    const ut = [];
+    save.tut = { skip: 1 };
+    // gång från entrén upp och åt sidan
+    for (let y = 25; y >= 12; y--) sim.laggGang(19, y);
+    for (let x = 8; x <= 30; x++) sim.laggGang(x, 12);
+    // äng för kaninerna, ljudtorn och glasskiosk vid gången
+    const e = sim.byggInh(20, 14, 6, 6, 'ang'); ut.push('inh ' + !!e);
+    for (const d of save.vantar.splice(0)) sim.sattDjur(e, d.art, d.fodd);
+    ut.push('torn ' + !!sim.byggObj('ljudtorn', 16, 10));
+    ut.push('kiosk ' + !!sim.byggObj('glasskiosk', 20, 10));
+    ut.push('tunna ' + !!sim.byggObj('soptunna', 18, 13));
+    ut.push('kr efter bygge ' + save.kr);
+    // två lockrop med laddningen
+    for (let i = 0; i < 2; i++) { const res = rop.skicka('sma', [0, 1, 2, 3], 'laddning'); ut.push('rop → ' + (res ? res.art + ' q' + res.q : 'null')); if (res) sim.nyttDjur(res.art, 'rop'); }
+    ut.push('väntar ' + save.vantar.map((d) => d.art).join(','));
+    // tio minuter
+    let maxB = 0;
+    for (let i = 0; i < 600 * 4; i++) { sim.tick(0.25); maxB = Math.max(maxB, sim.rt.besok.length); }
+    ut.push('efter 10 min: kr ' + save.kr + ', nivå ' + save.lvl + ', xp ' + save.xp + ', besökare max ' + maxB + ', nu ' + sim.rt.besok.length + ', betyg ' + sim.rt.betyg + ', skräp ' + save.skrap.length + ', inkomst/min ' + Math.round(sim.inkomstPerMin()) + ', djur ' + sim.rt.djur.length + ', dag ' + JSON.stringify(save.dag));
+    persist();
+    return ut.join('\n');
+  });
+  console.log(r);
+  await sida.waitForTimeout(500); await bild('spel');
+}
 if (arg.includes('--menyer')) {
   for (const m of ['gava', 'butik', 'meny', 'installningar', 'sprak', 'djurbok', 'uppdrag', 'nivaer', 'klackeri', 'personal', 'vanner', 'fler', 'grind']) {
     await sida.evaluate((m) => window.__pz.G.menus.visa(m), m); await sida.waitForTimeout(350); await bild('m-' + m);

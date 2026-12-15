@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Bygger en iOS-app hemma utan Mac – hela kedjan från spelkoden till ett VALID bygge i TestFlight.
 # Körs i WSL Ubuntu, från repot:
-#   bash ios-linux/bygg.sh [frostline] [version] [--utan-uppladdning] [--bygge <nr>] [--hoppa-over-windows]
-#   t.ex.  bash ios-linux/bygg.sh                                   Frostline Angler, version ur app/package.json, laddas upp
-#          bash ios-linux/bygg.sh frostline 1.0 --utan-uppladdning stannar vid den signerade ipa:n
+#   bash ios-linux/bygg.sh [pixelzoo] [version] [--utan-uppladdning] [--bygge <nr>] [--hoppa-over-windows]
+#   t.ex.  bash ios-linux/bygg.sh                                   Pixel Zoo, version ur app/package.json, laddas upp
+#          bash ios-linux/bygg.sh pixelzoo 1.0 --utan-uppladdning stannar vid den signerade ipa:n
 #   Utan version: app/package.json appVersion. --bygge tvingar byggnumret,
 #   --hoppa-over-windows återanvänder app/ios/App/App från förra körningen.
-# Från Windows (PowerShell):  wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/frostline-angler/ios-linux/bygg.sh
+# Från Windows (PowerShell):  wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/pixel-zoo/ios-linux/bygg.sh
 # (Kopierat från mobilfabriken/ios-linux 2026-12-13, anpassat: en variant, tre plugins, ingen variant.mjs.)
 #   (från Git Bash: sätt MSYS_NO_PATHCONV=1 först, annars blir /mnt/d/… en Windows-sökväg)
 #
@@ -49,9 +49,9 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-[ -n "$VARIANT" ] || VARIANT=frostline
+[ -n "$VARIANT" ] || VARIANT=pixelzoo
 # ett första argument som ser ut som en version är versionen (bygg.sh 1.0)
-if [[ "$VARIANT" =~ ^[0-9] ]]; then VERSION=$VARIANT; VARIANT=frostline; fi
+if [[ "$VARIANT" =~ ^[0-9] ]]; then VERSION=$VARIANT; VARIANT=pixelzoo; fi
 if [ -z "$VERSION" ]; then
   VERSION=$(python3 -c "import json,sys; p=json.load(open(sys.argv[1],encoding='utf-8')); print((p.get('appVersions') or {}).get(sys.argv[2]) or p['appVersion'])" \
     "$REPO/app/package.json" "$VARIANT") || { echo "STOPP: ingen version given och ingen i app/package.json"; exit 1; }

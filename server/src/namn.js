@@ -1,13 +1,13 @@
-// Frostline Angler – spelarnamnen. Ingen skriver sitt eget namn: servern hittar på ett namnnummer av vänkoden
+// Pixel Zoo – spelarnamnen. Ingen skriver sitt eget namn: servern hittar på ett namnnummer av vänkoden
 // ({a: adjektiv 0–15, v: djur 0–6, n: 10–99}) och både servern (pushtexterna) och klienten (vänlistan) gör texten med
 // ordlistorna här, t.ex. «Glada Abborren 42» / «Happy Perch 42». Filen har inga beroenden – den kopieras till klienten.
 export const ADJ = {
-  sv: ['Glada', 'Frusna', 'Sömniga', 'Flitiga', 'Modiga', 'Kloka', 'Busiga', 'Snälla', 'Pigga', 'Lugna', 'Nyfikna', 'Stolta', 'Mysiga', 'Kvicka', 'Tysta', 'Lyckliga'],
-  en: ['Happy', 'Frosty', 'Sleepy', 'Busy', 'Brave', 'Wise', 'Cheeky', 'Kind', 'Perky', 'Calm', 'Curious', 'Proud', 'Cosy', 'Quick', 'Quiet', 'Lucky'],
+  sv: ['Glada', 'Fluffiga', 'Sömniga', 'Flitiga', 'Modiga', 'Kloka', 'Busiga', 'Snälla', 'Pigga', 'Lugna', 'Nyfikna', 'Stolta', 'Mysiga', 'Kvicka', 'Tysta', 'Lyckliga'],
+  en: ['Happy', 'Fluffy', 'Sleepy', 'Busy', 'Brave', 'Wise', 'Cheeky', 'Kind', 'Perky', 'Calm', 'Curious', 'Proud', 'Cosy', 'Quick', 'Quiet', 'Lucky'],
 };
 export const VAXT = {
-  sv: ['Abborren', 'Gäddan', 'Sälen', 'Lodjuret', 'Ugglan', 'Räven', 'Älgen'],
-  en: ['Perch', 'Pike', 'Seal', 'Lynx', 'Owl', 'Fox', 'Moose'],
+  sv: ['Pandan', 'Zebran', 'Sälen', 'Lejonet', 'Ugglan', 'Räven', 'Pingvinen'],
+  en: ['Panda', 'Zebra', 'Seal', 'Lion', 'Owl', 'Fox', 'Penguin'],
 };
 
 // namnnumret för en vänkod (FNV-1a över koden) – samma kod ger alltid samma namn

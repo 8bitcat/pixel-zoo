@@ -1,7 +1,7 @@
 {
-  "name": "frostline-app",
+  "name": "pixelzoo-app",
   "private": true,
-  "appVersion": "1.1",
+  "appVersion": "1.0",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
@@ -16,8 +16,7 @@
     "@capacitor/push-notifications": "^8.1.2",
     "@capacitor/share": "8.0.3",
     "@capgo/capacitor-updater": "^8.54.2",
-    "@capgo/native-purchases": "^8.11.2",
-    "frostline-gamecenter": "file:plugins/frostline-gamecenter"
+    "@capgo/native-purchases": "^8.11.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.2"

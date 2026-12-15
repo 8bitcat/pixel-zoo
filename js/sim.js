@@ -1,6 +1,7 @@
 // Parkens simulering: rutnätet, gångarna, inhägnaderna, byggnaderna, djuren, besökarna, personalen och ekonomin.
 // Allt sparas i `save` (state.js). Det som bara lever medan spelet är öppet (besökarnas positioner, djurens steg)
 // ligger i `rt` och byggs om vid start.
+import { t } from './i18n.js';
 import { save, persist } from './state.js';
 import { ART, ARTER, BYGG, RAR, PASSAR, PRIS, MARK, xpFor, MAXLVL, biljett, klackPlatser } from './data.js';
 import { owns } from './kop.js';
@@ -105,7 +106,7 @@ export function byggInh(x, y, w, h, mark) {
 export function kanObj(typ, x, y) {
   const b = BYGG[typ];
   if (!b) return 'Okänd byggnad';
-  if (b.lvl > save.lvl) return 'Låses upp på nivå ' + b.lvl;
+  if (b.lvl > save.lvl) return t('Låses upp på nivå {0}', b.lvl);
   if (b.unik && save.obj.some((o) => o.typ === typ)) return 'Det finns redan ett';
   let iInh = null;
   for (let j = y; j < y + b.th; j++) for (let i = x; i < x + b.tw; i++) {
@@ -161,7 +162,7 @@ export function riv(x, y) {
 // ---------- djuren ----------
 export const kapacitet = (e) => (e.art ? Math.max(1, Math.floor(((e.w - 2) * (e.h - 2)) / ART[e.art].rum)) : 0);
 export function kanSatta(e, art) {
-  if (e.art && e.art !== art) return 'Inhägnaden har redan ' + ART[e.art].namn;
+  if (e.art && e.art !== art) return t('Inhägnaden har redan {0}', t(ART[e.art].namn));
   if (e.djur.length >= Math.max(1, Math.floor(((e.w - 2) * (e.h - 2)) / ART[art].rum))) return 'Inhägnaden är full';
   return null;
 }

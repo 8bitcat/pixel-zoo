@@ -1,8 +1,8 @@
-// Frostline Angler – servern (Cloudflare Worker + en SQLite-Durable Object, gratisnivån).
+// Pixel Zoo – servern (Cloudflare Worker + en SQLite-Durable Object, gratisnivån).
 // Ingen cron: kontots fem gratis-cron är upptagna, så timjobbet (kom-tillbaka + städning) går på Durable Objectens
 // eget larm (alarm), som ställer om sig självt en timme fram.
-// Den gör tre saker: vänner (vänkod, ingen inloggning, inga egna namn), dagens storfisk (största fisken i dag + placering
-// bland vännerna + «din vän drog upp en gädda på 4,2 kg»-push) och kom-tillbaka-push till den som inte öppnat spelet på 6 dagar.
+// Den gör tre saker: vänner (vänkod, ingen inloggning, inga egna namn), dagens besökare (flest besökare i dag + placering
+// bland vännerna + «din väns zoo har redan 240 besökare»-push) och kom-tillbaka-push till den som inte öppnat spelet på 6 dagar.
 // Allt är POST med JSON och svarar {ok: true, …} eller {ok: false, fel}. id = telefonens slumpade spelar-id (32 hex).
 //
 //   POST /hej {id, lang, tz, token?, on?}  → skapar/uppdaterar spelaren (tz = getTimezoneOffset i minuter), sedd = nu;
@@ -10,9 +10,9 @@
 //   POST /van {id, kod}                    → lägger till en vän (ömsesidigt). Fel: okand_kod, egen_kod, for_manga.
 //                                            Svar {ok, van: {kod, namn}, ny}; den nya vännen får en push
 //   POST /bort {id, kod}                   → tar bort vännen åt båda håll. {ok}
-//   POST /dagens {id, dag, t, h, s}        → t = vikten i gram, h = artens nummer i js/fiskar.js, s = stjärnor. Sparar
-//                                            dagens största fisk (dag = dagar sedan 2026-12-01, bara dagens ±1); den första
-//                                            fisken för dagen pushar vännerna som inte fiskat än. Svar {ok, plats, ny, dagens}
+//   POST /dagens {id, dag, t, h, s}        → t = besökare i dag, h = parknivå (1–20), s = stjärnor (0–5). Sparar
+//                                            dagens högsta (dag = dagar sedan 2026-12-01, bara dagens ±1); det första
+//                                            resultatet för dagen pushar vännerna som inte spelat än. Svar {ok, plats, ny, dagens}
 //   POST /vanner {id, dag}                 → {ok, kod, namn, dagens, svit, vanner: [{kod, namn, inne, dagens, svit}]}
 //   POST /token {token, lang, tz, on, id?} → som förr: sparar bara pushkoden (med id: samma som /hej)
 //   POST /av {token}                       → tar bort pushkoden
@@ -28,7 +28,6 @@
 // Hemligheter: APNS_KEY (Apples .p8), TEST_NYCKEL. Variabler: TEAM_ID, APNS_KEY_ID, TOPIC.
 import { DurableObject } from 'cloudflare:workers';
 import { namnAvKod, namnText } from './namn.js';
-import { FISKAR } from '../../js/fiskar.js';
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
 const svar = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8', ...CORS } });
@@ -44,32 +43,23 @@ const MAX_VANNER = 50, INNE = 5 * 60e3, SPARA_DAGENS = 60, GLOM_SPELARE = 400 * 
 const TEXT = {
   // 1.1: en gång till spelare som har varit borta, i två veckor från NY_VARLD (wrangler.toml)
   nyvarld: {
-    sv: 'Ny värld öppen! Isen har lagt sig på Ishavsfjorden: 20 nya arter och Ishavshajen. 🎣',
-    en: 'New world open! The ice has settled on the Arctic Fjord: 20 new species and the Arctic Shark. 🎣',
+    sv: 'Nytt i Pixel Zoo! Nya djur väntar på att locka in. 🦁',
+    en: 'New in Pixel Zoo! New animals are waiting to be called in. 🦁',
   },
   tillbaka: {
-    sv: 'Isen bär och abborren hugger! Inga har borrat ett hål åt dig. 🎣',
-    en: 'The ice is thick and the perch are biting! Inga drilled a hole for you. 🎣',
+    sv: 'Djuren undrar var du är! Besökarna står redan vid grinden. 🦁',
+    en: 'The animals miss you! Visitors are already waiting at the gate. 🦁',
   },
   nyvan: {
-    sv: (namn) => `${namn} lade till dig som vän i Frostline Angler. 🎣`,
-    en: (namn) => `${namn} added you as a friend in Frostline Angler. 🎣`,
+    sv: (namn) => `${namn} lade till dig som vän i Pixel Zoo. 🦁`,
+    en: (namn) => `${namn} added you as a friend in Pixel Zoo. 🦁`,
   },
   dagens: {
-    sv: (namn, g, h) => `${namn} drog just upp ${art(h, 'sv')} på ${kg(g, 'sv')}. Kan du slå det?`,
-    en: (namn, g, h) => `${namn} just landed ${art(h, 'en')} of ${kg(g, 'en')}. Can you beat that?`,
+    sv: (namn, t) => `${namn}s zoo har redan ${t} besökare i dag. Hur går det för ditt?`,
+    en: (namn, t) => `${namn}'s zoo already has ${t} visitors today. How is yours doing?`,
   },
 };
 const sprak = (l) => (l === 'sv' ? 'sv' : 'en');
-// «en gädda» / «a pike»: arten med liten bokstav och obestämd artikel
-const art = (h, l) => {
-  const f = FISKAR[h];
-  if (!f) return l === 'sv' ? 'en fisk' : 'a fish';
-  const n = (l === 'sv' ? f.sv : f.en);
-  if (f.rar === 5) return n;   // sägenfiskarna har eget namn: «Silvergäddan», «The Silver Pike»
-  return l === 'sv' ? `en ${n.toLowerCase()}` : `${/^[AEIOU]/i.test(n) ? 'an' : 'a'} ${n.toLowerCase()}`;
-};
-const kg = (g, l) => (g >= 1000 ? `${(g / 1000).toFixed(g >= 10000 ? 1 : 2)} kg` : `${g} g`).replace('.', l === 'sv' ? ',' : '.');
 // telefonens lokala timme och lokala dagnummer: tz = Date.getTimezoneOffset() (minuter, UTC − lokal)
 const lokalTimme = (nu, tz) => new Date(nu - (tz || 0) * 60000).getUTCHours();
 const lokalDag = (nu, tz) => Math.floor((nu - (tz || 0) * 60000 - EPOK) / DAG);
@@ -102,7 +92,7 @@ async function skickaPush(env, token, body, typ = 'tillbaka', collapse = typ) {
       authorization: `bearer ${await apnsJwt(env)}`, 'apns-topic': env.TOPIC, 'apns-push-type': 'alert', 'apns-priority': '5',
       'apns-expiration': String(Math.floor(Date.now() / 1000) + 6 * 3600), 'apns-collapse-id': collapse, 'content-type': 'application/json',
     },
-    body: JSON.stringify({ aps: { alert: { title: 'Frostline Angler', body }, sound: 'default' }, typ }),
+    body: JSON.stringify({ aps: { alert: { title: 'Pixel Zoo', body }, sound: 'default' }, typ }),
   });
   if (r.status === 200) return { status: 200 };
   const f = await r.json().catch(() => ({}));
@@ -150,7 +140,7 @@ export default {
     let stig = url.pathname;
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     const hub = hubOf(env);
-    if (req.method === 'GET' && stig === '/') return svar({ ok: true, tjanst: 'Frostline Angler', ...(await hub.antal()) });
+    if (req.method === 'GET' && stig === '/') return svar({ ok: true, tjanst: 'Pixel Zoo', ...(await hub.antal()) });
     if (req.method !== 'POST') return svar({ ok: false, fel: 'bara POST' }, 405);
     let d;
     try {
@@ -219,7 +209,7 @@ export default {
     if (stig === '/dagens') {
       const dag = hel(d.dag), t = hel(d.t), h = hel(d.h), s = hel(d.s);
       if (!(Math.abs(dag - dagNu(nu)) <= 1)) return svar({ ok: false, fel: 'dag' });
-      if (!(t >= 5 && t <= 100000 && h >= 0 && h < FISKAR.length && s >= 1 && s <= 3)) return svar({ ok: false, fel: 'resultat' });
+      if (!(t >= 5 && t <= 1000000 && h >= 1 && h <= 20 && s >= 0 && s <= 5)) return svar({ ok: false, fel: 'resultat' });
       const r = await hub.losDagens(id, dag, t, h, s, nu);
       const ut = { ok: true, plats: r.plats, ny: r.ny, dagens: r.dagens };
       if (torr) ut.push = r.push.map((p) => ({ kod: p.kod, text: p.text }));
@@ -241,7 +231,7 @@ export default {
 //          vanpush_dag (mottagarens lokala dagnummer för senaste vänpushen – högst en per dag)
 //          En pushkod utan spelare (gamla /token) ligger som en rad med id 'tok:<koden>' och kod NULL.
 // vanner   a, b – båda riktningarna sparas (a→b och b→a)
-// dagens   id, dag, t (gram), h (art), s (stjärnor) – dagens största fisk
+// dagens   id, dag, t (besökare), h (nivå), s (stjärnor) – dagens resultat
 export class Hub extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -376,7 +366,7 @@ export class Hub extends DurableObject {
     if (hen) this.sql.exec('DELETE FROM vanner WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', id, hen.id, hen.id, id);
   }
 
-  // ---------- dagens storfisk ----------
+  // ---------- dagens besökare ----------
   losDagens(id, dag, t, h, s, nu) {
     const jag = this.finns(id, nu);
     let rad = this.en('SELECT t, h, s FROM dagens WHERE id = ? AND dag = ?', id, dag);
@@ -395,12 +385,12 @@ export class Hub extends DurableObject {
         // antecknas direkt, så att två vänner som löser samtidigt inte ger två notiser
         this.sql.exec('UPDATE spelare SET vanpush_dag = ? WHERE id = ?', ld, r.id);
         const l = sprak(r.lang);
-        push.push({ id: r.id, kod: r.kod, token: r.token, text: TEXT.dagens[l](namnText(namn, l), rad.t, rad.h), collapse: 'van', bokad: true });
+        push.push({ id: r.id, kod: r.kod, token: r.token, text: TEXT.dagens[l](namnText(namn, l), rad.t), collapse: 'van', bokad: true });
       }
     }
     return { plats, ny, dagens: rad, push };
   }
-  // antal dagar i rad med en fisk på isen, räknat bakåt från dag (eller dag − 1 om dag inte är löst än)
+  // antal dagar i rad med ett resultat, räknat bakåt från dag (eller dag − 1 om dag inte är löst än)
   svit(id, dag) {
     const dagar = new Set(this.alla('SELECT dag FROM dagens WHERE id = ? AND dag <= ? AND dag > ?', id, dag, dag - SPARA_DAGENS - 2).map((r) => r.dag));
     let d = dagar.has(dag) ? dag : dag - 1, n = 0;

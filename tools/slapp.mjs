@@ -1,7 +1,7 @@
 // Släpp en ny spelversion till webben OCH till iPhone-appen (självuppdatering, inget nytt App Store-bygge):
 //   node tools/slapp.mjs 0.2.1 "Vad som är nytt"
 // 1. VERSION i js/config.js.
-// 2. app/paket.mjs: spelpaketet app-paket/frostline-<version>.zip (det som ligger i appen).
+// 2. app/paket.mjs: spelpaketet app-paket/pixelzoo-<version>.zip (det som ligger i appen).
 // 3. version-1.1.json: {version, title, zip, sha256} – appen (js/appupdate.js) hämtar paketet och byter vid nästa start.
 //    (version.json är 1.0-appens fil och rörs inte efter 1.0.x.)
 // 4. commit, tagg v<version>, push → GitHub Pages publicerar spelet och paketet (~1 min).
