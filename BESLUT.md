@@ -8,3 +8,37 @@
 - 2026-12-15 13:20 Game Center tas inte med i 1.0 (bonuspunkt 12 gäller efter 1.0); det sänker risken i första bygget.
 - Lejonet är Sällsynt (rar 2), inte Episk: alla 15 butikstexter säger «sällsynta giraffer och lejon», och det billigaste var att låta spelet följa texten.
 - Åldersfrågan «Loot boxes» = ja: Lockropspaketet säljer kort som ger slumpade djur. Oddsen visas i Ljudtornet och kläckeriet (G7).
+
+## Avbockning före inskick 1.0 (15 dec)
+
+**Grundreglerna**
+- 0 Språk: 15 språk i spelet (333/333 nycklar, `node tools/i18n-nycklar.mjs` = 0) och 15 språk i App Store-texterna.
+- 1 Egna menyer: alla rutor är ritade i spelets egen pixelstil (menus.js). Inga systemdialoger.
+- 1b Drömgården-stilen: 1 bildpunkt = 2×2 punkter på telefonen, heltalsskala överallt, inga halvskalade ikoner. iPad och dator har större heltalsskala, men den är densamma över hela skärmen.
+- 1c Guide: 6 steg som går vidare först när spelaren gör saken. Den kan hoppas över och startas om från inställningarna. Provad med `prov.mjs --steg`, gang → … → rop → klar.
+- 2 Korta vägar: byggraden nere, sidospalten till höger och ett tryck för att stänga.
+- 3 Ljud: tills vidare lånade AI-ljud ur 8bitcats tidigare jobb, med syntljud som reserv. GPU-jobbet job-000139 (lokal ACE-Step och Stable Audio) gör musiken och djurlätena, och de kommer med självuppdatering (1.0.1) när det har körts.
+- 4 Lokala notiser: dagliga texter och påminnelse om belöning (notify.js). Spelaren tillfrågas efter det andra djuret.
+- 5 Servernotiser: pixelzoo.8bitcat.io skickar «djuren undrar var du är» och «din väns zoo har …». Servertestet är godkänt, och Apple godtar JWT:n.
+- 6 Progression: nivåskylten visar nästa upplåsning, och det finns uppdrag, nivåer 1–20 och Djurboken (28 arter).
+- 7 Köp i 1.0: sex köp som skickas i samma reviewSubmission.
+- 8 Betygsfråga: bara i glada stunder (ny art, nivå 4+), tidigast dag 3, högst var 120:e dag. Länken till omdöme ligger i inställningarna.
+- 9 «Fler spel» via flerspel8, med delning och appens riktiga länk.
+- 10 stats8 och App Privacy: Product Interaction + Device ID (Analytics) och Device ID + Gameplay Content (App Functionality). Inget är kopplat till användaren.
+- G1 Köpet skickas som `kop:<produkt>:<pris>:d<dag>`. `butik_oppnad` och `erbjudande_visat` skickas också.
+- G2 Startpaket för $1.99. Det visas en gång efter första lockropet, från session 3, och gäller i 72 timmar.
+- G3 Prisstege: $0.99 (Myntpung) upp till $19.99 (Myntvalvet), märkena «Bäst värde» och «Populärast», och «Allt» som jämförelse.
+- G4 Självuppdatering (Capgo, version.json) och styrning via `/konfig` (äggpris, artpris, startpaket). Varje installation får en fast A/B-variant som skickas till stats8.
+- G5 Ingen reklam.
+- G6 App Store Server Notifications V2 går till pixelzoo.8bitcat.io/asn och loggas i tabellen kop.
+- G7 Oddsen visas i Ljudtornet och kläckeriet innan spelaren skickar eller köper. Åldersfrågan om slumplådor är besvarad med ja. Appen ligger inte i Kids-kategorin.
+
+**APPLE-FEL**
+- ITMS-90725/90683/90189/90163/90502 kontrolleras av inskickskoll.py i bygget. bygg.sh sätter Push och IAP på App ID:t.
+- iPad: UIDeviceFamily 1,2 och iPad 13"-bilder på 15 språk (2064×2752).
+- 2.3.10: inga andra plattformars enheter, varumärken eller fraser.
+- 2.1(a): spelet startar utan nät, och inget väntar på nätet vid start (konfigen hämtas i bakgrunden med 5 s gräns).
+- 2.3.3: skärmbilderna visar riktigt spel (parken, Ljudtornet, ny art, Djurboken och kläckeriet), inte en titelbild.
+- 3.1.1: köpen skickas med versionen, och oddsen visas.
+- Kina är av, ingen ATT och inga framhävda köp.
+- Ikon och startbild är Pixel Zoos egna (pandan bakom staketet), inte förlagans.
