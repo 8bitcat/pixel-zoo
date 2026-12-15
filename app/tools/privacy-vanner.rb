@@ -1,4 +1,4 @@
-# Frostline Angler: pushkoden (DEVICE_ID) och resultatet på Dagens rabatt som vänner ser (GAMEPLAY_CONTENT), syfte
+# Pixel Zoo: pushkoden (DEVICE_ID) och dagens besökare som vänner ser (GAMEPLAY_CONTENT), syfte
 # APP_FUNCTIONALITY, inte kopplat till användaren. Kopia av stats-server/tools/privacy-statistik.rb med andra datatyper.
 #   ruby app/tools/privacy-vanner.rb io.eightbitcat.pixelzoo [visa|lagg-till]
 

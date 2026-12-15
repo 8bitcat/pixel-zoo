@@ -12,7 +12,8 @@ export const canBuy = () => !!plug() || TEST;
 const prices = {};
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
 let kopPagar = false;                                    // ett köp via buy() pågår (statistiken räknar det där)
-export const priceText = (k) => prices[k] || '';      // Apples pris i spelarens valuta; tomt tills StoreKit svarat (aldrig ett hårdkodat pris)
+// Apples pris i spelarens valuta; tomt tills StoreKit svarat (aldrig ett hårdkodat pris). ?testkop visar USD-priset (granskningsbilden)
+export const priceText = (k) => prices[k] || (TEST && PRODUCTS[k] ? '$' + parseFloat(PRODUCTS[k].usd) : '');
 
 function book(tx) {
   const id = String(tx?.productIdentifier || '');

@@ -9,7 +9,7 @@ Pixel Zoo: Wild Park
 
 **Subtitle**
 ```
-Bygg en mysig djurpark i pixlar
+Bygg en mysig pixeldjurpark
 ```
 
 **Promotional Text**
@@ -54,7 +54,7 @@ Välkommen till Pixel Zoo!
 
 **Keywords**
 ```
-zoo,djur,djurpark,tycoon,bygga,pixel,mysig,simulering,safari,husdjur,idle,park,vilda,enkel,offline
+djur,djurpark,tycoon,bygga,mysig,simulering,safari,husdjur,idle,vilda,enkel,offline,ägg,kläcka
 ```
 
 **Support URL**

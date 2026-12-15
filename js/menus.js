@@ -6,7 +6,7 @@ import { spr, blit, A } from './gfx.js';
 import { save, persist, resetSave } from './state.js';
 import { rt, kapacitet, trivsel, klackeri, klackPl, klack, laggAgg, nyttDjur, anstall, sagUpp, LON, skotareBehov, inkomstPerMin, riv, kanSatta, geXp } from './sim.js';
 import { ART, ARTER, RAR, MARK, MARKER, BYGG, MENY_BYGG, FAMILJ, FAMILJER, xpFor, MAXLVL, upplast, biljett, UPPDRAG, PRIS } from './data.js';
-import { t, tal, kort, LANG, LANGS, setLang } from './i18n.js';
+import { t, tal, kort, LANG, LANGS, setLang, DEC } from './i18n.js';
 import { play, setMuted, isMuted, setMusicOff, isMusicOff, tonSpela } from './sound.js';
 import { CARDS, gv, giftReady, claim, streakNow } from './gavor.js';
 import { PRODUCTS, ORDER, owns } from './kop.js';
@@ -188,7 +188,7 @@ const DRAW = {
       [t('Besökare i parken'), tal(rt.besok.length)],
       [t('Besökare i dag'), tal(save.dag.besok || 0)],
       [t('Inkomst per minut'), tal(inkomstPerMin())],
-      [t('Betyg'), (rt.betyg + '').replace('.', ',') + ' / 5'],
+      [t('Betyg'), (rt.betyg + '').replace('.', DEC) + ' / 5'],
     ];
     rader.forEach(([a, b2], i) => { text(g, a, p.x + 2, p.y + 2 + i * 13, { font: 'small' }); text(g, b2, p.x + p.w - 2, p.y + 2 + i * 13, { font: 'small', align: 'right', color: C.brown }); });
     if (!rt.grindKopplad) para(g, t('Lägg en gång från entrén, annars kommer inga besökare in.'), p.x, p.y + 70, p.w, { font: 'small', color: C.red });
@@ -234,7 +234,7 @@ const DRAW = {
       const oy = fy + 10 + i * 11;
       g.fillStyle = RAR[o.rar].farg; g.fillRect(ox, oy, 6, 7);
       text(g, fit(t(RAR[o.rar].namn), ow - 40, 'small'), ox + 9, oy, { font: 'small' });
-      text(g, (o.p * 100).toFixed(o.p < 0.1 ? 1 : 0).replace('.', ',') + ' %', ox + ow, oy, { font: 'small', align: 'right', color: C.brown });
+      text(g, (o.p * 100).toFixed(o.p < 0.1 ? 1 : 0).replace('.', DEC) + ' %', ox + ow, oy, { font: 'small', align: 'right', color: C.brown });
     });
     // ditt rop
     const ny = fy + 86;
@@ -293,7 +293,9 @@ const DRAW = {
 
   // ---------- Kläckeriet ----------
   klackeri(g) {
-    const w = PW(330), h = PH(190), [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Kläckeriet'), close);
+    // platserna i rader om de inte får plats bredvid varandra (nivå 15+ har fem)
+    const n = klackPl(), cw = 54, perRad = Math.max(1, Math.min(n, Math.floor((PW(330) - 10 + 4) / (cw + 4)))), rader = Math.ceil(n / perRad);
+    const w = PW(330), h = PH(202 + (rader - 1) * 78), [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Kläckeriet'), close);
     const k = klackeri();
     if (!k) {
       para(g, t('Fåglar och kräldjur kommer ur ägg. Bygg Kläckeriet för att ruva ägg från dina par och köpa vildägg.'), p.x, p.y + 4, p.w, { align: 'center' });
@@ -301,9 +303,8 @@ const DRAW = {
       button(g, p.x + p.w / 2 - 75, p.y + p.h - 26, 150, 24, las ? t('Låses upp på nivå {0}', BYGG.klackeri.lvl) : t('Bygg Kläckeriet • {0}', tal(BYGG.klackeri.pris)), () => { valjVerktyg('obj', { obj: 'klackeri' }); close(); }, { color: 'gron', icon: 'agg', font: 'small', disabled: las });
       return;
     }
-    const n = klackPl(), cw = 54;
     for (let i = 0; i < n; i++) {
-      const cx = p.x + i * (cw + 4), cy = p.y;
+      const cx = p.x + (i % perRad) * (cw + 4), cy = p.y + Math.floor(i / perRad) * 78;
       nine(g, 'bubbla', cx, cy, cw, 74);
       const e = k.platser[i];
       if (!e) { text(g, t('Tom'), cx + cw / 2, cy + 30, { font: 'small', align: 'center', color: C.grey }); continue; }
@@ -314,11 +315,12 @@ const DRAW = {
       if (klar) button(g, cx + 3, cy + 51, cw - 6, 20, t('Kläck!'), () => { const a = klack(i); if (a) { play('agg_klackt'); G.guideDone?.('klack'); } }, { color: 'gul', font: 'small' });
       else { bar(g, cx + 4, cy + 53, cw - 8, 1 - kvar / (ART[e.art] ? RAR[ART[e.art].rar].klack * 60 * (owns('allt') ? 0.5 : 1) : 60), 6, C.sky); text(g, fmtTid(kvar), cx + cw / 2, cy + 62, { font: 'small', align: 'center', color: C.brown }); }
     }
-    if (save.korg.length) text(g, t('{0} ägg väntar på en plats', save.korg.length), p.x, p.y + 80, { font: 'small', color: C.brown });
+    const dy = (rader - 1) * 78;
+    if (save.korg.length) text(g, t('{0} ägg väntar på en plats', save.korg.length), p.x, p.y + 80 + dy, { font: 'small', color: C.brown });
     // vildägg
-    const oy = p.y + 92;
+    const oy = p.y + 92 + dy, kol = p.w >= 234 ? 3 : 2, kw = p.w >= 234 ? 78 : Math.floor(p.w / 2);
     text(g, t('Vildägg • chans'), p.x, oy, { font: 'small', color: C.brown });
-    odds(null, 0).forEach((o, i) => { const ox = p.x + (i % 3) * 78, yy = oy + 11 + Math.floor(i / 3) * 11; g.fillStyle = RAR[o.rar].farg; g.fillRect(ox, yy, 6, 7); text(g, `${t(RAR[o.rar].namn)} ${(o.p * 100).toFixed(o.p < 0.1 ? 1 : 0).replace('.', ',')} %`, ox + 9, yy, { font: 'small' }); });
+    odds(null, 0).forEach((o, i) => { const ox = p.x + (i % kol) * kw, yy = oy + 11 + Math.floor(i / kol) * 11; g.fillStyle = RAR[o.rar].farg; g.fillRect(ox, yy, 6, 7); text(g, `${t(RAR[o.rar].namn)} ${(o.p * 100).toFixed(o.p < 0.1 ? 1 : 0).replace('.', DEC)} %`, ox + 9, yy, { font: 'small' }); });
     button(g, p.x + p.w - 120, p.y + p.h - 24, 120, 24, t('Köp vildägg • {0}', tal(aggPris())), () => {
       if (save.kr < aggPris()) { say(t('Inte tillräckligt med mynt')); play('fel'); return; }
       const a = kopAgg(); if (a) { laggAgg(a, 'kop'); play('kop'); }
@@ -461,11 +463,14 @@ const DRAW = {
   // ---------- butiken ----------
   butik(g) {
     const w = PW(260), h = Math.min(ui.H - 16, 340), [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Butik'), close);
-    const rh = 50, list = ORDER, vh = p.h - 48;
-    const sc = ui.scroll('butik', p.x, p.y, p.w, vh, list.length * (rh + 3));
+    // varje kort så högt som texten kräver (smala skärmar och långa språk bryter fler rader)
+    const list = ORDER, vh = p.h - 48, dw = p.w - 24 - 72;
+    const hojd = list.map((k) => Math.max(50, 21 + paraH(t(PRODUCTS[k].desc), dw, 'small', 9) + 4));
+    const top = hojd.map((_, i) => hojd.slice(0, i).reduce((a, b) => a + b + 3, 0));
+    const sc = ui.scroll('butik', p.x, p.y, p.w, vh, top[list.length - 1] + hojd[list.length - 1]);
     ui.clip(g, p.x, p.y, p.w, vh);
     list.forEach((k, i) => {
-      const pr = PRODUCTS[k], yy = p.y + i * (rh + 3) - Math.round(sc.y), agd = pr.once && owns(k);
+      const pr = PRODUCTS[k], rh = hojd[i], yy = p.y + top[i] - Math.round(sc.y), agd = pr.once && owns(k);
       if (yy > p.y + vh || yy + rh < p.y) return;
       nine(g, k === 'allt' || (k === 'starter' && G.startAktiv?.()) ? 'lapp' : 'bubbla', p.x, yy, p.w, rh);
       icon(g, pr.icon, p.x + 4, yy + 5);

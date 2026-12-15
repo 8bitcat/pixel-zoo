@@ -54,7 +54,7 @@ Welcome to Pixel Zoo!
 
 **Keywords**
 ```
-zoo,animals,tycoon,park,builder,pixel,cozy,simulation,safari,pets,idle,manage,wildlife,casual,offline
+animals,tycoon,builder,cozy,simulation,safari,pets,idle,manage,wildlife,casual,offline,eggs,hatch
 ```
 
 **Support URL**

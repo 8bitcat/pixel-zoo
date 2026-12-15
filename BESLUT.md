@@ -7,3 +7,4 @@
 - 2026-12-15 13:20 Typsnitten (font_small/med/big, med alla tecken för de 15 språken) återanvänds från Frostline Angler. De är neutrala pixeltypsnitt; panelerna, knapparna och ikonerna runt dem ritas nya i Drömgården-stilen.
 - 2026-12-15 13:20 Game Center tas inte med i 1.0 (bonuspunkt 12 gäller efter 1.0); det sänker risken i första bygget.
 - Lejonet är Sällsynt (rar 2), inte Episk: alla 15 butikstexter säger «sällsynta giraffer och lejon», och det billigaste var att låta spelet följa texten.
+- Åldersfrågan «Loot boxes» = ja: Lockropspaketet säljer kort som ger slumpade djur. Oddsen visas i Ljudtornet och kläckeriet (G7).
