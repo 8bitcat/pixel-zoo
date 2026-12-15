@@ -36,10 +36,14 @@ function jwt() {
 }
 const API = 'https://api.appstoreconnect.apple.com';
 async function call(method, p, body) {
-  const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-  const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
-  if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
-  return j;
+  // 429: många sessioner delar nyckeln – vänta och försök igen (60 s, 90 s, …)
+  for (let n = 0; ; n++) {
+    const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
+    if (r.status === 429 && n < 10) { const w = 60 + 30 * n; console.log(`(429, väntar ${w} s)`); await new Promise((res) => setTimeout(res, w * 1000)); continue; }
+    if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
+    return j;
+  }
 }
 async function alla(p) { const out = []; let next = p; while (next) { const j = await call('GET', next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
 const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; throw e; });

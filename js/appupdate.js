@@ -1,6 +1,7 @@
 // Självuppdatering i iPhone-appen (Capacitor + @capgo/capacitor-updater i manuellt läge, som Santa Surfer och Kurvkungen):
-//   1. version-1.1.json på webben (GitHub Pages) säger vilken spelversion som gäller, vilket paket och dess sha256.
-//      1.0-appen läser version.json och stannar på 1.0.x: den saknar Game Center och 1.1-köpen, så 1.1-paket får aldrig nå den.
+//   1. version.json på webben (GitHub Pages) säger vilken spelversion som gäller, vilket paket och dess sha256.
+//      Kräver ett paket ett nyare App Store-bygge (nya tillägg eller köp) får det en egen fil, t.ex. version-1.1.json,
+//      och den nya appen läser den, så att paketet aldrig når en app som saknar det som behövs.
 //   2. Är den nyare än den som körs hämtas paketet (app-paket/pixelzoo-<V>.zip, också på Pages) i bakgrunden.
 //   3. next({ id }) byter till det vid NÄSTA start. Sparningen (localStorage) ligger kvar. Appen går aldrig bakåt.
 // notifyAppReady måste komma inom 15 s efter start (appReadyTimeout), annars rullar Capgo tillbaka till förra paketet –
@@ -10,7 +11,7 @@ import { VERSION, WEB } from './config.js';
 
 const UPD = (() => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.CapacitorUpdater || null : null; } catch { return null; } })();
 const WEBB = WEB;
-export const VFIL = 'version-1.1.json';   // tools/slapp.mjs skriver samma fil
+export const VFIL = 'version.json';   // tools/slapp.mjs skriver samma fil
 const nyare = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
 
 // Versionsraden (t.ex. längst ner på startskärmen): spelversion, appens version och vilket paket som körs.
