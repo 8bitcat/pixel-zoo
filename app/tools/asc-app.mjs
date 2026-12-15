@@ -41,7 +41,7 @@ async function call(method, p, body) {
   for (let n = 0; ; n++) {
     let r; try { r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined }); } catch (e) { if (n < 10) { console.log(`(nätfel ${e?.cause?.code || e.message}, försöker igen om 20 s)`); await new Promise((res) => setTimeout(res, 20000)); continue; } throw e; }
     const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
-    if (r.status === 429 && n < 25) { const w = 60 + 30 * n; console.log(`(429, väntar ${w} s)`); await new Promise((res) => setTimeout(res, w * 1000)); continue; }
+    if ((r.status === 429 || r.status >= 500) && n < 25) { const w = 60 + 30 * n; console.log(`(429, väntar ${w} s)`); await new Promise((res) => setTimeout(res, w * 1000)); continue; }
     if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
     return j;
   }

@@ -37,7 +37,7 @@ const API = 'https://api.appstoreconnect.apple.com';
 // 429 RATE_LIMIT_EXCEEDED: alla sessioner delar ASC-nyckeln (12-13) – vänta och försök igen i stället för att stoppa
 async function call(method, p, body, forsok = 0) {
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
-  if (r.status === 429 && forsok < 8) {
+  if ((r.status === 429 || r.status >= 500) && forsok < 25) {
     const vant = 60 + 30 * forsok;
     console.log(`ASC svarar 429 (för många anrop) – väntar ${vant} s och försöker igen`);
     await new Promise((res) => setTimeout(res, vant * 1000));
