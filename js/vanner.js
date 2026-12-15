@@ -1,4 +1,4 @@
-// Vänner och dagens skur mot vår egen server (frostline.8bitcat.io, se server/README.md). Inget konto och inga
+// Vänner och dagens skur mot vår egen server (pixelzoo.8bitcat.io, se server/README.md). Inget konto och inga
 // egna namn: telefonen har ett slumpat spelar-id (hemligt) och får en vänkod och ett namn som servern hittar på
 // («Glada Solrosen 42»). Allt fungerar utan nät – då visas bara det som finns sparat.
 import { SERVER } from './config.js';
@@ -6,7 +6,7 @@ import { LANG, NAMN } from './i18n.js';
 import { pushToken } from './notify.js';
 import { ADJ, VAXT } from './namn.js';
 
-const KEY = 'frostline.vanner';
+const KEY = 'pixelzoo.vanner';
 function read() { try { return { id: '', kod: '', namn: null, lista: [], ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { id: '', kod: '', namn: null, lista: [] }; } }
 export const V = read();
 function persistV() { try { localStorage.setItem(KEY, JSON.stringify(V)); } catch { /* ingen lagring */ } }

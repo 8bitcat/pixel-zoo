@@ -1,63 +1,90 @@
-// Guiden första gången (grundregeln: 3–6 korta steg som pekar på de riktiga knapparna, går att hoppa över och att
-// öppna igen från inställningarna). Inga i kiosken pratar i en bubbla och en pil pekar på knappen.
-//   1 fiska   «Tryck på FISKA»                     (FISKA-knappen)
-//   2 rulla   «Håll fingret för att rulla in»      (under första fisket, vid RULLA IN)
-//   3 sax     «Borra ett hål och sätt ut en sax»   (första tomma platsen på isen)
-//   4 journal «Arterna hamnar i journalen»         (journalen i HUD:en)
-//   5 kiosk   «Sälj i kiosken»                     (kiosken på stranden)
-import { ui, C, text, nine, button, para, paraH } from './ui.js';
-import { draw } from './assets.js';
+// Guiden första gången (grundregel 1 och 1c): sex korta steg där spelaren själv trycker på de riktiga knapparna.
+// Pekar ett steg på en knapp tonas resten av skärmen ned, knappen lyser och bara den (och «Hoppa över») går att
+// trycka på. Ingen «Nästa» på knappstegen. Guiden går att hoppa över och att öppna igen från Inställningar.
+//   1 gang   «Tryck på Gång»                             (knappen Gång i byggraden)
+//   2 dra    «Dra en gång från entrén»                   (pil på entrén, kartan är fri)
+//   3 inh    «Tryck på Inhägnad och välj Äng»            (knappen Inhägnad, sedan Äng i paletten)
+//   4 rita   «Dra en rektangel bredvid gången»           (kartan är fri)
+//   5 satt   «Två kaniner väntar – sätt in dem»          (knappen «djur väntar», sedan inhägnaden)
+//   6 rop    «Däggdjur lockas med ljud: tryck på Lockrop» (knappen Lockrop)
+import { ui, C, text, nine, button, para, paraH, pil } from './ui.js';
+import { spr, blit } from './gfx.js';
 import { t } from './i18n.js';
 import { save, persist } from './state.js';
 
-const STEPS = ['fiska', 'rulla', 'sax', 'journal', 'kiosk'];
+const STEG = ['gang', 'dra', 'inh', 'rita', 'satt', 'rop'];
 const TEXT = {
-  fiska: 'Välkommen till morfars sjö! Tryck på FISKA för att sänka linan i ditt hål.',
-  sax: 'Snyggt! Tryck på plusset för att borra ett hål och sätta ut en sax. Den fiskar medan du är borta.',
-  journal: 'Varje ny art hamnar i journalen. Där ser du vilka som saknas i varje zon.',
-  kiosk: 'Sälj fångsten i kiosken på stranden och köp bättre borr och bete.',
+  gang: 'Välkommen till ditt zoo! Börja med en gång. Tryck på Gång.',
+  dra: 'Dra med fingret från entrén och upp i parken. Besökarna går bara på gångar.',
+  inh: 'Nu en inhägnad. Tryck på Inhägnad och välj Äng.',
+  inh2: 'Välj Äng – kaninerna vill ha gräs.',
+  rita: 'Dra en rektangel bredvid gången, minst 4 × 4 rutor. Staketet kommer av sig självt.',
+  satt: 'Två kaniner väntar! Tryck på knappen och sedan på inhägnaden.',
+  satt2: 'Tryck på inhägnaden för att släppa in kaninerna.',
+  rop: 'Däggdjur kommer inte ur ägg – de lockas hit med ljud. Tryck på Lockrop.',
 };
-let time = 0;
+// vad som klarar varje steg (guideDone-signalerna från spelet)
+const KLARAR = { gang: ['bygg:gang'], dra: ['gang'], inh: ['mark'], rita: ['inh'], satt: ['satt'], rop: ['meny:ljudtorn'] };
+
 export const guide = {
-  current() { const T = save.tut || {}; if (T.skip) return null; return STEPS.find((s) => !T[s]) || null; },
-  done(step) { const T = (save.tut ||= {}); if (T[step]) return; T[step] = 1; if (step === 'fiska') T.rulla = T.rulla || 0; persist(); if (!guide.current()) window.stats8?.h?.('intro_klar'); },
-  skip() { save.tut = { ...(save.tut || {}), skip: 1 }; persist(); try { window.stats8?.h('guide_hoppad'); } catch { /* ok */ } },
-  restart() { save.tut = {}; persist(); },
-  // bubblan och pilen ovanpå sjön (bara när ingen ruta är öppen och man inte fiskar)
-  draw(ctx, L, S, G) {
-    time += 1 / 60;
-    const step = guide.current();
-    if (!step || step === 'rulla' || G.menus.open || S.fishing) return;
-    if (step === 'journal' || step === 'kiosk') { if (!save.tut.sax) return; }
-    let target;
-    if (step === 'fiska') target = [40 + ((ui.W - 82) >> 1), L.BOT + 6];
-    else if (step === 'sax') { const k = (save.holes[save.zone] || []).findIndex((q) => !q); if (k < 0) { guide.done('sax'); return; } target = [L.slots[k], L.holeY - 22]; }
-    else if (step === 'journal') target = [109, L.top + 24];
-    else target = [ui.W - 34, L.HZ - 48];
-    const w = Math.min(ui.W - 12, 220), s = t(TEXT[step]), ph = paraH(s, w - 58) + 30, x = (ui.W - w) >> 1;
-    const y = step === 'fiska' ? L.WATER + 30 : step === 'sax' ? L.WATER + 18 : L.WATER + 30;
-    nine(ctx, 'bubble', x, y, w, ph);
-    ui.block(x, y, w, ph);
-    draw(ctx, step === 'kiosk' ? 'inga_happy' : step === 'sax' ? 'inga_wow' : 'inga_neutral', x + 5, y + 5) || (ctx.fillStyle = C.terra, ctx.fillRect(x + 6, y + 6, 36, 36));
-    para(ctx, s, x + 48, y + 7, w - 56, { color: C.ink });
-    button(ctx, x + w - 92, y + ph - 22, 86, 16, t('Hoppa över guiden'), () => guide.skip(), { color: 'cream', font: 'small' });
-    arrow(ctx, target[0], target[1] - 2 - Math.round(Math.abs(Math.sin(time * 5)) * 4));
+  aktiv() { const T = save.tut || {}; if (T.skip) return null; return STEG.find((s) => !T[s]) || null; },
+  // en händelse från spelet: klarar den det aktuella steget?
+  signal(h) {
+    const s = guide.aktiv(); if (!s) return;
+    if (KLARAR[s].includes(h)) guide.klar(s);
   },
-  fightHint(ctx, L, bx, by, bw) {
-    if (guide.current() !== 'rulla') return;
-    const w = Math.min(ui.W - 12, 210), s = t('Håll fingret på skärmen för att rulla in. Släpp när nålen går mot det röda!'), ph = paraH(s, w - 16) + 12, x = (ui.W - w) >> 1, y = L.EDGE + 24;
-    nine(ctx, 'bubble', x, y, w, ph);
-    para(ctx, s, x + 8, y + 6, w - 16, { color: C.ink, align: 'center' });
-    arrow(ctx, bx + bw / 2, by - 2 - Math.round(Math.abs(Math.sin(time * 5)) * 4));
+  klar(s) {
+    const T = (save.tut ||= {}); if (T[s]) return; T[s] = 1; persist();
+    try { window.stats8?.h('guide_' + s); } catch { /* ok */ }
+    if (!guide.aktiv()) { try { window.stats8?.h('intro_klar'); } catch { /* ok */ } }
+  },
+  hoppa() { save.tut = { ...(save.tut || {}), skip: 1 }; persist(); try { window.stats8?.h('guide_hoppad'); } catch { /* ok */ } },
+  omstart() { save.tut = {}; persist(); },
+  // ritas ovanpå HUD:en men under rutorna som guiden själv inte pekar in i
+  rita(g, L, G, mal) {
+    const s = guide.aktiv();
+    if (!s) return;
+    const oppen = G.menus.oppen;
+    // vilken text och vilket mål (en knapp → nedtonat, eller en plats på kartan → fritt)
+    let key = s, knapp = null, plats = null;
+    if (s === 'gang') knapp = L.rad_gang;
+    else if (s === 'dra') { if (mal.verktyg !== 'gang') { key = 'gang'; knapp = L.rad_gang; } else plats = mal.grind; }
+    else if (s === 'inh') { if (oppen === 'bygg:inh') { key = 'inh2'; knapp = L.palett0; } else if (!oppen) knapp = L.rad_inh; else return; }
+    else if (s === 'rita') { if (mal.verktyg !== 'inh') { key = 'inh'; knapp = oppen === 'bygg:inh' ? L.palett0 : L.rad_inh; } else plats = null; }
+    else if (s === 'satt') {
+      if (!save.vantar.length) { guide.klar('satt'); return; }
+      if (mal.verktyg === 'satt') { key = 'satt2'; plats = mal.inh; }
+      else if (oppen === 'vantar') { key = 'satt2'; knapp = L.vantar0; }
+      else if (!oppen) knapp = L.vantar;
+      else return;
+    } else if (s === 'rop') { if (oppen) return; knapp = L.ljudtorn; }
+    if (oppen && oppen !== 'bygg:inh' && oppen !== 'vantar') return;
+    if (knapp === undefined || (knapp === null && (s === 'gang' || s === 'rop'))) return;
+    // nedtoning med ett hål runt knappen; fyra spärrar runt hålet så att bara knappen går att trycka på
+    if (knapp) {
+      const [x, y, w, h] = knapp, p = 3, hx = x - p, hy = y - p, hw = w + 2 * p, hh = h + 2 * p;
+      g.fillStyle = 'rgba(42,28,30,0.55)';
+      const top = -Math.ceil((ui.OY || 0) / ui.S) - 2, bot = ui.H + 80;
+      g.fillRect(0, top, ui.W, hy - top); g.fillRect(0, hy + hh, ui.W, bot - hy - hh); g.fillRect(0, hy, hx, hh); g.fillRect(hx + hw, hy, ui.W - hx - hw, hh);
+      ui.block(0, 0, ui.W, hy); ui.block(0, hy + hh, ui.W, ui.H - hy - hh); ui.block(0, hy, hx, hh); ui.block(hx + hw, hy, ui.W - hx - hw, hh);
+      // knappen lyser
+      const a = 0.5 + 0.5 * Math.abs(Math.sin(ui.t * 4));
+      g.fillStyle = `rgba(246,208,80,${a})`;
+      g.fillRect(hx, hy, hw, 2); g.fillRect(hx, hy + hh - 2, hw, 2); g.fillRect(hx, hy, 2, hh); g.fillRect(hx + hw - 2, hy, 2, hh);
+    }
+    // bubblan: med skötaren, ovanför eller under målet
+    const ty = knapp ? knapp[1] : plats ? plats[1] : ui.H / 2;
+    const w = Math.min(ui.W - 16, 250), str = t(TEXT[key]), ph = Math.max(34, paraH(str, w - 40, 'med') + 26), x = Math.round((ui.W - w) / 2);
+    const y = ty > ui.H * 0.5 ? Math.max(48, Math.round(ty - ph - 34)) : Math.min(ui.H - ph - 40, Math.round(ty + (knapp ? knapp[3] : 8) + 24));
+    nine(g, 'bubbla', x, y, w, ph);
+    ui.block(x, y, w, ph);
+    const sk = spr('folk', 'skotare', 0);
+    blit(g, sk, x + 6, y + 5);
+    para(g, str, x + 26, y + 5, w - 34, { color: C.ink });
+    button(g, x + w - 96, y + ph - 18, 90, 15, t('Hoppa över guiden'), () => guide.hoppa(), { color: 'gradde', font: 'small' });
+    text(g, `${STEG.indexOf(s) + 1}/${STEG.length}`, x + 26, y + ph - 13, { font: 'small', color: C.grey });
+    // pilen
+    if (knapp) pil(g, knapp[0] + knapp[2] / 2, knapp[1] - 3);
+    else if (plats) pil(g, plats[0], plats[1] - 6);
   },
 };
-// en pil som pekar nedåt mot (x, y)
-export function arrow(ctx, x, y) {
-  x = Math.round(x); y = Math.round(y);
-  ctx.fillStyle = '#2a1c1e';
-  for (let i = 0; i < 7; i++) ctx.fillRect(x - i - 1, y - i - 1, 2 * i + 3, 1);
-  ctx.fillRect(x - 3, y - 16, 7, 9);
-  ctx.fillStyle = '#f6d050';
-  for (let i = 0; i < 5; i++) ctx.fillRect(x - i, y - i - 2, 2 * i + 1, 1);
-  ctx.fillRect(x - 2, y - 15, 5, 8);
-}

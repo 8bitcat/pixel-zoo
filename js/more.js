@@ -16,12 +16,12 @@ export const MORE = [
   { id: '6821125548', en: 'Pixelskolan', sv: 'Pixelskolan', only: 'sv' },
   { id: '6842198520', en: 'Elprisprognos', sv: 'Elprisprognos', only: 'sv' },
 ];
-export const moreUrl = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=frostline-flerspel&mt=8`;
+export const moreUrl = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&ct=pixelzoo-flerspel&mt=8`;
 
 // 1.1 (tornet 2026-12-15, «Dela + Fler spel»): listan hämtas från https://appar.8bitcat.io/flerspel med flerspel8.js
 // (direkt från App Store, bara spel som är ute, utan appen själv). MORE ovan används bara som reserv utan nät.
 import { LANG } from './i18n.js';
-const BUNDLE = 'io.eightbitcat.frostlineangler';
+const BUNDLE = 'io.eightbitcat.pixelzoo';
 const reserv = () => MORE.filter((m) => !m.only || m.only === LANG)
   .map((m) => ({ id: m.id, bundle: '', namn: m[LANG] || m.en, ikon: `img/more/${m.id}.jpg`, url: moreUrl(m.id) }));
 export const fler = { lista: null, laddar: false, ikoner: {} };
@@ -38,7 +38,7 @@ export function laddaFler() {
   if (fler.laddar || fler.lista) return;
   fler.laddar = true;
   const f = window.flerspel8;
-  const p = f ? f.hamta({ app: 'frostline', bundle: BUNDLE, reserv: reserv() }) : Promise.resolve(reserv());
+  const p = f ? f.hamta({ app: 'pixel-zoo', bundle: BUNDLE, reserv: reserv() }) : Promise.resolve(reserv());
   p.then((l) => { fler.lista = (l && l.length ? l : reserv()).filter((a) => a.bundle !== BUNDLE); })
     .catch(() => { fler.lista = reserv(); })
     .finally(() => { fler.laddar = false; fler.lista.forEach(ikon); });

@@ -4,40 +4,35 @@
 let ac = null, master = null, sfxBus = null, musicBus = null, muted = false;
 const MASTER = 0.9;
 // ljud och musik av/på var för sig (inställningarna) – sparas i telefonen
-const LJUD_KEY = 'frostline.ljud', MUSIK_KEY = 'frostline.musik';
+const LJUD_KEY = 'pixelzoo.ljud', MUSIK_KEY = 'pixelzoo.musik';
 let musicOff = false;
 try { muted = localStorage.getItem(LJUD_KEY) === 'av'; musicOff = localStorage.getItem(MUSIK_KEY) === 'av'; } catch { /* ingen lagring */ }
 
 // ---------- tabellerna ----------
 // spelets namn → { f: fil i audio/sfx/, v: volym 0..1, j: slumpad tonhöjd ±, med: [[annat ljud, fördröjning s]] }
 const SFX = {
-  click: { f: 'klick', v: 0.5, j: 0.05 },         // knappar och val
-  open: { f: 'oppna', v: 0.45, j: 0.03 },         // en ruta öppnas (stugdörren)
+  click: { f: 'klick', v: 0.5, j: 0.05 },
+  oppna: { f: 'oppna', v: 0.45, j: 0.03 },
   close: { f: 'stang', v: 0.4, j: 0.03 },
-  page: { f: 'sida', v: 0.45, j: 0.05 },          // journalen bläddras
-  fel: { f: 'fel', v: 0.5, j: 0.03 },             // går inte
-  drill: { f: 'borr', v: 0.5, j: 0.04 },          // isborren
-  hole: { f: 'hal', v: 0.5, j: 0.05 },            // borren går igenom
-  sink: { f: 'sank', v: 0.45, j: 0.1 },           // linan sänks
-  bite: { f: 'napp', v: 0.6, j: 0.05 },           // napp!
-  reel: { f: 'rulle', v: 0.35, j: 0.08 },         // rullen vevas
-  snap: { f: 'brast', v: 0.6, j: 0.03 },          // linan brister
-  splash: { f: 'plask', v: 0.55, j: 0.08 },       // fisken upp ur hålet
-  flop: { f: 'sprattel', v: 0.45, j: 0.1 },       // fisken sprattlar på isen
-  collect: { f: 'hamta', v: 0.5, j: 0.08 },       // saxarna tas in
-  creak: { f: 'knarr', v: 0.35, j: 0.05 },        // isen knarrar (småljud)
-  newfish: { f: 'ny_art', v: 0.6, j: 0 },         // ny art i journalen
-  star: { f: 'stjarna', v: 0.5, j: 0.04 },
-  coins: { f: 'mynt', v: 0.5, j: 0.06 },          // sälj
-  buy: { f: 'kop', v: 0.55, j: 0 },
-  gift: { f: 'gava', v: 0.55, j: 0 },
-  build: { f: 'bygg', v: 0.55, j: 0 },            // stugan byggs ut
-  smoke: { f: 'rok', v: 0.5, j: 0.05 },           // rökeriet
-  aurora: { f: 'norrsken', v: 0.55, j: 0 },       // norrskenet tänds
-  zone: { f: 'zon', v: 0.55, j: 0 },              // ny zon öppen
+  fel: { f: 'fel', v: 0.5, j: 0.03 },
+  mynt: { f: 'mynt', v: 0.4, j: 0.08 },
+  kop: { f: 'kop', v: 0.55, j: 0 },
+  bygg: { f: 'bygg', v: 0.5, j: 0.06 },
+  riv: { f: 'riv', v: 0.5, j: 0.06 },
+  belonning: { f: 'belonning', v: 0.55, j: 0 },
+  nivaupp: { f: 'nivaupp', v: 0.6, j: 0 },
+  agg_spricker: { f: 'agg_spricker', v: 0.5, j: 0.05 },
+  agg_klackt: { f: 'agg_klackt', v: 0.55, j: 0.03 },
+  djur_kommer: { f: 'djur_kommer', v: 0.55, j: 0 },
+  rop: { f: 'rop', v: 0.55, j: 0 },
+  skrap: { f: 'skrap', v: 0.4, j: 0.1 },
 };
-const LOOPS = { amb: { f: 'vind', v: 0.22 } };
-const MUSIC = { meny: { f: 'meny', v: 0.3 }, sjo: { f: 'sjo', v: 0.26 }, natt: { f: 'natt', v: 0.28 } };
+// djurens egna läten (djur_<art>), kommer med GPU-jobbet; saknas filen spelas reserven
+const DJURLJUD = ['get', 'anka', 'zebra', 'lejon', 'elefant', 'apa', 'pingvin', 'varg', 'uggla', 'papegoja', 'bjorn', 'sal'];
+const DJURALIAS = { kanin: 'get', alpacka: 'get', kanguru: 'get', okapi: 'zebra', giraff: 'zebra', flamingo: 'anka', guldpafagel: 'papegoja', lemur: 'apa', gorilla: 'apa', tiger: 'lejon', snoleopard: 'lejon', isbjorn: 'bjorn', panda: 'bjorn', rodpanda: 'bjorn' };
+for (const d of DJURLJUD) SFX['djur_' + d] = { f: 'djur_' + d, v: 0.5, j: 0.06 };
+const LOOPS = { zoo: { f: 'zoo_dag', v: 0.18 } };
+const MUSIC = { meny: { f: 'musik_meny', v: 0.3 }, park: { f: 'musik_park', v: 0.24 } };
 
 // ---------- laddning ----------
 const buf = {};            // nyckel → AudioBuffer (null = gick inte att ladda)
@@ -117,30 +112,32 @@ function noise(dur, vol = 0.3, hp = 800, delay = 0) {
 const N = { c5: 523, d5: 587, e5: 659, g5: 784, a5: 880, c6: 1047, d6: 1175, e6: 1319, g6: 1568 };
 const SYNTH = {
   click: () => tone(520, 420, 0.05, 'triangle', 0.3),
-  open: () => { noise(0.06, 0.1, 1500); tone(330, 440, 0.08, 'triangle', 0.18); },
+  oppna: () => { noise(0.06, 0.1, 1500); tone(330, 440, 0.08, 'triangle', 0.18); },
   close: () => { noise(0.05, 0.08, 1200); tone(440, 300, 0.07, 'triangle', 0.15); },
-  page: () => noise(0.09, 0.12, 2500),
   fel: () => { tone(200, 160, 0.14, 'triangle', 0.3); tone(150, 120, 0.16, 'sine', 0.25, 0.05); },
-  drill: () => { for (let i = 0; i < 8; i++) noise(0.06, 0.12, 1200 + (i % 2) * 600, i * 0.09); },
-  hole: () => { noise(0.12, 0.25, 900); tone(300, 120, 0.25, 'sine', 0.18, 0.05); },
-  sink: () => tone(900, 300, 0.12, 'sine', 0.18),
-  bite: () => [N.e6, N.g6, N.e6].forEach((f, i) => tone(f, f, 0.07, 'sine', 0.22, i * 0.07)),
-  reel: () => { tone(1200, 1100, 0.025, 'square', 0.05); tone(1000, 900, 0.025, 'square', 0.05, 0.04); },
-  snap: () => { tone(1400, 200, 0.18, 'sawtooth', 0.2); noise(0.08, 0.15, 3000); },
-  splash: () => { noise(0.25, 0.3, 700); tone(500, 200, 0.15, 'sine', 0.12); },
-  flop: () => { noise(0.04, 0.2, 600); noise(0.04, 0.18, 600, 0.12); noise(0.04, 0.15, 600, 0.26); },
-  collect: () => { noise(0.1, 0.15, 2000); tone(400, 700, 0.1, 'triangle', 0.15); },
-  creak: () => tone(90, 60, 0.6, 'sawtooth', 0.04),
-  newfish: () => [N.c6, N.e6, N.g6, N.c6 * 2].forEach((f, i) => { tone(f, f, 0.4, 'sine', 0.18, i * 0.09); tone(f * 2, f * 2, 0.25, 'triangle', 0.04, i * 0.09); }),
-  star: () => { tone(N.g6, N.g6, 0.1, 'sine', 0.22); tone(N.c6 * 2, N.c6 * 2, 0.25, 'sine', 0.14, 0.07); },
-  coins: () => [0, 0.06, 0.12].forEach((d, i) => tone(1800 + i * 300, 1700 + i * 300, 0.06, 'square', 0.06, d)),
-  buy: () => { tone(N.g5, N.g5, 0.1, 'sine', 0.22); tone(N.c6, N.c6, 0.1, 'sine', 0.22, 0.08); tone(N.e6, N.e6, 0.3, 'sine', 0.2, 0.16); },
-  gift: () => [N.e5, N.g5, N.c6, N.e6].forEach((f, i) => tone(f, f, 0.25, 'sine', 0.22, i * 0.1)),
-  build: () => { for (let i = 0; i < 3; i++) { noise(0.05, 0.25, 400, i * 0.18); tone(220, 160, 0.06, 'square', 0.12, i * 0.18); } },
-  smoke: () => noise(0.6, 0.1, 500),
-  aurora: () => [N.a5, N.c6, N.e6, N.a5 * 2].forEach((f, i) => tone(f, f, 0.9, 'sine', 0.12, i * 0.18)),
-  zone: () => [N.c5, N.g5, N.c6, N.e6, N.g6].forEach((f, i) => tone(f, f, 0.4, 'sine', 0.22, i * 0.13)),
+  mynt: () => [0, 0.06].forEach((d, i) => tone(1800 + i * 300, 1700 + i * 300, 0.06, 'square', 0.05, d)),
+  kop: () => { tone(N.g5, N.g5, 0.1, 'sine', 0.22); tone(N.c6, N.c6, 0.1, 'sine', 0.22, 0.08); tone(N.e6, N.e6, 0.3, 'sine', 0.2, 0.16); },
+  bygg: () => { for (let i = 0; i < 3; i++) { noise(0.05, 0.25, 400, i * 0.14); tone(220, 160, 0.06, 'square', 0.12, i * 0.14); } },
+  riv: () => { noise(0.2, 0.3, 300); tone(180, 80, 0.2, 'square', 0.1); },
+  belonning: () => [N.e5, N.g5, N.c6, N.e6].forEach((f, i) => tone(f, f, 0.25, 'sine', 0.22, i * 0.1)),
+  nivaupp: () => [N.c5, N.g5, N.c6, N.e6, N.g6].forEach((f, i) => tone(f, f, 0.4, 'sine', 0.22, i * 0.13)),
+  agg_spricker: () => { noise(0.04, 0.2, 2500); noise(0.04, 0.2, 2500, 0.12); },
+  agg_klackt: () => [N.g6, N.e6, N.g6].forEach((f, i) => tone(f, f * 1.1, 0.07, 'sine', 0.2, i * 0.08)),
+  djur_kommer: () => [N.c6, N.e6, N.g6, N.c6 * 2].forEach((f, i) => { tone(f, f, 0.4, 'sine', 0.18, i * 0.09); }),
+  rop: () => tone(220, 220, 0.9, 'sine', 0.25),
+  skrap: () => noise(0.12, 0.15, 1800),
 };
+
+// lockropets fem toner (Ljudtornet): en klang per familj, alltid syntad så att mönstret hörs exakt
+const TONHZ = [392, 440, 523, 587, 659];
+const KLANG = { sma: ['triangle', 2], hov: ['sawtooth', 1], bjorn: ['sawtooth', 0.5], rov: ['square', 0.5], apa: ['square', 1], hav: ['sine', 1] };
+export function tonSpela(n, fam = 'sma') {
+  try {
+    if (!ac || muted) return;
+    const [typ, okt] = KLANG[fam] || KLANG.sma, f = TONHZ[n] * okt;
+    tone(f, f * 0.98, 0.32, typ, 0.14); tone(f * 2, f * 2, 0.18, 'sine', 0.06, 0.01);
+  } catch { /* inget ljud */ }
+}
 
 // ---------- effekter ----------
 const last = {};
@@ -159,6 +156,9 @@ function playFile(name, delay) {   // true om filen spelades (eller ljudet är a
 export function play(name, opts = {}) {
   try {
     if (!ac || muted) return;
+    if (name.startsWith('djur_') && !SFX[name]) name = 'djur_' + (DJURALIAS[name.slice(5)] || name.slice(5));
+    if (!SFX[name] && opts.reserv) name = opts.reserv;
+    if (name.startsWith('djur_') && SFX[name] && !buf[sfxKey(SFX[name].f)]) name = opts.reserv || 'oppna';
     const d = opts.delay || 0;
     if (playFile(name, d)) return;
     if (d > 0) setTimeout(() => { try { SYNTH[name]?.(); } catch { /* inget ljud */ } }, d * 1000);
@@ -174,7 +174,7 @@ function trimLoop(src, b) { // AAC kan ha tystnad i början/slutet; hoppa över 
   if (e - a > b.sampleRate * 0.5) { src.loopStart = a / b.sampleRate; src.loopEnd = (e + 1) / b.sampleRate; }
   return src.loopStart || 0;
 }
-function synthCrackle() {  // reserv för vindens bakgrundssus: mycket lågt brus
+function synthCrackle() {  // reserv för parkens bakgrundssorl: mycket lågt brus
   const sr = ac.sampleRate, b = ac.createBuffer(1, sr * 2, sr), x = b.getChannelData(0); let y = 0;
   for (let i = 0; i < x.length; i++) { y = 0.97 * y + 0.03 * (Math.random() * 2 - 1); x[i] = y * 3 + (Math.random() < 0.0008 ? (Math.random() - 0.5) : 0); }
   return b;
@@ -202,7 +202,7 @@ function quietLoops() { for (const n in loops) loop(n, 0); }
 // ---------- musik ----------
 let want = null, cur = null, curName = null, token = 0;
 const FADE = 1.2;
-// music('sjo') på isen, music('natt') under norrskenet, music('meny') i stugan; byter med övertoning och slingar utan glapp
+// music('park') i parken, music('meny') på startskärmen; byter med övertoning och slingar utan glapp
 export function music(name) {
   if (name && !MUSIC[name]) name = null;
   if (!ac) { want = name; return; }
@@ -215,7 +215,7 @@ export function music(name) {
   }
   if (!name) return;
   // finns inget nattspår (än) spelas sjöspåret under norrskenet i stället för tystnad
-  loadMusic(name).then((b) => b || (name === 'natt' ? loadMusic('sjo') : null)).then((b) => {
+  loadMusic(name).then((b) => b || null).then((b) => {
     if (!b || my !== token) return;
     const src = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime;
     src.buffer = b; src.loop = true;
@@ -225,7 +225,7 @@ export function music(name) {
 }
 
 // för testerna: vilka filer som laddats och vilka som inte gick
-window.__faSound = {
+window.__pzSound = {
   status: () => ({
     ctx: !!ac, muted, musicOff, music: curName, master: master ? master.gain.value : 0,
     loaded: Object.keys(buf).filter((k) => buf[k]), failed: Object.keys(buf).filter((k) => !buf[k]),

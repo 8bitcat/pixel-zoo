@@ -1,0 +1,35 @@
+// Sparningen (localStorage 'pixelzoo.save'): parken (mark, inhägnader, byggnader), mynt, nivå, djuren som väntar,
+// ägg, lockropen, personalen, dagens uppdrag och guiden. Köp, notiser, sviten och betygsfrågan sparas för sig, så att
+// «Börja om» aldrig tar bort dem.
+const KEY = 'pixelzoo.save';
+export const fresh = () => ({
+  v: 1,
+  kr: 2500,           // mynt
+  xp: 0, lvl: 1,
+  nid: 1,
+  mark: null,         // W×H: 'gras' | 'gang'
+  inh: [],            // inhägnader { id, x, y, w, h, mark, art, djur: [{ art, fodd }], avel }
+  obj: [],            // byggnader och dekor { id, typ, x, y, vild?, platser? }
+  skrap: [],          // rutor med skräp (index)
+  kand: {},           // art → hur många som kommit (upptäckta arter)
+  vantar: [],         // djur som väntar på en inhägnad { art, fodd }
+  korg: [],           // ägg som väntar på en plats i kläckeriet { art }
+  rop: { laddning: 2, t: 0, kort: 0, guld: 0, lart: {}, monster: null, n: 0 },
+  personal: { skotare: 1, stadare: 0 },
+  inkomster: [],      // inkomst per minut, de senaste 10 minuterna (borta-inkomsten)
+  stat: { besok: 0, salt: 0, skrap: 0 },
+  statN: { glad: 0.65 },
+  dag: { k: '' },     // dagens räknare för uppdragen
+  uppdrag: null,      // { dag, lista: [{ typ, mal, kr, n0, klar, tagen }] }
+  betyg: 3,
+  sessions: 0, days: [], firstAt: 0, sist: 0,
+  tut: {}, offered: {}, sent: {}, nytt: {},
+});
+function read() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.v === 1 ? { ...fresh(), ...s } : fresh(); } catch { return fresh(); } }
+export const save = read();
+export const isNew = (() => { try { return !localStorage.getItem(KEY); } catch { return true; } })();
+export function persist() { try { save.sist = Date.now(); localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* full eller privat */ } }
+export function resetSave() {
+  const f = fresh(); for (const k of ['sent', 'sessions', 'days', 'firstAt', 'tut']) f[k] = save[k];
+  for (const k of Object.keys(save)) delete save[k]; Object.assign(save, f); persist();
+}
