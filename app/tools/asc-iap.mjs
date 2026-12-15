@@ -17,7 +17,7 @@ const HAR = path.dirname(fileURLToPath(import.meta.url)), STORE = path.join(HAR,
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6847596953';   // Pixel Zoo
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const BILD = path.join(STORE, 'iap', 'granskning.jpg');   // butiken i spelet, 1242×2208 (node tools/tur.mjs --en --size iap --only butik)
-const REVIEW = 'Open the shop with the shop button (the sixth round button in the bottom row of the lake screen). Polar Night Starter Pack (non-consumable) gives the iron drill, one extra tip-up and 500 coins; from the third session it is also offered in the shore kiosk (tap the kiosk on the right) for 72 hours. Wood Stove (non-consumable) doubles how many fish the tip-ups can catch while the player is away (the ice box limit). Deep Lake Chart (non-consumable) opens the two zones of Deep Lake on the lake chart (map button) right away; without it they open by playing (polar drill and 26 species). Coin Bucket (consumable) gives 2,000 coins to spend in the kiosk. Arctic Fjord Chart (non-consumable, 1.1) opens the three zones of the Arctic Fjord on the lake chart (map button, then the arrow at the top right) right away; without it they open by playing (polar drill and 38 species). Fjord Pack (non-consumable, 1.1) gives the Icebreaker Drill, the Herring Bait and 3,000 coins; it is also offered in the shore kiosk for 72 hours once Deep Lake is reached. Wardrobe (non-consumable, 1.1) unlocks four hats and the seal pup companion, shown in the Wardrobe (settings, gear top right, then Wardrobe); these are cosmetic only. Non-consumables can be restored with Restore purchases in the shop. All 80 species, all three lakes and every upgrade can be reached without buying anything. No account needed.';
+const REVIEW = 'Open the shop with the Shop button (the last round button in the right-hand column of the park screen). All in One (non-consumable) gives the Starter Pack and the Golden Ticket, plus Sound Tower 2: six stored calls instead of three, recharging twice as fast, one extra hatchery slot and eggs that hatch twice as fast. Starter Pack (non-consumable) gives 8,000 coins, 3 call cards and one gold card (at least Rare); from the third session it is also offered once for 72 hours. Golden Ticket (non-consumable) doubles the entrance fee from every visitor. Call Pack (consumable) gives 10 call cards and one gold card (at least Rare). A call card lets the player send one extra call from the Sound Tower. The odds for every rarity are shown in the Sound Tower before sending, and the shop card points there. Coin Purse (consumable) gives 3,000 coins, Coin Vault (consumable) gives 90,000 coins. Non-consumables can be restored with Restore purchases at the bottom of the shop. Every animal, building and level can be reached without buying anything; calls recharge by themselves over time. No ads, no account needed.';
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
 function jwt() {
@@ -43,21 +43,24 @@ const tyst404 = (pr) => pr.catch((e) => { if (e.status === 404) return null; thr
 // ---------- köpen (1.0, betalplanen i KONCEPT.md; innehållet som i js/kop.js PRODUCTS). Namn ≤ 30, beskrivning ≤ 45 tecken. ----------
 const PFX = 'io.eightbitcat.pixelzoo.';
 const PRODUKTER = [
-  { sku: PFX + 'polarnatt', typ: 'NON_CONSUMABLE', usd: 2.99, loc: {
-    'en-US': ['Polar Night Starter Pack', 'Iron drill, extra tip-up and 500 coins'], sv: ['Startpaket Polarnatt', 'Järnborr, en extra sax och 500 mynt'] } },
-  { sku: PFX + 'vedkamin', typ: 'NON_CONSUMABLE', usd: 4.99, loc: {
-    'en-US': ['Wood Stove', 'Tip-ups catch twice as much while away'], sv: ['Vedkaminen', 'Saxarna fångar dubbelt medan du är borta'] } },
-  { sku: PFX + 'djupsjon', typ: 'NON_CONSUMABLE', usd: 3.99, loc: {
-    'en-US': ['Deep Lake Chart', 'Opens Deep Lake with 15 new species'], sv: ['Sjökort: Djupsjön', 'Öppnar Djupsjön med 15 nya arter'] } },
-  { sku: PFX + 'mynthink', typ: 'CONSUMABLE', usd: 1.99, loc: {
-    'en-US': ['Coin Bucket', '2,000 coins for drills, bait and the cabin'], sv: ['Mynthink', '2 000 mynt till borr, bete och stugan'] } },
-  // 1.1: Ishavsfjorden (skickas med 1.1 i samma reviewSubmission)
-  { sku: PFX + 'fjordkort', typ: 'NON_CONSUMABLE', usd: 3.99, v11: true, loc: {
-    'en-US': ['Arctic Fjord Chart', 'Opens the Arctic Fjord with 20 new species'], sv: ['Sjökort: Ishavsfjorden', 'Öppnar Ishavsfjorden med 20 nya arter'] } },
-  { sku: PFX + 'fjordpaket', typ: 'NON_CONSUMABLE', usd: 4.99, v11: true, loc: {
-    'en-US': ['Fjord Pack', 'Icebreaker drill, herring bait, 3,000 coins'], sv: ['Fjordpaketet', 'Isbrytarborr, sillbit och 3 000 mynt'] } },
-  { sku: PFX + 'garderob', typ: 'NON_CONSUMABLE', usd: 2.99, v11: true, loc: {
-    'en-US': ['Wardrobe', 'Four hats and Pip the seal pup'], sv: ['Garderoben', 'Fyra mössor och Sälungen Pricken'] } },
+  { sku: PFX + 'allt', typ: 'NON_CONSUMABLE', usd: 9.99, loc: {
+    'en-US': ['All in One', 'Starter Pack, Golden Ticket and Sound Tower 2'], sv: ['Allt', 'Startpaket, Guldbiljett och Ljudtorn 2'],
+    'de-DE': ['Alles in einem', 'Starterpaket, Goldticket und Klangturm 2'], 'fr-FR': ['Tout en un', 'Pack de départ, Ticket doré, Tour 2'], 'es-ES': ['Todo en uno', 'Pack inicial, Billete dorado y Torre 2'] } },
+  { sku: PFX + 'starter', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
+    'en-US': ['Starter Pack', '8,000 coins, 3 call cards and a gold card'], sv: ['Startpaketet', '8 000 mynt, 3 lockropskort och ett guldkort'],
+    'de-DE': ['Starterpaket', '8.000 Münzen, 3 Rufkarten und eine Goldkarte'], 'fr-FR': ['Pack de départ', '8 000 pièces, 3 cartes d’appel, 1 carte or'], 'es-ES': ['Pack inicial', '8.000 monedas, 3 cartas y una carta dorada'] } },
+  { sku: PFX + 'guldbiljett', typ: 'NON_CONSUMABLE', usd: 3.99, loc: {
+    'en-US': ['Golden Ticket', 'Double entrance fee from every visitor'], sv: ['Guldbiljetten', 'Dubbelt inträde från varje besökare'],
+    'de-DE': ['Goldticket', 'Doppelter Eintritt von jedem Besucher'], 'fr-FR': ['Ticket doré', 'Entrée doublée pour chaque visiteur'], 'es-ES': ['Billete dorado', 'Entrada doble de cada visitante'] } },
+  { sku: PFX + 'ropspaket', typ: 'CONSUMABLE', usd: 4.99, loc: {
+    'en-US': ['Call Pack', '10 call cards and a gold card'], sv: ['Lockropspaketet', '10 lockropskort och ett guldkort'],
+    'de-DE': ['Rufpaket', '10 Rufkarten und eine Goldkarte'], 'fr-FR': ['Pack d’appels', '10 cartes d’appel et une carte or'], 'es-ES': ['Pack de reclamos', '10 cartas de reclamo y una dorada'] } },
+  { sku: PFX + 'mynt1', typ: 'CONSUMABLE', usd: 0.99, loc: {
+    'en-US': ['Coin Purse', '3,000 coins for your park'], sv: ['Myntpung', '3 000 mynt till parken'],
+    'de-DE': ['Münzbeutel', '3.000 Münzen für deinen Park'], 'fr-FR': ['Bourse', '3 000 pièces pour ton parc'], 'es-ES': ['Monedero', '3.000 monedas para tu parque'] } },
+  { sku: PFX + 'mynt3', typ: 'CONSUMABLE', usd: 19.99, loc: {
+    'en-US': ['Coin Vault', '90,000 coins for your park'], sv: ['Myntvalvet', '90 000 mynt till parken'],
+    'de-DE': ['Münztresor', '90.000 Münzen für deinen Park'], 'fr-FR': ['Coffre à pièces', '90 000 pièces pour ton parc'], 'es-ES': ['Cámara de monedas', '90.000 monedas para tu parque'] } },
 ];
 for (const P of PRODUKTER) {
   P.namn = P.loc['en-US'][0];   // referensnamnet i App Store Connect

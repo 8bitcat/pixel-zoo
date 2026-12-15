@@ -33,7 +33,7 @@ export const FAMILJ = {
 };
 export const FAMILJER = Object.keys(FAMILJ);
 
-// mat: vaxt, kott, fisk, allt · rum = rutor per djur · flock = [minst, gärna högst] · dragning = hur mycket besökarna vill se dem
+// mat: vaxt, kott, fisk, allt • rum = rutor per djur • flock = [minst, gärna högst] • dragning = hur mycket besökarna vill se dem
 export const ARTER = [
   { id: 'kanin', namn: 'Kanin', rar: 0, via: 'rop', fam: 'sma', mark: 'ang', lvl: 1, rum: 2, flock: [2, 8], drag: 3, mat: 'vaxt' },
   { id: 'get', namn: 'Get', rar: 0, via: 'rop', fam: 'hov', mark: 'ang', lvl: 1, rum: 3, flock: [2, 6], drag: 4, mat: 'vaxt' },
@@ -53,7 +53,7 @@ export const ARTER = [
   { id: 'krokodil', namn: 'Krokodil', rar: 2, via: 'agg', mark: 'damm', lvl: 7, rum: 8, flock: [1, 3], drag: 16, mat: 'kott' },
   { id: 'lemur', namn: 'Lemur', rar: 2, via: 'rop', fam: 'apa', mark: 'djungel', lvl: 8, rum: 3, flock: [3, 8], drag: 14, mat: 'vaxt' },
   { id: 'papegoja', namn: 'Papegoja', rar: 2, via: 'agg', mark: 'djungel', lvl: 8, rum: 2, flock: [2, 6], drag: 14, mat: 'vaxt' },
-  { id: 'lejon', namn: 'Lejon', rar: 3, via: 'rop', fam: 'rov', mark: 'savann', lvl: 10, rum: 10, flock: [2, 5], drag: 30, mat: 'kott' },
+  { id: 'lejon', namn: 'Lejon', rar: 2, via: 'rop', fam: 'rov', mark: 'savann', lvl: 10, rum: 10, flock: [2, 5], drag: 30, mat: 'kott' },
   { id: 'elefant', namn: 'Elefant', rar: 3, via: 'rop', fam: 'hov', mark: 'savann', lvl: 11, rum: 14, flock: [2, 4], drag: 34, mat: 'vaxt' },
   { id: 'isbjorn', namn: 'Isbjörn', rar: 3, via: 'rop', fam: 'bjorn', mark: 'is', lvl: 12, rum: 12, flock: [1, 2], drag: 32, mat: 'fisk' },
   { id: 'panda', namn: 'Jättepanda', rar: 3, via: 'rop', fam: 'bjorn', mark: 'skog', lvl: 12, rum: 9, flock: [1, 2], drag: 36, mat: 'vaxt' },

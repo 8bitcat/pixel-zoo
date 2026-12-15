@@ -40,9 +40,9 @@
   };
 
   // ---------- pixelbuffert ----------
-  // P.px(x,y,c[,a]) · P.rect(x,y,w,h,c) · P.ram(x,y,w,h,c) (bara kanten) · P.linje(x0,y0,x1,y1,c) · P.ellips(cx,cy,rx,ry,c)
-  // P.get(x,y) → färg eller -1 · P.kontur(x0,y0,w,h) lägger en 1-px sel-out-kontur runt allt i rutan (mörkare ton av grannen)
-  // P.skugga(cx,cy,rx,ry,a) en mjuk markskugga · P.dither(x,y,w,h,c1,c2,t) blandar två färger med Bayer-mönster
+  // P.px(x,y,c[,a]) • P.rect(x,y,w,h,c) • P.ram(x,y,w,h,c) (bara kanten) • P.linje(x0,y0,x1,y1,c) • P.ellips(cx,cy,rx,ry,c)
+  // P.get(x,y) → färg eller -1 • P.kontur(x0,y0,w,h) lägger en 1-px sel-out-kontur runt allt i rutan (mörkare ton av grannen)
+  // P.skugga(cx,cy,rx,ry,a) en mjuk markskugga • P.dither(x,y,w,h,c1,c2,t) blandar två färger med Bayer-mönster
   function Pix(w, h){
     const d = new Int32Array(w * h).fill(-1), a = new Float32Array(w * h);
     const P = { w, h, d,

@@ -118,7 +118,7 @@ function ritaSpoke(g) {
     const fel = kanInh(x, y, w, h), ok = !fel && save.kr >= inhPris(w, h, v.mark);
     g.fillStyle = ok ? 'rgba(168,214,90,.35)' : 'rgba(232,96,76,.35)'; g.fillRect(x * T, y * T, w * T, h * T);
     g.fillStyle = ok ? '#4c8a36' : '#c23e3a'; g.fillRect(x * T, y * T, w * T, 1); g.fillRect(x * T, (y + h) * T - 1, w * T, 1); g.fillRect(x * T, y * T, 1, h * T); g.fillRect((x + w) * T - 1, y * T, 1, h * T);
-    const s = `${w}×${h} · ${tal(inhPris(w, h, v.mark))}`;
+    const s = `${w}×${h} • ${tal(inhPris(w, h, v.mark))}`;
     text(g, s, (x + w / 2) * T, y * T - 9, { font: 'small', align: 'center', color: C.cream, outline: C.ink });
     if (fel && w * h > 1) text(g, t(fel), (x + w / 2) * T, (y + h) * T + 3, { font: 'small', align: 'center', color: '#ffc0b0', outline: C.ink });
   }
@@ -224,10 +224,10 @@ function ritaByggrad(g, x0, x1) {
   // verktygets rad: vad man gör nu + Klar
   if (v.typ !== 'titta') {
     let s = '';
-    if (v.typ === 'gang') s = t('Dra med fingret för att lägga gång · {0} per ruta', PRIS.gang);
+    if (v.typ === 'gang') s = t('Dra med fingret för att lägga gång • {0} per ruta', PRIS.gang);
     else if (v.typ === 'inh') s = t('Dra en rektangel för en inhägnad med {0}', t(MARK[v.mark].namn));
-    else if (v.typ === 'obj') s = t('Tryck där {0} ska stå · {1}', t(BYGG[v.obj].namn), tal(BYGG[v.obj].pris));
-    else if (v.typ === 'riv') s = t('Tryck på det som ska rivas · halva priset tillbaka');
+    else if (v.typ === 'obj') s = t('Tryck där {0} ska stå • {1}', t(BYGG[v.obj].namn), tal(BYGG[v.obj].pris));
+    else if (v.typ === 'riv') s = t('Tryck på det som ska rivas • halva priset tillbaka');
     else if (v.typ === 'satt') { const d = save.vantar[v.satt]; s = d ? t('Tryck på en inhägnad för {0}', t(ART[d.art].namn)) : ''; }
     const kw = 40, w = Math.min(ui.W - 10 - kw - 3, tw(s, 'small') + 12), hx = Math.round((ui.W - w - kw - 3) / 2), y = by - 22;
     const rader = paraH(s, w - 8, 'small'), hh = Math.max(16, rader + 7), yy = by - 6 - hh;

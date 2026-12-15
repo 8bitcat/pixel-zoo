@@ -41,6 +41,6 @@ export function t(s, ...vals) {
 export const DEC = LANG === 'en' ? '.' : LANG === 'sv' ? ',' : P.dec || ',';
 export const TUS = LANG === 'en' ? ',' : LANG === 'sv' ? ' ' : P.tus || ' ';
 // 12 345 / 12,345 / 12.345
-export const tal = (n) => { n = Math.floor(n); const s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, TUS); return (n < 0 ? '−' : '') + s; };
+export const tal = (n) => { n = Math.floor(n); const s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, TUS); return (n < 0 ? '-' : '') + s; };
 export const kort = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', DEC) + 'M' : n >= 1e4 ? Math.floor(n / 1000) + 'k' : tal(n));
 export const NAMN = P.namn || null;

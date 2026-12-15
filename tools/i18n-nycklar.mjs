@@ -11,14 +11,17 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const unq = (s) => s.replace(/\\(['"\\])/g, '$1').replace(/\\n/g, '\n');
-const keys = new Set();
+const keys = new Set(), bokstavliga = new Set();
 const add = (k) => { if (typeof k === 'string' && /[A-Za-zÅÄÖåäö]/.test(k)) keys.add(k); };
+const addL = (k) => { add(k); bokstavliga.add(k); };
 
 const filer = fs.readdirSync(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js') && !f.startsWith('i18n') && !['kit.js', 'stats8.js', 'flerspel8.js'].includes(f));
 for (const f of filer) {
   const src = rd('js/' + f);
-  for (const m of src.matchAll(/\bt\(\s*'((?:[^'\\]|\\.)*)'/g)) add(unq(m[1]));
-  for (const m of src.matchAll(/\bt\(\s*"((?:[^"\\]|\\.)*)"/g)) add(unq(m[1]));
+  for (const m of src.matchAll(/\bt\(\s*'((?:[^'\\]|\\.)*)'/g)) addL(unq(m[1]));
+  for (const m of src.matchAll(/\bt\(\s*"((?:[^"\\]|\\.)*)"/g)) addL(unq(m[1]));
+  // t(villkor ? 'a' : 'b') och t(x === 'y' ? 'A' : …): strängarna i ett t()-anrop med ? och :
+  for (const m of src.matchAll(/\bt\(([^()]*\?[^()]*)\)/g)) for (const q of m[1].matchAll(/'([^'\\]*[A-Za-zÅÄÖåäö][^'\\]*)'/g)) if (!/^[a-z_0-9]+$/.test(q[1])) addL(q[1]);
 }
 // datatabellerna
 const data = await import(pathToFileURL(path.join(ROOT, 'js/data.js')).href);
@@ -46,7 +49,7 @@ for (const m of block('js/notify.js', 'DAILY_TEXTS').matchAll(/'((?:[^'\\]|\\.)*
   for (const m of src.matchAll(/rad\(\d, '\w+', '([^']+)'/g)) add(m[1]);
 }
 // bort med sådant som inte är text (id, färger)
-for (const k of [...keys]) if (/^[a-z_0-9]+$/.test(k) || /^#/.test(k) || /^rgba?\(/.test(k)) keys.delete(k);
+for (const k of [...keys]) if ((/^[a-z_0-9]+$/.test(k) && !bokstavliga.has(k)) || /^#/.test(k) || /^rgba?\(/.test(k)) keys.delete(k);
 
 const lista = [...keys].sort((a, b) => a.localeCompare(b, 'sv'));
 const arg = process.argv.slice(2);

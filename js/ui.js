@@ -32,7 +32,7 @@ function tinted(f, color) {
   f.tint.set(color, c);
   return c;
 }
-const fix = (s) => (s.includes('·') ? s.replaceAll('·', '•') : s);
+const fix = (s) => (s.includes('•') ? s.replaceAll('•', '•') : s);
 const sysFont = (f) => `bold ${f.cap + 2}px -apple-system, 'Segoe UI', sans-serif`;
 const sysCache = new Map(); let sysCtx = null;
 function sysW(ch, f) {
