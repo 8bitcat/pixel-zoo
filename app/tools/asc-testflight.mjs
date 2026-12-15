@@ -41,7 +41,17 @@ for (const b of byggen) console.log(`bygge ${b.attributes.version}: ${b.attribut
 // som inte är ACCEPTED/INSTALLED får inbjudan skickad igen (betaTesterInvitations). Kör efter varje nytt bygge.
 const senaste = byggen[0];
 if (senaste) {
-  const d = (await asc('GET', `/v1/builds/${senaste.id}/buildBetaDetail`)).data.attributes;
+  let d = (await asc('GET', `/v1/builds/${senaste.id}/buildBetaDetail`)).data.attributes;
+  // Gruppen skapad efter att bygget behandlats (Pixel Zoo 1.0 b1, 15 dec): bygget stod kvar som READY_FOR_BETA_TESTING
+  // och inbjudan gav NO_INSTALLABLE_BUILDS. Lägg då bygget i den interna gruppen uttryckligen.
+  if (d.internalBuildState === 'READY_FOR_BETA_TESTING') {
+    try {
+      await asc('POST', `/v1/betaGroups/${grupp.id}/relationships/builds`, { data: [{ type: 'builds', id: senaste.id }] });
+      console.log(`+ bygge ${senaste.attributes.version} lagt i gruppen ${grupp.attributes.name}`);
+      await new Promise((r) => setTimeout(r, 15000));
+      d = (await asc('GET', `/v1/builds/${senaste.id}/buildBetaDetail`)).data.attributes;
+    } catch (e) { console.log(`✗ kunde inte lägga bygget i gruppen: ${e.message.slice(0, 200)}`); }
+  }
   console.log(`bygge ${senaste.attributes.version} internt: ${d.internalBuildState}${d.internalBuildState === 'IN_BETA_TESTING' ? ' ✓' : '  ← INTE ute hos testarna än (export compliance? behandlas?)'}`);
 }
 for (const t of (await asc('GET', `/v1/betaGroups/${grupp.id}/betaTesters?limit=200`)).data) {
