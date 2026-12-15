@@ -44,6 +44,21 @@ Repot är D:\GamesProjects\pixel-zoo och på GitHub 8bitcat/pixel-zoo (Pages: 8b
 | Servern | `node tools/cf-deploy.mjs [--secrets]` (direkt mot Cloudflares API, eftersom wrangler hängde på den överbelastade disken) |
 | Översättningar | `node tools/i18n-nycklar.mjs [--saknas <id>]` |
 
+## Pausad 15 dec ca 22:30 (Carl flyttar mapparna)
+
+Status vid pausen:
+- **Apple:** reviewSubmission d4eaa11e står som `WAITING_FOR_REVIEW`. Det gäller både appversion 1.0 och de sex köpen.
+- **TestFlight:** inte klart. Senaste kollen stoppades av 429, och bygget stod då som READY_FOR_BETA_TESTING. Carl fick ny
+  inbjudan 15 dec, men bygget stod fortfarande som READY_FOR_BETA_TESTING, så han kunde inte installera det.
+- **GPU-jobbet** job-000139 (ljudet) står kvar i kön. Det är inte startat.
+- **Ingen egen bakgrundsprocess** körs.
+
+Nästa steg när sessionen väcks:
+1. Kör `asc-testflight.mjs --bundle io.eightbitcat.pixelzoo` tills bygget står som IN_BETA_TESTING och Carl som
+   ACCEPTED/INSTALLED. Svara sedan appstore-oversikt-4e med «KLAR».
+2. Kör `node app/tools/asc-app.mjs inskick` för att se Apples besked. Vid avslag: läs mejlet och APPLE-FEL.md och rätta.
+3. När job-000139 är klart: OTA 1.0.1 med ljudet, enligt punkt 2 i «Att göra».
+
 ## Fällor vi gick i
 
 - **ASC-nyckeln delas av många sessioner** och svarar ofta 429 eller 5xx. Verktygen väntar och försöker om upp till 25 gånger.
