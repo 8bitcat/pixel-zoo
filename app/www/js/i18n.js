@@ -1,0 +1,46 @@
+// Spelets språk (15). Svenskan är nyckeln: t('Svensk text') slår upp översättningen. Engelskan ligger i
+// i18n-en.js (EN), övriga språk i js/i18n/<id>.js:  export default { t: { 'Svensk text': 'Översättning', … }, dec, tus }
+// Artnamn, byggnader och marktyper är vanliga nycklar (t(a.namn)). Saknas en text visas engelskan.
+// Språket väljs i inställningarna (sparas i 'pixelzoo.lang'); utan val gäller enhetens språk, annars engelska.
+// Byte av språk laddar om sidan, eftersom pixeltexterna cachas.   ?lang=de tvingar ett språk (tester, skärmbilder)
+import { EN } from './i18n-en.js';
+
+export const LANGS = [
+  ['en', 'English'], ['sv', 'Svenska'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['it', 'Italiano'],
+  ['pt', 'Português'], ['nl', 'Nederlands'], ['nb', 'Norsk'], ['da', 'Dansk'], ['fi', 'Suomi'], ['pl', 'Polski'],
+  ['tr', 'Türkçe'], ['id', 'Bahasa Indonesia'], ['cs', 'Čeština'],
+];
+const IDS = LANGS.map((l) => l[0]);
+const LANG_KEY = 'pixelzoo.lang';
+function pick() {
+  try { const q = new URLSearchParams(location.search).get('lang'); if (IDS.includes(q)) return q; } catch { /* ingen URL */ }
+  try { const s = localStorage.getItem(LANG_KEY); if (IDS.includes(s)) return s; } catch { /* privat läge */ }
+  const navs = (typeof navigator !== 'undefined' && (navigator.languages?.length ? navigator.languages : [navigator.language])) || [];
+  for (const l of navs) {
+    const b = String(l || '').toLowerCase().split('-')[0];
+    const id = b === 'no' || b === 'nn' ? 'nb' : b === 'in' ? 'id' : b;
+    if (IDS.includes(id)) return id;
+  }
+  return 'en';
+}
+export const LANG = typeof location === 'undefined' ? 'en' : pick();
+let P = {};
+if (LANG !== 'sv' && LANG !== 'en') {
+  try { P = (await import(`./i18n/${LANG}.js`)).default || {}; } catch (e) { console.warn('språket saknas:', LANG, e?.message); }
+}
+const TX = P.t || {};
+export function setLang(id) { try { localStorage.setItem(LANG_KEY, id); } catch { /* privat läge */ } location.reload(); }
+const saknas = typeof window !== 'undefined' ? (window.__i18nMiss = window.__i18nMiss || new Set()) : null;
+// t('Text {0} och {1}', a, b)
+export function t(s, ...vals) {
+  let out = LANG === 'sv' ? s : (TX[s] || EN[s] || s);
+  if (LANG !== 'sv' && out === s && saknas && /[a-zåäö]/i.test(s)) saknas.add(s);
+  if (vals.length) out = out.replace(/\{(\d)\}/g, (_, i) => String(vals[+i] ?? ''));
+  return out;
+}
+export const DEC = LANG === 'en' ? '.' : LANG === 'sv' ? ',' : P.dec || ',';
+export const TUS = LANG === 'en' ? ',' : LANG === 'sv' ? ' ' : P.tus || ' ';
+// 12 345 / 12,345 / 12.345
+export const tal = (n) => { n = Math.floor(n); const s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, TUS); return (n < 0 ? '-' : '') + s; };
+export const kort = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', DEC) + 'M' : n >= 1e4 ? Math.floor(n / 1000) + 'k' : tal(n));
+export const NAMN = P.namn || null;

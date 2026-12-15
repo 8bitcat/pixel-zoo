@@ -2,13 +2,13 @@
 	"appId": "io.eightbitcat.pixelzoo",
 	"appName": "Pixel Zoo",
 	"webDir": "www",
-	"backgroundColor": "#22303f",
+	"backgroundColor": "#4c8a36",
 	"ios": {
 		"contentInset": "never",
 		"scrollEnabled": false,
 		"allowsLinkPreview": false,
 		"preferredContentMode": "mobile",
-		"backgroundColor": "#22303f"
+		"backgroundColor": "#4c8a36"
 	},
 	"plugins": {
 		"CapacitorUpdater": {
@@ -29,7 +29,7 @@
 			]
 		},
 		"LocalNotifications": {
-			"iconColor": "#6a9a5b"
+			"iconColor": "#86c04a"
 		}
 	},
 	"packageClassList": [
@@ -37,6 +37,7 @@
 		"AppPlugin",
 		"LocalNotificationsPlugin",
 		"PushNotificationsPlugin",
+		"SharePlugin",
 		"CapacitorUpdaterPlugin",
 		"NativePurchasesPlugin"
 	]
