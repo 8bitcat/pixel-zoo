@@ -50,6 +50,8 @@ function resize() {
   // stilregeln: 1 bildpunkt = 2×2 skärmpunkter överallt (UI och park), en ruta = 32 punkter
   let S = Math.max(1, Math.round(dpr * 2));
   while (S > 1 && cw / S < 180) S--;
+  // stora skärmar (iPad, dator): större heltalsskala så att gränssnittet inte blir pyttelitet, samma skala överallt
+  while (cw / (S + 1) >= 280 && Math.min(cw, ch) / S > 300) S++;
   ui.S = S;
   ui.OY = Math.round(st * dpr);
   ui.W = Math.floor(cw / S);

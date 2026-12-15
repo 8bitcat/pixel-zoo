@@ -16,7 +16,7 @@ const ENHET = {
   ipad: { vp: { width: 1032, height: 1376 }, dpr: 2, safe: false },     // 2064×2752
 };
 const BARA = opt('bara', Object.keys(ENHET).join(',')).split(',');
-const PORT = 8987;
+const PORT = 9100 + Math.floor(Math.random() * 800);   // ledig port även om en tidigare körning hänger kvar
 const ROT = path.resolve('app/store');
 const srv = await startServer(PORT);
 const br = await chromium.launch();
