@@ -134,6 +134,30 @@ async function skickaVanpush(env, lista) {
   if (angra.length) await hub.angraVanpush(angra);
 }
 
+// ---------- App Store Server Notifications V2 (G6, samma som Combhollow Hive) ----------
+// Köp och återbetalningar loggas i tabellen kop. Signaturkedjan verifieras inte, så en rad ger aldrig något i spelet:
+// den är bara bokföring. Adressen sätts i App Store Connect med node app/tools/asc-app.mjs asn.
+const b64url = (s) => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0))); };
+const jwsBody = (jws) => { const p = String(jws || '').split('.'); if (p.length !== 3) return null; try { return JSON.parse(b64url(p[1])); } catch { return null; } };
+function asnLas(text) {
+  let d; try { d = JSON.parse(text); } catch { return null; }
+  const p = jwsBody(d && d.signedPayload);
+  if (!p || typeof p.notificationType !== 'string') return null;
+  const tr = jwsBody(p.data && p.data.signedTransactionInfo) || {};
+  const s = (v, n = 80) => (v == null ? null : String(v).slice(0, n));
+  return { uuid: s(p.notificationUUID), typ: s(p.notificationType, 40), sub: s(p.subtype, 40), miljo: s(p.data && p.data.environment, 20),
+    produkt: s(tr.productId), trans: s(tr.transactionId), orig: s(tr.originalTransactionId), pris: Number.isFinite(+tr.price) ? +tr.price : null, valuta: s(tr.currency, 3), land: s(tr.storefront, 3) };
+}
+
+// ---------- styrning utan bygge (G4) ----------
+// GET /konfig: spelet läser den vid start. KONFIG (variabel i wrangler.toml / Cloudflare) är JSON och vinner över
+// standardvärdena; "ab": { "b": { … } } ger variant b andra värden. Tom KONFIG = spelets egna standardvärden.
+const KONFIG_STD = { v: 1, aggPris: 1, artPris: 1, startpaket: true, handelse: null, ab: {} };
+function konfig(env) {
+  let k = {}; try { k = env.KONFIG ? JSON.parse(env.KONFIG) : {}; } catch { k = {}; }
+  return { ...KONFIG_STD, ...k };
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
@@ -141,7 +165,16 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     const hub = hubOf(env);
     if (req.method === 'GET' && stig === '/') return svar({ ok: true, tjanst: 'Pixel Zoo', ...(await hub.antal()) });
+    if (req.method === 'GET' && stig === '/konfig') return new Response(JSON.stringify(konfig(env)), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300', ...CORS } });
     if (req.method !== 'POST') return svar({ ok: false, fel: 'bara POST' }, 405);
+    if (stig === '/asn') {
+      const t = await req.text();
+      if (t.length > 60000) return svar({ ok: false }, 413);
+      const n = asnLas(t);
+      if (!n) return svar({ ok: false }, 400);
+      await hub.asn(n, Date.now());
+      return svar({ ok: true });
+    }
     let d;
     try {
       const txt = await req.text();
@@ -157,6 +190,7 @@ export default {
       if (!env.TEST_NYCKEL || String(d.nyckel || '') !== env.TEST_NYCKEL) return svar({ ok: false, fel: 'fel nyckel' }, 403);
       if (stig === '/test/plan') return svar({ ok: true, plan: (await hub.plan(+d.nu || nu)).map((p) => p.token) });
       if (stig === '/test/larm') return svar({ ok: true, larm: await hub.larm() });
+      if (stig === '/test/asn') return svar({ ok: true, rader: await hub.asnLista() });
       if (stig === '/test/skicka') {
         const tok = String(d.token || '');
         if (!TOKEN_RE.test(tok)) return svar({ ok: false, fel: 'token' }, 400);
@@ -242,7 +276,9 @@ export class Hub extends DurableObject {
       CREATE INDEX IF NOT EXISTS spelare_token ON spelare (token);
       CREATE TABLE IF NOT EXISTS vanner (a TEXT NOT NULL, b TEXT NOT NULL, PRIMARY KEY (a, b));
       CREATE TABLE IF NOT EXISTS dagens (id TEXT NOT NULL, dag INTEGER NOT NULL, t INTEGER NOT NULL, h INTEGER NOT NULL, s INTEGER NOT NULL, PRIMARY KEY (id, dag));
-      CREATE INDEX IF NOT EXISTS dagens_dag ON dagens (dag);`);
+      CREATE INDEX IF NOT EXISTS dagens_dag ON dagens (dag);
+      CREATE TABLE IF NOT EXISTS kop (uuid TEXT PRIMARY KEY, t INTEGER NOT NULL, typ TEXT, sub TEXT, miljo TEXT, produkt TEXT,
+        trans TEXT, orig TEXT, pris REAL, valuta TEXT, land TEXT);`);
     // 1.1: kolumnen nyvarld (när «Ny värld öppen!» skickades) – läggs till en gång
     if (!this.alla("SELECT name FROM pragma_table_info('spelare') WHERE name = 'nyvarld'").length) this.sql.exec('ALTER TABLE spelare ADD COLUMN nyvarld INTEGER');
     // timjobbet: larmet sätts första gången hubben vaknar och ställer sedan om sig självt
@@ -253,6 +289,13 @@ export class Hub extends DurableObject {
     await this.ctx.storage.setAlarm(Date.now() + H);
   }
   larm() { return this.ctx.storage.getAlarm(); }
+  asn(n, nu) {
+    this.sql.exec('INSERT OR IGNORE INTO kop (uuid, t, typ, sub, miljo, produkt, trans, orig, pris, valuta, land) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+      n.uuid || ('x' + nu), nu, n.typ, n.sub, n.miljo, n.produkt, n.trans, n.orig, n.pris, n.valuta, n.land);
+    this.sql.exec('DELETE FROM kop WHERE uuid IN (SELECT uuid FROM kop ORDER BY t DESC LIMIT -1 OFFSET 5000)');   // högst 5000 rader
+    return true;
+  }
+  asnLista() { return this.alla('SELECT * FROM kop ORDER BY t DESC LIMIT 50'); }
   en(q, ...p) { return this.sql.exec(q, ...p).toArray()[0] || null; }
   alla(q, ...p) { return this.sql.exec(q, ...p).toArray(); }
 

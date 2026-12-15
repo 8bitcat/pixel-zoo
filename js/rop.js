@@ -7,6 +7,7 @@
 import { save, persist } from './state.js';
 import { ARTER, ART, RAR, VIKT, FAMILJER } from './data.js';
 import { owns } from './kop.js';
+import { styr } from './styr.js';
 
 export const TONER = 5, LANGD = 4;
 export const ladTid = () => (owns('allt') ? 10 : 20) * 60000;
@@ -81,7 +82,7 @@ export function skicka(fam, toner, med = 'laddning') {
   return { art: a.id, q };
 }
 // vildägg i kläckeriet: pris och odds
-export const aggPris = () => 300 + save.lvl * 120;
+export const aggPris = () => Math.round((300 + save.lvl * 120) * styr.aggPris);
 export function kopAgg() {
   if (save.kr < aggPris()) return null;
   save.kr -= aggPris();

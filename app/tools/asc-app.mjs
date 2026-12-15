@@ -9,6 +9,7 @@
 //   node app/tools/asc-app.mjs pris        gratis (basland Sverige), alla länder utom Kina
 //   node app/tools/asc-app.mjs bygge       koppla senaste VALID-bygget till versionen
 //   node app/tools/asc-app.mjs inskick     bara läsning: inskicken till App Review
+//   node app/tools/asc-app.mjs asn         App Store Server Notifications V2 → pixelzoo.8bitcat.io/asn (G6)
 //   node app/tools/asc-app.mjs skicka      Add for Review – körs BARA när Carl sagt till
 //   --bundle <id>   annan app – bara för koll
 // App Privacy är redan satt (stats-server/tools/privacy-statistik.rb io.eightbitcat.pixelzoo lagg-till).
@@ -403,6 +404,14 @@ async function inskick() {
   }
 }
 
-const K = { inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
+// App Store Server Notifications V2 → vår server (G6, köp och återbetalningar loggas i server/src/index.js /asn)
+async function asn() {
+  const app = await appen(), u = 'https://pixelzoo.8bitcat.io/asn';
+  const p = await call('PATCH', `/v1/apps/${app.id}`, { data: { type: 'apps', id: app.id, attributes: { subscriptionStatusUrl: u, subscriptionStatusUrlVersion: 'V2', subscriptionStatusUrlForSandbox: u, subscriptionStatusUrlVersionForSandbox: 'V2' } } });
+  const a = p?.data?.attributes || {}; if (!a.subscriptionStatusUrl) console.log(JSON.stringify(p).slice(0, 600));
+  console.log(`✓ serveraviseringar: ${a.subscriptionStatusUrl} (${a.subscriptionStatusUrlVersion}), sandlåda ${a.subscriptionStatusUrlForSandbox}`);
+}
+
+const K = { asn, inskick, push, film, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Klart för inskick (kräver Carls ja): node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();

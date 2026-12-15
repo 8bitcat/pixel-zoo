@@ -16,6 +16,7 @@ import { VERSION, STATS_APP, APP_STORE_ID } from './config.js';
 import { startaAppuppdatering } from './appupdate.js';
 import { happyMoment } from './rate.js';
 import { startShop } from './shop.js';
+import { styr, startStyr } from './styr.js';
 import { owns } from './kop.js';
 import { startNotify, canAsk } from './notify.js';
 import { hello, sendDaily, V } from './vanner.js';
@@ -107,7 +108,7 @@ const G = {
   efterBorta() { G.kollaStart(); },
   // Startpaketet (G2): en gång, efter första lyckade lockropet, tidigast tredje sessionen, i 72 timmar
   kollaStart() {
-    if (owns('starter') || owns('allt') || save.offered.starter || save.sessions < 3 || !(save.stat.rop > 0)) return;
+    if (!styr.startpaket || owns('starter') || owns('allt') || save.offered.starter || save.sessions < 3 || !(save.stat.rop > 0)) return;
     save.offered.starter = Date.now(); persist();
     G.visaSnart('erbjudande');
   },
@@ -329,6 +330,7 @@ if (!save.firstAt) { save.firstAt = Date.now(); persist(); }
 
 // ---------- start ----------
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
+startStyr();
 startNotify(G);
 startShop((k) => { if (k) G.efterKop(k); });
 

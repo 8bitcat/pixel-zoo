@@ -16,6 +16,8 @@ TOPIC = "io.eightbitcat.pixelzoo"
 APNS_KEY_ID = "LSUKCX663J"
 # 1.1: dagen 1.1 släpps (ISO, t.ex. "2026-12-20T09:00:00Z"). Tom = ingen «Ny värld öppen!»-push.
 NY_VARLD = ""
+# G4: styrning utan bygge, JSON som läses av GET /konfig (tom = spelets standardvärden). Ex: {"aggPris":0.8,"ab":{"b":{"artPris":0.9}}}
+KONFIG = ""
 
 # Hub: EN Durable Object med spelare, vänner och dagens resultat (SQLite).
 [[durable_objects.bindings]]

@@ -3,6 +3,7 @@
 // Engångsköpen går att återställa; kassapåsarna är förbrukningsköp och bokförs per transaktions-id, så att samma
 // köp aldrig ger kassa två gånger. Webben har inga köp ("Finns i appen"). ?testkop=1 låtsas köpa (testerna).
 import { kop, persistKop, grantProduct, PRODUCTS } from './kop.js';
+import { save } from './state.js';
 
 const PFX = 'io.eightbitcat.pixelzoo.';
 const consumable = (k) => !PRODUCTS[k]?.once;
@@ -11,6 +12,8 @@ const plug = () => { try { return window.Capacitor?.isNativePlatform?.() ? windo
 export const canBuy = () => !!plug() || TEST;
 const prices = {};
 const st8 = (h) => { try { window.stats8?.h(h); } catch { /* ingen statistik */ } };
+// G1: köpet med produkt, pris (USD-listpriset) och speldag, t.ex. kop:starter:1.99:d3 – plus det vanliga 'kop' för tratten
+const kopSt8 = (k) => { st8('kop'); try { const dag = (save.days || []).length || 1; st8(`kop:${k}:${parseFloat(PRODUCTS[k]?.usd) || 0}:d${dag}`); } catch { /* ok */ } };
 let kopPagar = false;                                    // ett köp via buy() pågår (statistiken räknar det där)
 // Apples pris i spelarens valuta; tomt tills StoreKit svarat (aldrig ett hårdkodat pris). ?testkop visar USD-priset (granskningsbilden)
 export const priceText = (k) => prices[k] || (TEST && PRODUCTS[k] ? '$' + parseFloat(PRODUCTS[k].usd) : '');
@@ -34,12 +37,12 @@ export async function buy(k) {
   if (!p) return 'error';
   if (p.once && kop.own[k]) return 'owned';
   const NP = plug();
-  if (!NP) { if (TEST) { grantProduct(k); st8('kop'); return 'ok'; } return 'web'; }
+  if (!NP) { if (TEST) { grantProduct(k); kopSt8(k); return 'ok'; } return 'web'; }
   kopPagar = true;
   try {
     const tx = await NP.purchaseProduct({ productIdentifier: PFX + k, productType: 'inapp', quantity: 1, isConsumable: consumable(k) });
     if (!book(tx) && !tx?.transactionId) grantProduct(k);
-    st8('kop');
+    kopSt8(k);
     return 'ok';
   } catch (e) {
     const m = String(e?.message || e || '');
@@ -64,7 +67,7 @@ export async function restore(quiet = false) {
 export function startShop(onBought) {
   const NP = plug();
   if (!NP) return;
-  try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k && !kopPagar) { st8('kop'); onBought?.(k); } /* pågår buy() visar knappen själv tacket, annars blir det två rutor */ }); } catch { /* ok */ }
+  try { NP.addListener?.('transactionUpdated', (tx) => { const k = book(tx); if (k && !kopPagar) { kopSt8(k); onBought?.(k); } /* pågår buy() visar knappen själv tacket, annars blir det två rutor */ }); } catch { /* ok */ }
   NP.getProducts({ productIdentifiers: Object.keys(PRODUCTS).map((k) => PFX + k), productType: 'inapp' })
     .then((r) => { for (const pr of r?.products || []) { const k = String(pr.identifier || pr.productIdentifier || '').slice(PFX.length); if (PRODUCTS[k] && pr.priceString) prices[k] = pr.priceString; } onBought?.(null); })
     .catch(() => {});

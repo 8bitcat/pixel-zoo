@@ -23,7 +23,7 @@ const konto = (await cf('GET', '/accounts'))[0];
 const ACC = konto.id;
 console.log('konto ok');
 
-const vars = { TEAM_ID: 'GYTVJ3CTBJ', TOPIC: 'io.eightbitcat.pixelzoo', APNS_KEY_ID: 'LSUKCX663J', NY_VARLD: '' };
+const vars = { TEAM_ID: 'GYTVJ3CTBJ', TOPIC: 'io.eightbitcat.pixelzoo', APNS_KEY_ID: 'LSUKCX663J', NY_VARLD: '', KONFIG: '' };   // samma som [vars] i server/wrangler.toml
 function form(medMigrering) {
   const meta = {
     main_module: 'index.js',

@@ -7,6 +7,7 @@ import { save, persist, resetSave } from './state.js';
 import { rt, kapacitet, trivsel, klackeri, klackPl, klack, laggAgg, nyttDjur, anstall, sagUpp, LON, skotareBehov, inkomstPerMin, riv, kanSatta, geXp } from './sim.js';
 import { ART, ARTER, RAR, MARK, MARKER, BYGG, MENY_BYGG, FAMILJ, FAMILJER, xpFor, MAXLVL, upplast, biljett, UPPDRAG, PRIS } from './data.js';
 import { t, tal, kort, LANG, LANGS, setLang, DEC } from './i18n.js';
+import { styr } from './styr.js';
 import { play, setMuted, isMuted, setMusicOff, isMusicOff, tonSpela } from './sound.js';
 import { CARDS, gv, giftReady, claim, streakNow } from './gavor.js';
 import { PRODUCTS, ORDER, owns } from './kop.js';
@@ -19,6 +20,7 @@ import { laddaFler, flerLista, fler } from './more.js';
 import { VERSION, APP_STORE_ID } from './config.js';
 
 let G = null;
+const artPris = (a) => Math.round(RAR[a.rar].pris * styr.artPris);   // G4: faktorn från servern
 const M = { oppen: null, arg: null, stack: [], t: 0, msg: null, msgT: 0 };
 const close = () => { M.oppen = null; M.arg = null; G.guideDone?.('stang'); };
 const say = (s) => { M.msg = s; M.msgT = 2.6; };
@@ -157,11 +159,11 @@ const DRAW = {
     const by = p.y + p.h - 46, vantar = save.vantar.findIndex((d) => !kanSatta(e, d.art)), bw = (p.w - 4) >> 1;
     button(g, p.x, by, p.w, 22, t('Sätt in djur'), () => { if (vantar < 0) { say(save.vantar.length ? t('Inget väntande djur passar här') : t('Inga djur väntar. Spela ett lockrop!')); play('fel'); return; } valjVerktyg('satt', { satt: vantar }); close(); }, { color: vantar >= 0 ? 'gul' : 'gradde', icon: 'djur', font: 'small' });
     const kanKopa = a && save.kand[e.art];
-    button(g, p.x, by + 24, bw, 22, fit(kanKopa ? t('Köp • {0}', kort(RAR[a.rar].pris)) : t('Djurboken'), bw - 6, 'small'), () => {
+    button(g, p.x, by + 24, bw, 22, fit(kanKopa ? t('Köp • {0}', kort(artPris(a))) : t('Djurboken'), bw - 6, 'small'), () => {
       if (!kanKopa) { M.oppen = 'djurbok'; M.arg = null; return; }
-      if (save.kr < RAR[a.rar].pris) { say(t('Inte tillräckligt med mynt')); play('fel'); return; }
+      if (save.kr < artPris(a)) { say(t('Inte tillräckligt med mynt')); play('fel'); return; }
       if (kanSatta(e, e.art)) { say(t('Inhägnaden är full')); play('fel'); return; }
-      save.kr -= RAR[a.rar].pris; save.kand[e.art]++; save.vantar.push({ art: e.art, fodd: Date.now() }); valjVerktyg('satt', { satt: save.vantar.length - 1 }); play('kop'); close();
+      save.kr -= artPris(a); save.kand[e.art]++; save.vantar.push({ art: e.art, fodd: Date.now() }); valjVerktyg('satt', { satt: save.vantar.length - 1 }); play('kop'); close();
     }, { color: 'gron', font: 'small' });
     button(g, p.x + bw + 4, by + 24, bw, 22, t('Riv'), () => { if (M.rivArm !== e) { M.rivArm = e; say(t('Tryck en gång till för att riva.')); return; } M.rivArm = null; riv(e.x, e.y); G.andrat(); close(); }, { color: 'rod', icon: 'riva', font: 'small' });
   },
@@ -347,9 +349,9 @@ const DRAW = {
       if (kand) text(g, t('{0} har kommit', save.kand[sel]), p.x + p.w / 2, p.y + 170, { font: 'small', align: 'center', color: C.grey });
       const bw = (p.w - 4) >> 1;
       button(g, p.x, p.y + p.h - 22, bw, 22, t('Tillbaka'), () => { M.bokSel = null; }, { color: 'gradde', font: 'small' });
-      if (kand) button(g, p.x + bw + 4, p.y + p.h - 22, bw, 22, fit(t('Köp • {0}', kort(RAR[a.rar].pris)), bw - 6, 'small'), () => {
-        if (save.kr < RAR[a.rar].pris) { say(t('Inte tillräckligt med mynt')); play('fel'); return; }
-        save.kr -= RAR[a.rar].pris; save.kand[sel]++; save.vantar.push({ art: sel, fodd: Date.now() }); play('kop'); say(t('{0} väntar på en inhägnad', t(a.namn)));
+      if (kand) button(g, p.x + bw + 4, p.y + p.h - 22, bw, 22, fit(t('Köp • {0}', kort(artPris(a))), bw - 6, 'small'), () => {
+        if (save.kr < artPris(a)) { say(t('Inte tillräckligt med mynt')); play('fel'); return; }
+        save.kr -= artPris(a); save.kand[sel]++; save.vantar.push({ art: sel, fodd: Date.now() }); play('kop'); say(t('{0} väntar på en inhägnad', t(a.namn)));
       }, { color: 'gron', font: 'small' });
       return;
     }
