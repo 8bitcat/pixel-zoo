@@ -1,0 +1,56 @@
+# Pixel Zoo – överlämning (15 dec 2026)
+
+Pixel Zoo är en djurpark i pixelstil. Spelaren bygger gångar och inhägnader och lockar djur med ljudrop från
+Ljudtornet. Fåglar och kräldjur kläcks i Kläckeriet. App: io.eightbitcat.pixelzoo, ASC-id 6847596953.
+Repot är D:\GamesProjects\pixel-zoo och på GitHub 8bitcat/pixel-zoo (Pages: 8bitcat.github.io/pixel-zoo).
+
+## Läget
+
+- **1.0 bygge 1 är inskickad till App Review** (reviewSubmission d4eaa11e). Den släpps automatiskt efter godkännande
+  (AFTER_APPROVAL). Alla sex köpen ligger i samma inskick: allt $9.99, starter $1.99, guldbiljett $3.99, ropspaket $4.99,
+  mynt1 $0.99 och mynt3 $19.99.
+- **App Store Connect:** 15 språk med texter och 270 skärmbilder (iPhone 6,9", 6,5" och iPad 13"). App Privacy har fyra
+  rader, inga kopplade till användaren. Åldersgränsen är 4+ och frågan om slumplådor är besvarad med ja. Kina är av.
+- **Servern** pixelzoo.8bitcat.io: vänner, dagens besökare, push, `/konfig` (G4) och `/asn` (App Store-aviseringar V2,
+  G6). `node server/test.mjs` är godkänt.
+- **Beslut och avbockning** mot grundreglerna och APPLE-FEL finns i BESLUT.md.
+
+## Att göra
+
+1. **TestFlight.** Det räknas som klart först när bygget står som `IN_BETA_TESTING` och Carl som `ACCEPTED` eller `INSTALLED`.
+   Kontrollera med `node app/tools/asc-testflight.mjs --bundle io.eightbitcat.pixelzoo`. Verktyget skickar inbjudan igen och
+   försöker lägga bygget i gruppen «Intern». Det gav 422 den 15 dec, eftersom gruppen har tillgång till alla byggen. Stod
+   bygget kvar som READY_FOR_BETA_TESTING: vänta och kör igen. Läget vid överlämningen står längst ner.
+2. **OTA 1.0.1 med ljudet**, när GPU-jobbet job-000139 är klart (`ai-ljud/pz_kedja.sh`, `pz_valj.py auto`):
+   - Kontrollera att `audio/music/musik_meny.m4a`, `musik_park.m4a`, `audio/sfx/djur_*.m4a` och `zoo_dag.m4a` finns och
+     låter rätt. sound.js läser exakt de namnen. Saknas en djur_-fil spelas ett reservljud.
+   - Provkör med `node tools/prov.mjs --steg` och `--spela`.
+   - Släpp med `node tools/slapp.mjs 1.0.1 "Djurläten och ny musik"`. Det skriver version.json och paketet
+     app-paket/pixelzoo-1.0.1.zip, committar och pushar. Appen hämtar paketet och byter vid nästa start. Inget nytt
+     App Store-bygge behövs.
+   - Rapportera: `node D:/GamesProjects/kontrolltorn/app/tools/klart.mjs --app 'Pixel Zoo' --typ ljud --text '…'`.
+3. **Efter godkännandet:** bonuspunkterna 11–15 i grundreglerna (händelse och In-App Event, Game Center, PPO, säsongspass,
+   «vi saknar dig») och expansionen E1–E6 inför 1.1. Ett paket som kräver ett nytt bygge ska få en egen
+   manifestfil (version-1.1.json), så att det aldrig når en 1.0-app.
+
+## Verktyg
+
+| Vad | Kommando |
+|---|---|
+| Bygge (via byggkön) | `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs ny --ko bygg …`, sedan `kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/pixel-zoo/ios-linux/bygg.sh pixelzoo <version> [--bygge N]` |
+| ASC: läget och inskick | `node app/tools/asc-app.mjs koll\|info\|version\|bilder [--om] [--sprak …]\|granskning\|pris\|asn\|bygge\|skicka` |
+| Köpen | `node app/tools/asc-iap.mjs lista\|allt\|bild <fil>` |
+| Butiksbilder | `node tools/storebilder.mjs [--sprak en,sv] [--bara iphone69,iphone65,ipad] [--iap]` |
+| Servern | `node tools/cf-deploy.mjs [--secrets]` (direkt mot Cloudflares API, eftersom wrangler hängde på den överbelastade disken) |
+| Översättningar | `node tools/i18n-nycklar.mjs [--saknas <id>]` |
+
+## Fällor vi gick i
+
+- **ASC-nyckeln delas av många sessioner** och svarar ofta 429 eller 5xx. Verktygen väntar och försöker om upp till 25 gånger.
+  `--bygge N` till bygg.sh hoppar över API-anropet för byggnummer.
+- **Frostline-mallen hade tre rester som stoppade bygget:**
+  - CRLF i ios-linux/*.sh. `.gitattributes` har nu eol=lf.
+  - app/package-lock.json saknades.
+  - GameCenterPlugin låg kvar i ios-linux/mall/XtoolPluginer.swift.
+- **Datorns DNS-cache mindes «finns inte» för pixelzoo.8bitcat.io** efter första driftsättningen. Tester från den här
+  datorn kan behöva en uppslagning via 1.1.1.1.
