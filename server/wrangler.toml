@@ -1,0 +1,27 @@
+# Frostline Angler – servern: vänner (vänkod), dagens storfisk (största fisken, placering, «din vän drog upp …»-push)
+# och «isen väntar»-push till den som inte öppnat spelet på 6 dagar (varje timme, städar också).
+# Gratisnivån: Worker + en SQLite-Durable Object. Timjobbet går på Durable Objectens larm, inte på cron: kontots fem
+# gratis-cron är upptagna (fel 10072 vid deploy), och ett larm kostar ingenting.
+# Driftsätt: bash tools/server-deploy.sh  (första gången med --secrets). Kontraktet står överst i src/index.js.
+# Hemligheter: APNS_KEY = Apples .p8 (teamnyckeln LSUKCX663J), TEST_NYCKEL = nyckeln för /test/*.
+name = "frostline"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+routes = [{ pattern = "frostline.8bitcat.io", custom_domain = true }]
+
+[vars]
+TEAM_ID = "GYTVJ3CTBJ"
+TOPIC = "io.eightbitcat.frostlineangler"
+APNS_KEY_ID = "LSUKCX663J"
+# 1.1: dagen 1.1 släpps (ISO, t.ex. "2026-12-20T09:00:00Z"). Tom = ingen «Ny värld öppen!»-push.
+NY_VARLD = ""
+
+# Hub: EN Durable Object med spelare, vänner och dagens resultat (SQLite).
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]

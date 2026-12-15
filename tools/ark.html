@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>ark</title>
+<style>body{margin:0;background:#4c8a36;font:12px sans-serif;color:#fff8ec}canvas{image-rendering:pixelated;display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+// Provarket: tools/ark.html?m=djur-a  ritar alla motiv i js/art/<m>.js på gräs, ×4, för skärmbild (tools/ark.mjs).
+// Varje export som är ett objekt med { w, h, ram?, rita(P, f) } ritas, en rad per motiv, alla rutor bredvid varandra.
+import '../js/kit.js';
+const A = window.ARK;
+const q = new URLSearchParams(location.search), mods = (q.get('m') || 'djur-a').split(','), Z = +(q.get('z') || 4);
+const rader = [];
+for (const m of mods) {
+  const mod = await import(`../js/art/${m}.js`);
+  for (const [ek, ex] of Object.entries(mod)) {
+    if (!ex || typeof ex !== 'object') continue;
+    for (const [id, d] of Object.entries(ex)) {
+      if (!d || typeof d.rita !== 'function') continue;
+      const n = d.ram || 1, bilder = [];
+      for (let f = 0; f < n; f++) {
+        const P = A.Pix(d.w, d.h);
+        try { d.rita(P, f); } catch (e) { console.error(id, f, e); }
+        if (!d.ingenKontur) P.kontur();
+        bilder.push(P.canvas());
+      }
+      rader.push({ id: `${m}.${ek}.${id}`, d, bilder });
+    }
+  }
+}
+const W = Math.max(400, ...rader.map((r) => 160 + r.bilder.reduce((s, b) => s + (b.width + 6) * Z, 0)));
+const H = rader.reduce((s, r) => s + (r.d.h + 8) * Z, 10);
+const c = document.getElementById('c'); c.width = W; c.height = H;
+const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+// gräs som i spelet: platt mellangrönt med glesa tuvor
+g.fillStyle = '#86c04a'; g.fillRect(0, 0, W, H);
+for (let i = 0; i < W * H / 900; i++) { const x = Math.floor(A.hash(i, 1) * W / Z) * Z, y = Math.floor(A.hash(i, 2) * H / Z) * Z; g.fillStyle = A.hash(i, 3) < .5 ? '#a8d65a' : '#67a63e'; g.fillRect(x, y, Z, Z); }
+let y = 10;
+for (const r of rader) {
+  g.fillStyle = '#2a1c1e'; g.fillText(r.id.split('.').pop(), 6, y + 12);
+  let x = 160;
+  for (const b of r.bilder) {
+    // markskugga som renderaren ritar: ellips under fötterna
+    g.fillStyle = 'rgba(30,26,20,.26)'; g.beginPath(); g.ellipse(x + b.width * Z / 2, y + (b.height - 1.5) * Z, b.width * Z * 0.38, 2 * Z, 0, 0, 7); g.fill();
+    g.drawImage(b, x, y, b.width * Z, b.height * Z); x += (b.width + 6) * Z;
+  }
+  y += (r.d.h + 8) * Z;
+}
+window.__klar = true;
+</script></body></html>

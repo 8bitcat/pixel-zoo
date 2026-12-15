@@ -1,0 +1,77 @@
+// Listar alla svenska textnycklar som spelet skickar genom t() och vilka som saknas i js/i18n-en.js.
+//   node tools/i18n-lista.mjs [--saknas] [--var]
+// --saknas skriver ut de saknade nycklarna som en mall att klistra in, --var visar var varje nyckel står.
+// Nycklarna kommer från två håll:
+//   1. direkta anrop t('…') i js/*.js
+//   2. datatabeller vars strängar når t() via en variabel: PRODUCTS (kop.js), zoner, sjöar, borrar, beten, rullar,
+//      stugan, uppgraderingar och uppdrag (game.js), DAILY_TEXTS (notify.js), guidens TEXT, sjökortets DESC och
+//      sällsyntheten RAR (menus.js). Artnamnen (fiskar.js) har egna sv/en-kolumner och går inte genom t().
+// Spelarnamnen (namn.js) och «Fler spel» (more.js) har egna sv/en-listor och går inte genom t().
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const unq = (s) => s.replace(/\\(['"\\])/g, '$1').replace(/\\n/g, '\n');
+export const jsFiles = () => fs.readdirSync(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js') && !f.startsWith('i18n') && f !== 'banor.js').map((f) => 'js/' + f);
+const lineOf = (src, ix) => src.slice(0, ix).split('\n').length;
+
+// → Map(nyckel → ['fil:rad', …])
+export async function collectKeys() {
+  const keys = new Map();
+  const add = (k, where) => { if (typeof k !== 'string' || !k) return; if (!keys.has(k)) keys.set(k, []); if (where && !keys.get(k).includes(where)) keys.get(k).push(where); };
+  // var en sträng står i en fil (första träffen), för datatabellerna
+  const find = (f, s) => { const src = rd(f); const esc = s.replace(/\\/g, '\\\\').replace(/'/g, "\\'"); let ix = src.indexOf("'" + esc + "'"); if (ix < 0) ix = src.indexOf(JSON.stringify(s)); return ix < 0 ? f : f + ':' + lineOf(src, ix); };
+
+  // 1. direkta anrop
+  for (const f of jsFiles()) {
+    const src = rd(f);
+    for (const m of src.matchAll(/(?<![\w.$])t\(\s*(['"])((?:(?!\1)[^\\\n]|\\.)*)\1/g)) add(unq(m[2]), f + ':' + lineOf(src, m.index));
+  }
+  // 2. tabeller i filerna: läs strängarna ur källkoden
+  const grab = (f, re, block = null) => {
+    let src = rd(f), off = 0;
+    if (block) { const m = block.exec(src); if (!m) throw new Error(`${f}: hittar inte ${block}`); off = m.index; src = m[0]; }
+    let n = 0;
+    for (const m of src.matchAll(re)) { add(unq(m[2]), f + ':' + lineOf(rd(f), off + m.index)); n++; }
+    if (!n) throw new Error(`${f}: inga strängar för ${re} – har tabellen bytt form?`);
+  };
+  const Q = "(['\"])((?:(?!\\1)[^\\\\\\n]|\\\\.)*)\\1";
+  grab('js/kop.js', new RegExp('\\b(?:name|desc): ' + Q, 'g'), /export const PRODUCTS = \{[\s\S]*?\n\};/);
+  grab('js/game.js', new RegExp('\\b(?:name|desc|perk|text): ' + Q, 'g'));
+  grab('js/game.js', new RegExp(': ' + Q, 'g'), /export const LAKES = \{[^\n]*\};/);
+  grab('js/notify.js', new RegExp('^\\s*' + Q + ',?\\s*$', 'gm'), /const DAILY_TEXTS = \[[\s\S]*?\n\];/);
+  grab('js/guide.js', new RegExp('\\b\\w+: ' + Q, 'g'), /const TEXT = \{[\s\S]*?\n\};/);
+  grab('js/map.js', new RegExp('\\b\\w+: ' + Q, 'g'), /const DESC = \{[\s\S]*?\n\};/);
+  grab('js/menus.js', new RegExp(Q, 'g'), /const RAR = \[[^\n]*\];/);
+  // prestationerna (E5): text och namn per grupp, och namnlistorna per steg
+  grab('js/prestationer.js', new RegExp('\\b(?:text|namn): ' + Q, 'g'));
+  { const src = rd('js/prestationer.js'); for (const b of src.matchAll(/namn: \[([^\]]*)\]/g)) for (const m of b[1].matchAll(new RegExp(Q, 'g'))) add(unq(m[2]), 'js/prestationer.js:' + lineOf(src, b.index)); }
+  // 2c. sakerna i rummen
+  for (const l of ['a', 'b', 'c']) {
+    const f = `assets/manifest-${l}.json`; if (!fs.existsSync(path.join(ROOT, f))) continue;
+    const m = JSON.parse(rd(f));
+    for (const [rid, r] of Object.entries(m.rooms || {})) for (const it of r.items || []) add(it.sv, `${f} rooms.${rid}.${it.id}`);
+  }
+  return keys;
+}
+// engelskan som redan står i manifestet (sv → en), som förslag och för jämförelse
+export function manifestEn() {
+  const out = {};
+  for (const l of ['a', 'b', 'c']) {
+    const f = path.join(ROOT, `assets/manifest-${l}.json`); if (!fs.existsSync(f)) continue;
+    for (const r of Object.values(JSON.parse(fs.readFileSync(f, 'utf8')).rooms || {})) for (const it of r.items || []) if (it.sv && it.en) out[it.sv] = it.en;
+  }
+  return out;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const { EN } = await import('../js/i18n-en.js');
+  const keys = await collectKeys();
+  const list = [...keys.keys()].sort((a, b) => a.localeCompare(b, 'sv'));
+  const miss = list.filter((k) => typeof EN[k] !== 'string');
+  if (process.argv.includes('--var')) for (const k of list) console.log(JSON.stringify(k) + '  ← ' + keys.get(k).join(', '));
+  if (process.argv.includes('--saknas')) { const sug = manifestEn(); for (const k of miss) console.log(`  ${JSON.stringify(k)}: ${JSON.stringify(sug[k] || '')},`); }
+  console.log(`${list.length} nycklar, ${miss.length} saknas på engelska`);
+}

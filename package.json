@@ -1,0 +1,9 @@
+{
+  "name": "pixel-zoo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pixel Zoo: Wild Park (io.eightbitcat.pixelzoo)",
+  "scripts": { "serve": "node tools/serve.mjs" },
+  "devDependencies": { "playwright": "1.65.2" }
+}
