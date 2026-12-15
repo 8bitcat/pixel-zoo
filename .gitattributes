@@ -2,3 +2,5 @@
 ios-linux/** text eol=lf
 *.png binary
 *.jpg binary
+*.sh text eol=lf
+*.py text eol=lf
