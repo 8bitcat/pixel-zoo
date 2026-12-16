@@ -21,12 +21,12 @@ Repot är D:\GamesProjects\pixel-zoo och på GitHub 8bitcat/pixel-zoo (Pages: 8b
    Kontrollera med `node app/tools/asc-testflight.mjs --bundle io.eightbitcat.pixelzoo`. Verktyget skickar inbjudan igen och
    försöker lägga bygget i gruppen «Intern». Det gav 422 den 15 dec, eftersom gruppen har tillgång till alla byggen. Stod
    bygget kvar som READY_FOR_BETA_TESTING: vänta och kör igen. Läget vid överlämningen står längst ner.
-2. **OTA 1.0.1 med ljudet**, när GPU-jobbet job-000139 är klart (`ai-ljud/pz_kedja.sh`, `pz_valj.py auto`):
+2. **OTA 1.0.2 med ljudet** (1.0.1 är redan släppt med ljudrättningen, se nedan), när GPU-jobbet job-000139 är klart (`ai-ljud/pz_kedja.sh`, `pz_valj.py auto`):
    - Kontrollera att `audio/music/musik_meny.m4a`, `musik_park.m4a`, `audio/sfx/djur_*.m4a` och `zoo_dag.m4a` finns och
      låter rätt. sound.js läser exakt de namnen. Saknas en djur_-fil spelas ett reservljud.
    - Provkör med `node tools/prov.mjs --steg` och `--spela`.
-   - Släpp med `node tools/slapp.mjs 1.0.1 "Djurläten och ny musik"`. Det skriver version.json och paketet
-     app-paket/pixelzoo-1.0.1.zip, committar och pushar. Appen hämtar paketet och byter vid nästa start. Inget nytt
+   - Släpp med `node tools/slapp.mjs 1.0.2 "Djurläten och ny musik"`. Det skriver version.json och paketet
+     app-paket/pixelzoo-1.0.2.zip, committar och pushar. Appen hämtar paketet och byter vid nästa start. Inget nytt
      App Store-bygge behövs.
    - Rapportera: `node D:/GamesProjects/kontrolltorn/app/tools/klart.mjs --app 'Pixel Zoo' --typ ljud --text '…'`.
 3. **Efter godkännandet:** bonuspunkterna 11–15 i grundreglerna (händelse och In-App Event, Game Center, PPO, säsongspass,
@@ -57,7 +57,7 @@ Nästa steg när sessionen väcks:
 1. Kör `asc-testflight.mjs --bundle io.eightbitcat.pixelzoo` tills bygget står som IN_BETA_TESTING och Carl som
    ACCEPTED/INSTALLED. Svara sedan appstore-oversikt-4e med «KLAR».
 2. Kör `node app/tools/asc-app.mjs inskick` för att se Apples besked. Vid avslag: läs mejlet och APPLE-FEL.md och rätta.
-3. När job-000139 är klart: OTA 1.0.1 med ljudet, enligt punkt 2 i «Att göra».
+3. När job-000139 är klart: OTA 1.0.2 med ljudet, enligt punkt 2 i «Att göra».
 
 ## Fällor vi gick i
 
@@ -69,3 +69,15 @@ Nästa steg när sessionen väcks:
   - GameCenterPlugin låg kvar i ios-linux/mall/XtoolPluginer.swift.
 - **Datorns DNS-cache mindes «finns inte» för pixelzoo.8bitcat.io** efter första driftsättningen. Tester från den här
   datorn kan behöva en uppslagning via 1.1.1.1.
+
+## 16 dec: ljudet på iPhone (superprio)
+
+- Capacitors filserver svarar ljudfiler med status 0, så sound.js kastade bort dem (tyst på iPhone). Rättat i 8fbbcec och
+  41cab91 (godtar status 0, kastar tomma svar). `node tools/prov-status0.mjs` låtsas vara filservern: 17/17 avkodade, 0/17 före.
+- **OTA 1.0.1 «Ljudet spelas nu på iPhone» är släppt** (72434ef, tagg v1.0.1). Pages visar version.json 1.0.1, och zipens
+  sha256 f293e60e… stämmer med filen. Bygget 1.0 (1) i granskning har felet kvar; när det är godkänt hämtar appen 1.0.1
+  vid första start och spelar ljudet från andra start. Inget nytt bygge behövs och inskicket dras inte tillbaka.
+- Kvar: lyssna i appen på telefonen när 1.0 är ute (eller i TestFlight, efter två starter).
+- **Push:** gh står ofta på carlpalsson (403 mot 8bitcat/pixel-zoo). Pusha med 8bitcats token för just kommandot:
+  `git -c credential.helper= -c credential.helper='!f(){ echo username=8bitcat; echo password=$(gh auth token --user 8bitcat); }; f' push`.
+  tools/slapp.mjs stannar annars efter commit och tagg.

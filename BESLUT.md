@@ -42,3 +42,4 @@
 - 3.1.1: köpen skickas med versionen, och oddsen visas.
 - Kina är av, ingen ATT och inga framhävda köp.
 - Ikon och startbild är Pixel Zoos egna (pandan bakom staketet), inte förlagans.
+- 2026-12-16 Ljudet på iPhone (status 0 från Capacitors filserver) går ut som OTA 1.0.1 i stället för ett nytt bygge: 1.0 ligger i granskning och dras inte tillbaka, och appen hämtar 1.0.1 själv efter godkännandet. AI-ljudet (job-000139) blir 1.0.2.
