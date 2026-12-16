@@ -21,7 +21,9 @@ Repot är D:\GamesProjects\pixel-zoo och på GitHub 8bitcat/pixel-zoo (Pages: 8b
    Kontrollera med `node app/tools/asc-testflight.mjs --bundle io.eightbitcat.pixelzoo`. Verktyget skickar inbjudan igen och
    försöker lägga bygget i gruppen «Intern». Det gav 422 den 15 dec, eftersom gruppen har tillgång till alla byggen. Stod
    bygget kvar som READY_FOR_BETA_TESTING: vänta och kör igen. Läget vid överlämningen står längst ner.
-2. **OTA 1.0.2 med ljudet** (1.0.1 är redan släppt med ljudrättningen, se nedan), när GPU-jobbet job-000139 är klart (`ai-ljud/pz_kedja.sh`, `pz_valj.py auto`):
+2. **OTA 1.0.2 med ljudet: PAUSAD (16 dec).** Ändra inget i musiken eller ljuden förrän App Store-läget ger besked: Carl väljer
+   på en sida om spelet ska få djurparksljud i stället. Planen nedan gäller bara om han väljer den. (1.0.1 är redan släppt med
+   ljudrättningen, se nedan.), när GPU-jobbet job-000139 är klart (`ai-ljud/pz_kedja.sh`, `pz_valj.py auto`):
    - Kontrollera att `audio/music/musik_meny.m4a`, `musik_park.m4a`, `audio/sfx/djur_*.m4a` och `zoo_dag.m4a` finns och
      låter rätt. sound.js läser exakt de namnen. Saknas en djur_-fil spelas ett reservljud.
    - Provkör med `node tools/prov.mjs --steg` och `--spela`.
@@ -57,7 +59,7 @@ Nästa steg när sessionen väcks:
 1. Kör `asc-testflight.mjs --bundle io.eightbitcat.pixelzoo` tills bygget står som IN_BETA_TESTING och Carl som
    ACCEPTED/INSTALLED. Svara sedan appstore-oversikt-4e med «KLAR».
 2. Kör `node app/tools/asc-app.mjs inskick` för att se Apples besked. Vid avslag: läs mejlet och APPLE-FEL.md och rätta.
-3. När job-000139 är klart: OTA 1.0.2 med ljudet, enligt punkt 2 i «Att göra».
+3. OTA 1.0.2 med ljudet först när App Store-läget har gett besked om Carls val (djurparksljud eller job-000139), enligt punkt 2 i «Att göra».
 
 ## Fällor vi gick i
 
@@ -81,3 +83,9 @@ Nästa steg när sessionen väcks:
 - **Push:** gh står ofta på carlpalsson (403 mot 8bitcat/pixel-zoo). Pusha med 8bitcats token för just kommandot:
   `git -c credential.helper= -c credential.helper='!f(){ echo username=8bitcat; echo password=$(gh auth token --user 8bitcat); }; f' push`.
   tools/slapp.mjs stannar annars efter commit och tagg.
+
+## Avslutad 16 dec
+
+App Store-läget har loggat 1.0.1. Nästa session väntar på besked om musiken (se «Att göra» 2) och kollar Apples granskning
+(`node app/tools/asc-app.mjs inskick`) och TestFlight (`asc-testflight.mjs --bundle io.eightbitcat.pixelzoo`).
+Ingen egen bakgrundsprocess körs.
