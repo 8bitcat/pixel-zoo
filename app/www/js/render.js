@@ -115,7 +115,7 @@ export function ritaVarld(g, cam, Z, extra) {
   for (const a of rt.djur) {
     if (a.x < cam.x - 40 || a.x > cam.x + cam.vw + 40 || a.y < cam.y - 40 || a.y > cam.y + cam.vh + 50) continue;
     const s = spr('djur', a.art, a.anim);
-    lista.push({ k: a.y, f: () => { skugga(g, a.x, a.y - 1, Math.max(3, Math.round(s.w * 0.36))); blit(g, s, a.x - (s.w >> 1), a.y - s.h + 2, a.flip); if (a.d.unge && Date.now() - a.d.fodd < 60000) blit(g, spr('ikon', 'hjarta'), a.x - 8, a.y - s.h - 14); } });
+    lista.push({ k: a.y, f: () => { skugga(g, a.x, a.y - 1, Math.max(3, Math.round(s.w * 0.36))); blit(g, s, a.x - (s.w >> 1), a.y - s.h + 2 - (a.hopp || 0), a.flip); if (a.d.unge && Date.now() - a.d.fodd < 60000) blit(g, spr('ikon', 'hjarta'), a.x - 8, a.y - s.h - 14); } });
   }
   const folk = (p, id) => { const s = spr('folk', id, folkRuta(p)), bob = 0; lista.push({ k: p.y, f: () => { skugga(g, p.x, p.y - 1, 4); blit(g, s, p.x - 7, p.y - s.h + 2 - bob, p.dir === 3); } }); };
   for (const v of rt.besok) { if (v.x < cam.x - 20 || v.x > cam.x + cam.vw + 20 || v.y < cam.y - 30 || v.y > cam.y + cam.vh + 30) continue; folk(v, v.typ); }
