@@ -332,6 +332,15 @@ async function bilder() {
   }
 }
 
+// node app/tools/asc-gamecenter.mjs bild <vendorId> <locale>: en enda bild (saknad eller fastnad i AWAITING_UPLOAD), få anrop
+async function enBild() {
+  const loc = process.argv.filter((x) => x !== '--om')[4], d = await detalj();
+  const p = PRESTATIONER.find((x) => x.id === a1), a = (await alla(`/v1/gameCenterDetails/${d.id}/gameCenterAchievements?limit=200`)).find((x) => x.attributes.vendorIdentifier === a1);
+  const l = a && (await alla(`/v1/gameCenterAchievements/${a.id}/localizations?limit=50`)).find((x) => x.attributes.locale === loc);
+  if (!p || !l) throw new Error('okänd prestation eller språk');
+  await steg(`${a1} ${loc}`, () => laddaBild(l, bildAvP(p), true));
+}
+
 async function koll() {
   const d = await detalj();
   if (!d) { console.log('✗ Game Center är inte påslaget för appen (kör skapa)'); return; }
@@ -408,6 +417,6 @@ async function koppla() {
   }
 }
 
-const kor = { forutsattning, skapa, bilder, koll, koppla, allt: async () => { await forutsattning(); await skapa(); await koll(); } }[cmd];
+const kor = { forutsattning, skapa, bilder, bild: enBild, koll, koppla, allt: async () => { await forutsattning(); await skapa(); await koll(); } }[cmd];
 if (!kor) { console.log('kommandon: forutsattning | skapa | bilder [--om] | koll | allt | koppla [version]'); process.exit(1); }
 kor().catch((e) => { console.error('FEL', e.message); process.exit(1); });
