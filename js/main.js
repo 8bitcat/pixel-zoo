@@ -90,6 +90,7 @@ const G = {
   uppdragKlart,
   guideDone(h) { guide.signal(h); },
   guideSista: () => guide.sistaSteg(),
+  guideAktiv: () => guide.aktiv(),
   guideOm() { guide.omstart(); G.goto('spel'); centrera(GRIND.x + 1, GRIND.y - 4); },
   happy(why) { happyMoment(why, save.days.length); },
   nåbar(o) {

@@ -170,6 +170,29 @@ if (arg.includes('--start')) {
   console.log('efter ny art: ' + await sida.evaluate(() => window.__pz.G.menus.oppen));
   await bild('s3-erbjudande');
 }
+if (arg.includes('--hud')) {
+  // parkens knappar: en park utan kiosker → raden om betyget; Bygg väljer byggnaden; zoom; byggraden med text
+  await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js');
+    save.tut = { skip: 1 };
+    for (let y = 25; y >= 12; y--) sim.laggGang(19, y);
+    const e = sim.byggInh(20, 14, 6, 6, 'ang');
+    for (const d of save.vantar.splice(0)) sim.sattDjur(e, d.art, d.fodd);
+    for (let i = 0; i < 4 * 60 * 6; i++) sim.tick(0.25);
+    window.__pz.G.menus.stang();
+  });
+  await sida.waitForTimeout(300); await sida.evaluate(() => window.__pz.G.menus.stang());
+  await sida.waitForTimeout(500);
+  console.log('betyg ' + await sida.evaluate(() => window.__pz.rt.betyg) + ', rad ' + JSON.stringify(await sida.evaluate(() => window.__pz.L.orsak)));
+  await bild('h1-orsak');
+  const z0 = await sida.evaluate(() => window.__pz.cam.z);
+  const zr = await sida.evaluate(() => window.__pz.L.zoom); if (zr) await tryck(zr[0] + 10, zr[1] + 9);
+  console.log('zoom ' + z0 + ' → ' + await sida.evaluate(() => window.__pz.cam.z));
+  const o = await sida.evaluate(() => window.__pz.L.orsak); if (o) await tryck(o[0] + o[2] - 15, o[1] + 10);
+  console.log('verktyg efter Bygg: ' + await sida.evaluate(() => window.__pz.verktyg.typ + ' ' + window.__pz.verktyg.obj));
+  await bild('h2-bygg');
+  await sida.evaluate(() => window.__pz.G.menus.visa('bygg', 'kiosk')); await sida.waitForTimeout(300); await bild('h3-palett');
+}
 if (arg.includes('--menyer')) {
   for (const m of ['gava', 'butik', 'meny', 'installningar', 'sprak', 'djurbok', 'uppdrag', 'nivaer', 'klackeri', 'personal', 'vanner', 'fler', 'grind']) {
     await sida.evaluate((m) => window.__pz.G.menus.visa(m), m); await sida.waitForTimeout(350); await bild('m-' + m);
