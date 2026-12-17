@@ -403,6 +403,10 @@ export default {
     "Djungeln": "Viidakko",
     "{0}: en halv stjärna extra i betyget": "{0}: puoli tähteä lisää arvosanaan",
     "{0}: ett annat djur härifrån intill ger en halv stjärna extra": "{0}: toinen eläin täältä vieressä antaa puoli tähteä lisää",
+    "Sjölejon": "Merileijona",
+    "Delfin": "Delfiini",
+    "Akvarium": "Akvaario",
+    "Pingvinshow": "Pingviininäytös",
   },
   dec: ",", tus: " ",
 };

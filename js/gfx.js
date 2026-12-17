@@ -12,7 +12,7 @@ const ladda = async (fil, namn, grupp) => {
 };
 export async function laddaGrafik() {
   await Promise.all([
-    ladda('djur-a', 'DJUR_A', 'djur'), ladda('djur-b', 'DJUR_B', 'djur'), ladda('djur-c', 'DJUR_C', 'djur'),
+    ladda('djur-a', 'DJUR_A', 'djur'), ladda('djur-b', 'DJUR_B', 'djur'), ladda('djur-c', 'DJUR_C', 'djur'), ladda('djur-d', 'DJUR_D', 'djur'), ladda('djur-d', 'BYGG_D', 'bygg'),
     ladda('djur-a', 'AGG_A', 'agg'), ladda('djur-b', 'AGG_B', 'agg'), ladda('djur-c', 'AGG_C', 'agg'),
     ladda('byggen', 'BYGGEN', 'bygg'), ladda('folk', 'FOLK', 'folk'), ladda('ikoner', 'IKON', 'ikon'), ladda('ikoner', 'APPIKON', 'app'),
     ladda('mark', 'MARKBITAR', 'mark'),

@@ -57,6 +57,8 @@ export const ARTER = [
   { id: 'giraff', namn: 'Giraff', rar: 2, via: 'rop', fam: 'hov', mark: 'savann', lvl: 6, rum: 8, flock: [2, 5], drag: 16, mat: 'vaxt' },
   { id: 'varg', namn: 'Varg', rar: 2, via: 'rop', fam: 'rov', mark: 'skog', lvl: 6, rum: 7, flock: [3, 7], drag: 15, mat: 'kott' },
   { id: 'sal', namn: 'Säl', rar: 2, via: 'rop', fam: 'hav', mark: 'is', lvl: 7, rum: 5, flock: [2, 6], drag: 15, mat: 'fisk' },
+  { id: 'sjolejon', namn: 'Sjölejon', rar: 1, via: 'rop', fam: 'hav', mark: 'damm', lvl: 9, rum: 5, flock: [2, 6], drag: 12, mat: 'fisk' },
+  { id: 'delfin', namn: 'Delfin', rar: 3, via: 'rop', fam: 'hav', mark: 'damm', lvl: 15, rum: 14, flock: [2, 4], drag: 34, mat: 'fisk' },
   { id: 'krokodil', namn: 'Krokodil', rar: 2, via: 'agg', mark: 'damm', lvl: 7, rum: 8, flock: [1, 3], drag: 16, mat: 'kott' },
   { id: 'lemur', namn: 'Lemur', rar: 2, via: 'rop', fam: 'apa', mark: 'djungel', lvl: 8, rum: 3, flock: [3, 8], drag: 14, mat: 'vaxt' },
   { id: 'papegoja', namn: 'Papegoja', rar: 2, via: 'agg', mark: 'djungel', lvl: 8, rum: 2, flock: [2, 6], drag: 14, mat: 'vaxt' },
@@ -82,6 +84,7 @@ export const BYGG = {
   korvkiosk: { namn: 'Korvkiosk', typ: 'kiosk', tw: 2, th: 2, pris: 500, lvl: 2, behov: 'mat', vara: 'korv', kr: 8 },
   popcornkiosk: { namn: 'Popcornkiosk', typ: 'kiosk', tw: 2, th: 2, pris: 650, lvl: 5, behov: 'mat', vara: 'popcorn', kr: 7 },
   souvenir: { namn: 'Souvenirbod', typ: 'kiosk', tw: 2, th: 2, pris: 1200, lvl: 7, behov: 'minne', vara: 'souvenir', kr: 15 },
+  akvarium: { namn: 'Akvarium', typ: 'kiosk', tw: 3, th: 2, pris: 2500, lvl: 9, behov: 'minne', vara: 'souvenir', kr: 18 },
   soptunna: { namn: 'Soptunna', typ: 'tjanst', tw: 1, th: 1, pris: 30, lvl: 1 },
   bank: { namn: 'Bänk', typ: 'tjanst', tw: 1, th: 1, pris: 40, lvl: 1 },
   toalett: { namn: 'Toalett', typ: 'tjanst', tw: 2, th: 2, pris: 450, lvl: 2 },
@@ -121,7 +124,7 @@ export const PASSAR = {
   djungel: ['palm', 'bambu', 'stock', 'buske'],
 };
 export const MENY_BYGG = {
-  kiosk: ['glasskiosk', 'dryckkiosk', 'korvkiosk', 'popcornkiosk', 'souvenir'],
+  kiosk: ['glasskiosk', 'dryckkiosk', 'korvkiosk', 'popcornkiosk', 'souvenir', 'akvarium'],
   tjanst: ['soptunna', 'bank', 'toalett', 'lampa', 'ljudtorn', 'klackeri'],
   dekor: ['trad', 'buske', 'blommor', 'sten', 'stock', 'gran', 'bambu', 'termitstack', 'isflak', 'palm', 'fontan', 'staty', 'blomsterbage', 'julgran', 'guld_sma', 'guld_hov', 'guld_bjorn', 'guld_rov', 'guld_apa', 'guld_hav', 'guld_agg'],
 };

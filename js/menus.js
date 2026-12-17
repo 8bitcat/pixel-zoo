@@ -40,7 +40,8 @@ function matbit(g, mat, x, y) {
   g.fillStyle = F[2]; g.fillRect(x + R[1][0] * 2, y + R[1][1] * 2, 4, 2);
   g.fillStyle = F[0]; g.fillRect(x + R[1][0] * 2 + R[1][2] * 2 - 4, y + (R[1][1] + R[1][3]) * 2 - 2, 4, 2);
 }
-const SHOW_VILA = 15 * 60000;   // matningsshowen: en gång per kvart och hägn
+const SHOW_VILA = 15 * 60000;
+const HAVSSHOW = ['pingvin', 'sal', 'sjolejon', 'delfin'];   // matningsshowen: en gång per kvart och hägn
 const stangAlla = () => { M.stack.length = 0; close(); };
 const OVANPA = new Set(['ljudtorn', 'klackeri']);   // rutor där resultatet (nytt djur) visas direkt ovanpå
 const say = (s) => { M.msg = s; M.msgT = 2.6; };
@@ -273,7 +274,7 @@ const DRAW = {
     if (show) {
       // matningsshowen: en gång per kvart och hägn
       const kvar = (e.show || 0) + SHOW_VILA - Date.now();
-      button(g, p.x + bw + 4, by, bw, 22, fit(kvar > 0 ? fmtTid(kvar / 1000) : t('Matningsshow'), bw - 6, 'small'), () => {
+      button(g, p.x + bw + 4, by, bw, 22, fit(kvar > 0 ? fmtTid(kvar / 1000) : t(e.art === 'pingvin' ? 'Pingvinshow' : 'Matningsshow'), bw - 6, 'small'), () => {
         if (kvar > 0) { say(t('Djuren är mätta. Ny show om {0}.', fmtTid(kvar / 1000))); play('fel'); return; }
         M.show = { e, n: 0, traff: 0, t0: ui.t, res: [], slut: false, mums: -9 }; M.oppen = 'show'; M.arg = e;
       }, { color: kvar > 0 ? 'gradde' : 'orange', font: 'small' });
@@ -574,7 +575,7 @@ const DRAW = {
   show(g) {
     const S = M.show, e = S?.e;
     if (!S || !save.inh.includes(e) || !e.art) return close();
-    const a = ART[e.art], w = PW(250), h = 300, [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Matningsshow'), close);
+    const a = ART[e.art], w = PW(250), h = 300, [x, y] = center(w, h), p = panel(g, x, y, w, h, t(e.art === 'pingvin' ? 'Pingvinshow' : 'Matningsshow'), close);
     // scenen: djuret i 3× som hoppar när det äter, maten som flyger, publiken
     nine(g, 'bubbla', p.x, p.y, p.w, 120);
     const sedan = ui.t - S.mums, ater = sedan < 0.6;
@@ -605,7 +606,7 @@ const DRAW = {
         if (ok) { S.traff++; S.mums = ui.t; play('djur_' + e.art, { reserv: 'belonning' }); } else play('fel');
         if (S.n >= 5) {
           S.slut = true; S.stopp = v;
-          S.kr = S.traff * (10 + save.lvl * 4) + (S.traff === 5 ? 25 + save.lvl * 5 : 0);
+          S.kr = Math.round((S.traff * (10 + save.lvl * 4) + (S.traff === 5 ? 25 + save.lvl * 5 : 0)) * (HAVSSHOW.includes(e.art) ? 1.5 : 1));   // havsdjuren drar mer publik
           save.kr += S.kr; e.show = Date.now(); if (S.traff >= 3) e.matad = Date.now();
           save.stat.show = (save.stat.show || 0) + 1; persist(); G.st8Once('show_forsta'); if (S.kr) play('kop');
         }

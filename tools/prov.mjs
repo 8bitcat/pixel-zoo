@@ -380,6 +380,23 @@ if (arg.includes('--zon')) {
   await sida.evaluate(() => window.__pz.G.menus.visa('inh', window.__pz.testE[0])); await sida.waitForTimeout(300); await bild('z2-aktiv');
   await sida.evaluate(() => { window.__pz.G.menus.stang(); window.__pz.G.menus.visa('inh', window.__pz.testE[1]); }); await sida.waitForTimeout(300); await bild('z3-tips');
 }
+if (arg.includes('--havet')) {
+  // del 27: sjölejon och delfin i hägn med damm, akvariet, havsfamiljens odds och pingvinshowen
+  const r = await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'), rop = await import('/js/rop.js'), { centrera } = await import('/js/game.js');
+    save.tut = { skip: 1 }; save.kr = 90000; save.lvl = 16;
+    for (let y = 25; y >= 8; y--) sim.laggGang(19, y);
+    const a = sim.byggInh(12, 9, 7, 5, 'damm'), b = sim.byggInh(12, 15, 7, 6, 'damm');
+    for (const x of ['sjolejon', 'sjolejon']) sim.sattDjur(a, x); for (const x of ['delfin', 'delfin']) sim.sattDjur(b, x);
+    const ak = sim.byggObj('akvarium', 20, 13);
+    centrera(19, 15); window.__pz.cam.z = 8; window.__pz.G.menus.stang(); window.__pz.rt.fxT = 99;
+    return { ak: !!ak, hav: rop.odds('hav', 0).map((o) => o.arter.map((q) => q.id).join('+') + ':' + (o.p * 100).toFixed(0)).join(' ') };
+  });
+  console.log(JSON.stringify(r));
+  await sida.waitForTimeout(1500); await bild('h1-park');
+  await sida.evaluate(() => { window.__pz.G.menus.visa('djurbok'); }); await sida.waitForTimeout(300);
+  await sida.evaluate(() => { window.__pz.G.menus.M.bokSel = 'delfin'; }); await sida.waitForTimeout(300); await bild('h2-delfin');
+}
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×
   await sida.evaluate(async () => {
