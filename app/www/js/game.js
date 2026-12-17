@@ -12,6 +12,7 @@ import { t, tal, kort } from './i18n.js';
 import { play } from './sound.js';
 import { giftReady } from './gavor.js';
 import { ladda } from './rop.js';
+import { ritaFx } from './fx.js';
 
 export const cam = { x: 0, y: 0, z: 4, vw: 100, vh: 100 };
 export const verktyg = { typ: 'titta', mark: 'ang', obj: null, satt: null, drag: null, sista: null };
@@ -285,10 +286,11 @@ function ritaByggrad(g, x0, x1) {
     para(g, s, hx + 4, yy + 4, w - 8, { font: 'small', align: 'center', color: felNu ? C.red : C.ink });
     button(g, hx + w + 3, yy + hh - 18, kw, 18, t('Klar'), () => valjVerktyg('titta'), { color: 'gron', font: 'small' });
     L.klar = [hx + w + 3, yy + hh - 18, kw, 18];
+    L.satt0 = null;
     if (v.typ === 'satt') {
       // välj vilket väntande djur
       const arter = [...new Set(save.vantar.map((d) => d.art))];
-      arter.slice(0, 8).forEach((a, i) => { const x = x0 + i * 28, yy = by - 6 - 30 - 30; button(g, x, yy, 26, 26, '', () => { verktyg.satt = save.vantar.findIndex((d) => d.art === a); }, { color: save.vantar[v.satt]?.art === a ? 'gul' : 'gradde' }); const s2 = spr('djur', a, 0); g.save(); g.beginPath(); g.rect(x + 2, yy + 2, 22, 21); g.clip(); blit(g, s2, x + 13 - (s2.w >> 1), yy + 23 - s2.h); g.restore(); });
+      arter.slice(0, 8).forEach((a, i) => { const x = x0 + i * 28, yy = by - 6 - 30 - 30; if (!i) L.satt0 = [x, yy, 26, 26]; button(g, x, yy, 26, 26, '', () => { verktyg.satt = save.vantar.findIndex((d) => d.art === a); }, { color: save.vantar[v.satt]?.art === a ? 'gul' : 'gradde' }); const s2 = spr('djur', a, 0); g.save(); g.beginPath(); g.rect(x + 2, yy + 2, 22, 21); g.clip(); blit(g, s2, x + 13 - (s2.w >> 1), yy + 23 - s2.h); g.restore(); });
     }
   }
 }
@@ -296,6 +298,9 @@ function ritaByggrad(g, x0, x1) {
 export function ritaSpel(g, dt) {
   klamp();
   ritaVarld(g, cam, cam.z, { overObj: ritaSpoke });
+  const paus = !!G.menus.oppen;
+  ritaFx(g, cam, dt, 'park', paus, L);
   g.setTransform(ui.S, 0, 0, ui.S, 0, ui.OY || 0);
   ritaHud(g);
+  ritaFx(g, cam, dt, 'hud', paus, L);
 }

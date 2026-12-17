@@ -1,0 +1,80 @@
+// fx.js – korta animationer ovanpå parken: ljudvågor från tornet, djur som går in genom grinden och hoppar upp
+// till rutan «väntar». Allt ritas i skärmpixlar med parkens skala (cam.z), så bildpunkterna är lika stora som i
+// parken. En effekt med vanta: true står still medan en ruta är öppen, så spelaren ser den när parken syns igen.
+import { ui, C, text } from './ui.js';
+import { spr } from './gfx.js';
+import { save } from './state.js';
+import { T, GRIND } from './sim.js';
+import { BYGG } from './data.js';
+
+export const fx = [];
+export function nyFx(o) { fx.push({ t: 0, ...o }); }
+
+const VAG = 1.8, GA = 1.8, FLYG = 0.6, PLUS = 0.8;
+const tornet = () => save.obj.find((o) => o.typ === 'ljudtorn');
+
+// en pixlad ring (en båge ovanför mitten) i världskoordinater
+function ring(g, cam, wx, wy, r, farg) {
+  const z = cam.z, n = Math.max(12, Math.round(r * 2.2));
+  g.fillStyle = farg;
+  for (let i = 0; i <= n; i++) {
+    const a = Math.PI * (1.1 + (0.8 * i) / n);       // övre bågen, lite bredare än en halvcirkel
+    const px = Math.round(wx + Math.cos(a) * r), py = Math.round(wy + Math.sin(a) * r * 0.8);
+    g.fillRect(Math.round((px - cam.x) * z), Math.round((py - cam.y) * z), z * 2, z * 2);
+  }
+}
+
+// lager 'park' ritas före HUD:en, 'hud' efter (djuret som hoppar upp till knappen)
+export function ritaFx(g, cam, dt, lager, paus, L) {
+  if (!fx.length) return;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  for (let i = fx.length - 1; i >= 0; i--) {
+    const f = fx[i];
+    if (f.vanta && paus) continue;
+    if (lager === 'park') f.t += dt;
+    if (f.typ === 'vag') {
+      const o = tornet();
+      if (!o || f.t > VAG) { fx.splice(i, 1); continue; }
+      if (lager !== 'park') continue;
+      const b = BYGG.ljudtorn, wx = o.x * T + (b.tw * T) / 2, wy = o.y * T + b.th * T - 66;
+      for (let k = 0; k < 3; k++) {
+        const u = (f.t - k * 0.3) / 1.2;
+        if (u <= 0 || u >= 1) continue;
+        g.globalAlpha = Math.min(1, 1.6 * (1 - u));
+        ring(g, cam, wx, wy, 8 + u * 48, k % 2 ? '#fff8ec' : '#7a4ab0');
+      }
+      g.globalAlpha = 1;
+    } else if (f.typ === 'in') {
+      // djuret går upp från grinden, hoppar sedan i en båge till knappen «N djur väntar»
+      if (f.t > GA + FLYG + PLUS) { fx.splice(i, 1); continue; }
+      const z = cam.z, s = spr('djur', f.art, 2 + (Math.floor(f.t * 8) % 2));
+      const gx = (GRIND.x + 1) * T + T / 2, gy = (GRIND.y + 1) * T + 4;
+      const uG = Math.min(1, f.t / GA), wx = gx, wy = gy - uG * T * 4;
+      const sx0 = (wx - cam.x) * z, sy0 = (wy - cam.y) * z;
+      const k = L.vantar || L.satt0 || [ui.safeL + 3, 49, 60, 22];
+      const tx = (k[0] + 12) * ui.S, ty = (k[1] + k[3] / 2) * ui.S + (ui.OY || 0);
+      if (f.t < GA) {
+        if (lager !== 'park') continue;
+        // markskugga och djuret, nedre mitt på (sx0, sy0)
+        g.fillStyle = 'rgba(42,28,30,.25)'; g.fillRect(Math.round(sx0 - (s.w / 2 - 2) * z), Math.round(sy0), (s.w - 4) * z, 2 * z);
+        g.imageSmoothingEnabled = false;
+        g.drawImage(s.c, Math.round(sx0 - (s.w / 2) * z), Math.round(sy0 - s.h * z), s.w * z, s.h * z);
+      } else if (f.t < GA + FLYG) {
+        if (lager !== 'hud') continue;
+        const u = (f.t - GA) / FLYG, e = u * u * (3 - 2 * u);
+        const x = sx0 + (tx - sx0) * e, y = sy0 + (ty - sy0) * e - Math.sin(u * Math.PI) * 40 * z, sk = 1 + u * 0.5;
+        g.imageSmoothingEnabled = false;
+        g.drawImage(s.c, Math.round(x - (s.w / 2) * z * sk), Math.round(y - s.h * z * sk), s.w * z * sk, s.h * z * sk);
+      } else {
+        if (lager !== 'hud') continue;
+        // «+1» stiger från knappen
+        const u = (f.t - GA - FLYG) / PLUS;
+        g.globalAlpha = 1 - u;
+        g.setTransform(ui.S, 0, 0, ui.S, 0, ui.OY || 0);
+        text(g, '+1', k[0] + k[2] + 8, (ty - (ui.OY || 0)) / ui.S - 4 - u * 10, { font: 'med', align: 'center', color: C.gold, outline: C.ink });
+        g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+      }
+    }
+  }
+  g.restore();
+}
