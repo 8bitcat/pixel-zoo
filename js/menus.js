@@ -12,6 +12,7 @@ import { play, setMuted, isMuted, setMusicOff, isMusicOff, tonSpela } from './so
 import { CARDS, gv, giftReady, claim, streakNow } from './gavor.js';
 import { PRODUCTS, ORDER, owns, butiksOrdning } from './kop.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
+import { vinterAktiv, vinter, VUPP, vuppN, vuppKlar, dagarKvar, isbjornLvl } from './vinter.js';
 import { GRUPPER, gruppArter, gruppNamn, antalKand, samlad, BONUS } from './samling.js';
 import { ladda, ladMax, nastaLaddning, prova, skicka, odds, familjOppen, familjLvl, inlart, facit, TONER, LANGD, aggPris, kopAgg, dagensSpar } from './rop.js';
 import { valjVerktyg, verktyg, centrera, malText, L } from './game.js';
@@ -162,7 +163,7 @@ const DRAW = {
   bygg(g) {
     const kat = M.arg;
     // guldstatyerna syns först när samlingen är klar
-    const lista = kat === 'inh' ? MARKER : (MENY_BYGG[kat] || []).filter((id) => !BYGG[id].belo || samlad(BYGG[id].belo));
+    const lista = kat === 'inh' ? MARKER : (MENY_BYGG[kat] || []).filter((id) => (!BYGG[id].belo || samlad(BYGG[id].belo)) && (!BYGG[id].vinst || save.vinter?.gran));
     const cw = 42, ch = 60, w = PW(240), per = Math.max(1, Math.floor((w - 10 + 3) / (cw + 3)));
     const rows = Math.ceil(lista.length / per), vis = Math.min(rows, 2);
     const h = vis * (ch + 3) + 22, x = Math.round((ui.W - w) / 2), y = ui.H - 44 - h;
@@ -341,7 +342,8 @@ const DRAW = {
     odds(R.fam, q).forEach((o, i) => {
       const oy = fy + 10 + i * 11;
       g.fillStyle = RAR[o.rar].farg; g.fillRect(ox, oy, 6, 7);
-      text(g, fit(t(RAR[o.rar].namn), ow - 40, 'small'), ox + 9, oy, { font: 'small' });
+      const isb = o.arter.length === 1 && o.arter[0].id === 'isbjorn' && isbjornLvl();
+      text(g, fit(isb ? t('Isbjörn') : t(RAR[o.rar].namn), ow - 40, 'small'), ox + 9, oy, { font: 'small', color: isb ? C.blue : C.ink });
       text(g, (o.p * 100).toFixed(o.p < 0.1 ? 1 : 0).replace('.', DEC) + ' %', ox + ow, oy, { font: 'small', align: 'right', color: C.brown });
     });
     // ditt rop
@@ -540,6 +542,35 @@ const DRAW = {
     merMarke(g, sc);
   },
 
+  // Vinterzoo (december): tre uppdrag med mynt, och alla tre ger Julgranen; isbjörnsveckan
+  vinter(g) {
+    const v = vinter(), w = PW(260), rh = 40, h = 3 * (rh + 3) + 140, [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Vinterzoo'), close);
+    text(g, fit(t('{0} dagar kvar', dagarKvar()), p.w, 'small'), p.x, p.y, { font: 'small', color: C.brown });
+    VUPP.forEach((u, i) => {
+      const yy = p.y + 12 + i * (rh + 3), n = Math.min(u.mal, vuppN(i)), klar = n >= u.mal, tagen = v.tagen[i];
+      nine(g, tagen ? 'lapp' : 'bubbla', p.x, yy, p.w, rh);
+      icon(g, tagen ? 'bock' : 'sno', p.x + 3, yy + 4);
+      text(g, fit(t(u.namn, u.mal), p.w - 24), p.x + 22, yy + 7);
+      bar(g, p.x + 4, yy + 25, p.w - 112, n / u.mal, 6, klar ? C.green : C.gold);
+      text(g, `${n}/${u.mal}`, p.x + p.w - 72, yy + 25, { font: 'small', align: 'right', color: C.brown });
+      if (tagen) text(g, t('Klart'), p.x + p.w - 34, yy + 24, { font: 'small', align: 'center', color: C.green2 });
+      else button(g, p.x + p.w - 68, yy + rh - 23, 64, 20, '+' + tal(u.kr), () => {
+        v.tagen[i] = true; save.kr += u.kr; play('belonning');
+        if (v.tagen.every(Boolean) && !v.gran) { v.gran = true; say(t('Julgranen är din! Den finns under Dekor.')); }
+        persist();
+      }, { color: klar ? 'gul' : 'gradde', icon: 'mynt', font: 'small', disabled: !klar });
+      if (i === 0) L.vupp0 = [p.x, yy, p.w, rh];
+    });
+    // priset: julgranen
+    const py = p.y + 12 + 3 * (rh + 3) + 2;
+    nine(g, v.gran ? 'bubbla' : 'lapp', p.x, py, p.w, 40);
+    const jg = spr('bygg', 'julgran', 0);
+    g.save(); g.beginPath(); g.rect(p.x + 3, py + 2, 18, 36); g.clip(); blit(g, jg, p.x + 4, py + 38 - jg.h); g.restore();
+    para(g, v.gran ? t('Julgranen är din! Den finns under Dekor.') : t('Alla tre uppdragen ger Julgranen'), p.x + 24, py + 6, p.w - 28, { font: 'small', color: v.gran ? C.green2 : C.ink });
+    // isbjörnsveckan
+    para(g, t('Isbjörnsvecka: Isbjörnen kan svara på Björnarnas rop från nivå 6, med tre gånger så stor chans.'), p.x, py + 46, p.w, { font: 'small', color: C.brown });
+    button(g, p.x, p.y + p.h - 22, p.w, 22, t('Till Ljudtornet'), () => { close(); G.menus.visa('ljudtorn'); }, { color: 'lila', icon: 'torn', font: 'small' });
+  },
   // en samling i Djurboken blev klar: guldstatyn och bonusen
   samlad(g) {
     const gr = M.arg, w = PW(240), h = 176, [x, y] = center(w, h), p = panel(g, x, y, w, h, t('{0} klart!', t(gruppNamn(gr))), close);

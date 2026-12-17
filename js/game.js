@@ -13,6 +13,7 @@ import { play } from './sound.js';
 import { giftReady } from './gavor.js';
 import { ladda } from './rop.js';
 import { ritaFx, iLuften } from './fx.js';
+import { vinterAktiv, vinterAttTa } from './vinter.js';
 
 export const cam = { x: 0, y: 0, z: 4, vw: 100, vh: 100 };
 export const verktyg = { typ: 'titta', mark: 'ang', obj: null, satt: null, drag: null, sista: null };
@@ -215,10 +216,11 @@ export function ritaHud(g) {
     ['gava', 'gava', t('Gåva'), null, giftReady()],
     ['butik', 'butik', t('Butik'), G.startKvar(), false],
   ];
-  const steg = Math.min(36, Math.floor((ui.H - 50 - 44) / kol.length));
+  if (vinterAktiv()) kol.splice(4, 0, ['vinter', 'sno', t('Vinter'), null, vinterAttTa()]);
+  const steg = Math.min(36, Math.floor((ui.H - 50 - 44 - 44) / kol.length));   // plats kvar för zoomknapparna
   kol.forEach(([m, ik, lab, badge, dot], i) => {
     const y = 49 + i * steg;
-    iconButton(g, x1 - 24, y, ik, () => G.menus.visa(m), { label: lab, badge, dot, color: m === 'ljudtorn' ? 'lila' : m === 'butik' ? 'orange' : 'gradde', badgeColor: m === 'ljudtorn' ? C.lila : m === 'butik' ? C.gold : C.red, badgeInk: m === 'butik' ? C.ink : undefined });
+    iconButton(g, x1 - 24, y, ik, () => G.menus.visa(m), { label: lab, badge, dot, color: m === 'ljudtorn' ? 'lila' : m === 'butik' ? 'orange' : m === 'vinter' ? 'bla' : 'gradde', badgeColor: m === 'ljudtorn' ? C.lila : m === 'butik' ? C.gold : C.red, badgeInk: m === 'butik' ? C.ink : undefined });
     L[m] = [x1 - 24, y, 24, 24];
   });
   // zoom: plus och minus under högerspalten (nyp fungerar också)

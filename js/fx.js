@@ -6,6 +6,7 @@ import { spr } from './gfx.js';
 import { save } from './state.js';
 import { rt, T, GRIND } from './sim.js';
 import { BYGG } from './data.js';
+import { vinterAktiv } from './vinter.js';
 
 export const fx = [];
 export function nyFx(o) {
@@ -50,6 +51,19 @@ function ring(g, cam, wx, wy, r, farg) {
   }
 }
 
+// Vinterzoo: snöflingor som faller och vajar, i parkens bildpunktsstorlek (räknas ur tiden, inget tillstånd)
+function snofall(g, cam) {
+  const z = cam.z, W = g.canvas.width, H = g.canvas.height, tid = rt.fxT;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  for (let i = 0; i < 45; i++) {
+    const h1 = ((i * 9301 + 49297) % 233280) / 233280, h2 = ((i * 4253 + 7) % 977) / 977, v = 10 + h2 * 14;
+    const y = ((h2 * H + tid * v * z) % (H + 20)) - 10, x = ((h1 * W + Math.sin(tid * 0.8 + i) * 6 * z - cam.x * z * 0.2) % W + W) % W;
+    g.fillStyle = i % 4 ? '#fff8ec' : '#d8e8f0';
+    const s = i % 5 ? z : z * 2;
+    g.fillRect(Math.round(x), Math.round(y), s, s);
+  }
+  g.restore();
+}
 // lager 'park' ritas före HUD:en, 'hud' efter (djuret som hoppar upp till knappen)
 export function ritaFx(g, cam, dt, lager, paus, L) {
   if (lager === 'park') {
@@ -63,6 +77,7 @@ export function ritaFx(g, cam, dt, lager, paus, L) {
       if (luft.length >= 10) luft[luft.length - 1].kr += m.kr; else nyFx({ typ: 'mynt', wx: m.x, wy: m.y, kr: m.kr, d: 0.25 });
     }
   }
+  if (lager === 'park' && vinterAktiv()) snofall(g, cam);
   if (!fx.length) return;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
   const varld = () => { g.setTransform(cam.z, 0, 0, cam.z, -cam.x * cam.z, -cam.y * cam.z); g.imageSmoothingEnabled = false; };

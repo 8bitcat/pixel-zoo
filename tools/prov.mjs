@@ -323,6 +323,27 @@ if (arg.includes('--samling')) {
   await sida.waitForTimeout(800); await bild('g3-park');
   await sida.evaluate(() => { window.__pz.G.menus.M.scroll = 0; }); 
 }
+if (arg.includes('--vinter')) {
+  // del 24: Vinterzoo (december): snö i parken, rutan med uppdragen och julgranen, isbjörnsveckan i Ljudtornet
+  const r = await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'), v = await import('/js/vinter.js'), rop = await import('/js/rop.js'), { centrera } = await import('/js/game.js');
+    save.tut = { skip: 1 }; save.kr = 5000; save.lvl = 7;
+    for (let y = 25; y >= 12; y--) sim.laggGang(19, y);
+    sim.byggObj('ljudtorn', 16, 10); sim.byggObj('glasskiosk', 20, 16);
+    window.__pz.rt.markAndrad = true; window.__pz.rt.fxT = 99;
+    centrera(19, 18); window.__pz.G.menus.stang();
+    const vi = v.vinter(); save.stat.besok = vi.bas.besok + 260; save.stat.rop = vi.bas.rop + 2;
+    return { aktiv: v.vinterAktiv(), kvar: v.dagarKvar(), bjorn: rop.odds('bjorn', 0).map((o) => o.arter.map((a) => a.id).join('+') + ':' + (o.p * 100).toFixed(1)).join(' ') };
+  });
+  console.log(JSON.stringify(r));
+  await sida.waitForTimeout(800); await bild('w1-park');
+  await sida.evaluate(() => window.__pz.G.menus.visa('vinter')); await sida.waitForTimeout(300); await bild('w2-ruta');
+  const r2 = await sida.evaluate(async () => { const { save } = await import('/js/state.js'), v = await import('/js/vinter.js'), sim = await import('/js/sim.js'); const vi = v.vinter(); vi.tagen = [true, true, true]; vi.gran = true; return sim.kanObj('julgran', 21, 20); });
+  console.log('julgran: ' + r2);
+  await sida.waitForTimeout(300); await bild('w3-gran');
+  await sida.evaluate(async () => { const { save } = await import('/js/state.js'); window.__pz.G.menus.stang(); window.__pz.G.menus.visa('ljudtorn'); window.__pz.G.menus.M.rop = { fam: 'bjorn', toner: [], forsok: [], spelar: 0 }; });
+  await sida.waitForTimeout(300); await bild('w4-torn');
+}
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×
   await sida.evaluate(async () => {
