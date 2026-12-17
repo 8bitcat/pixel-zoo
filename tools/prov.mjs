@@ -363,6 +363,23 @@ if (arg.includes('--show')) {
   console.log(await sida.evaluate(() => { const S = window.__pz.G.menus.M.show; return 'träff ' + S.traff + ', kr ' + S.kr + ', matad ' + !!window.__pz.testE.matad; }));
   await tryck(...await mitt('showKlar')); await sida.evaluate(() => window.__pz.G.menus.visa('inh', window.__pz.testE)); await sida.waitForTimeout(300); await bild('f4-vila');
 }
+if (arg.includes('--zon')) {
+  // del 26: zebra och giraff intill varandra → Savannen aktiv (vimplar, +½ stjärna); en ensam pingvin → tipset
+  const r = await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'), { centrera } = await import('/js/game.js');
+    save.tut = { skip: 1 }; save.kr = 50000; save.lvl = 8;
+    for (let y = 25; y >= 10; y--) sim.laggGang(19, y);
+    const a = sim.byggInh(13, 12, 6, 5, 'savann'), b = sim.byggInh(13, 18, 6, 5, 'savann'), c = sim.byggInh(21, 12, 5, 5, 'is');
+    sim.sattDjur(a, 'zebra'); sim.sattDjur(a, 'zebra'); sim.sattDjur(b, 'giraff'); sim.sattDjur(c, 'pingvin');
+    for (let i = 0; i < 4; i++) sim.tick(0.5);
+    centrera(18, 17); window.__pz.G.menus.stang(); window.__pz.rt.fxT = 99; window.__pz.testE = [a, c];
+    const z = sim.raknaZoner(); return { aktiva: [...z.aktiva], n: z.av.size, betyg: sim.rt.betyg };
+  });
+  console.log(JSON.stringify(r));
+  await sida.waitForTimeout(600); await bild('z1-park');
+  await sida.evaluate(() => window.__pz.G.menus.visa('inh', window.__pz.testE[0])); await sida.waitForTimeout(300); await bild('z2-aktiv');
+  await sida.evaluate(() => { window.__pz.G.menus.stang(); window.__pz.G.menus.visa('inh', window.__pz.testE[1]); }); await sida.waitForTimeout(300); await bild('z3-tips');
+}
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×
   await sida.evaluate(async () => {

@@ -398,6 +398,11 @@ export default {
     "Publiken vill se mer!": "Penonton ingin lagi!",
     "{0} av 5 i takt • +{1} mynt": "{0} dari 5 tepat • +{1} koin",
     "Djuren är extra glada en stund": "Hewan ekstra senang untuk sementara",
+    "Savannen": "Sabana",
+    "Arktis": "Kutub",
+    "Djungeln": "Hutan",
+    "{0}: en halv stjärna extra i betyget": "{0}: setengah bintang ekstra di peringkat",
+    "{0}: ett annat djur härifrån intill ger en halv stjärna extra": "{0}: hewan lain dari sini di sebelahnya memberi setengah bintang ekstra",
   },
   dec: ",", tus: ".",
 };

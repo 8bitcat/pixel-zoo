@@ -397,4 +397,9 @@ export const EN = {
   "Publiken vill se mer!": "The crowd wants more!",
   "{0} av 5 i takt • +{1} mynt": "{0} of 5 on the beat • +{1} coins",
   "Djuren är extra glada en stund": "The animals are extra happy for a while",
+  "Savannen": "Savanna",
+  "Arktis": "Arctic",
+  "Djungeln": "Jungle",
+  "{0}: en halv stjärna extra i betyget": "{0}: half a star extra in the rating",
+  "{0}: ett annat djur härifrån intill ger en halv stjärna extra": "{0}: another animal from here next door gives half a star extra",
 };

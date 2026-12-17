@@ -5,7 +5,7 @@ import { ui, C, text } from './ui.js';
 import { spr } from './gfx.js';
 import { save } from './state.js';
 import { rt, T, GRIND } from './sim.js';
-import { BYGG } from './data.js';
+import { BYGG, ZONER } from './data.js';
 import { vinterAktiv } from './vinter.js';
 
 export const fx = [];
@@ -51,6 +51,18 @@ function ring(g, cam, wx, wy, r, farg) {
   }
 }
 
+// zonerna: en vimpel i zonens färg vid hörnet av varje hägn i en aktiv zon (fladdrar lite)
+function vimplar(g, cam) {
+  if (!rt.zon?.av?.size) return;
+  g.save(); g.setTransform(cam.z, 0, 0, cam.z, -cam.x * cam.z, -cam.y * cam.z);
+  for (const [e, z] of rt.zon.av) {
+    const x = e.x * T + 3, y = e.y * T - 2, f = ZONER[z].farg, v = Math.floor(rt.fxT * 3 + e.x) % 2;
+    g.fillStyle = '#2a1c1e'; g.fillRect(x - 1, y - 13, 3, 14); g.fillRect(x + 1, y - 14, 8, 7);
+    g.fillStyle = '#c98e52'; g.fillRect(x, y - 12, 1, 12);
+    g.fillStyle = f[0]; g.fillRect(x + 1, y - 13, 6 + v, 2); g.fillStyle = f[1]; g.fillRect(x + 1, y - 11, 5 + v, 3);
+  }
+  g.restore();
+}
 // Vinterzoo: snöflingor som faller och vajar, i parkens bildpunktsstorlek (räknas ur tiden, inget tillstånd)
 function snofall(g, cam) {
   const z = cam.z, W = g.canvas.width, H = g.canvas.height, tid = rt.fxT;
@@ -77,6 +89,7 @@ export function ritaFx(g, cam, dt, lager, paus, L) {
       if (luft.length >= 10) luft[luft.length - 1].kr += m.kr; else nyFx({ typ: 'mynt', wx: m.x, wy: m.y, kr: m.kr, d: 0.25 });
     }
   }
+  if (lager === 'park') vimplar(g, cam);
   if (lager === 'park' && vinterAktiv()) snofall(g, cam);
   if (!fx.length) return;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);

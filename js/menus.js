@@ -5,6 +5,7 @@ import { ui, C, text, tw, button, iconButton, nine, panel, bar, icon, fit, para,
 import { spr, blit, A } from './gfx.js';
 import { save, persist, resetSave } from './state.js';
 import { rt, kapacitet, trivsel, klackeri, klackPl, klack, laggAgg, nyttDjur, anstall, sagUpp, LON, skotareBehov, inkomstPerMin, riv, kanSatta, geXp } from './sim.js';
+import { ZONER, zonFor } from './data.js';
 import { ART, ARTER, RAR, MARK, MARKER, BYGG, MENY_BYGG, FAMILJ, FAMILJER, xpFor, MAXLVL, upplast, biljett, UPPDRAG, PRIS } from './data.js';
 import { t, tal, kort, LANG, LANGS, setLang, DEC } from './i18n.js';
 import { styr } from './styr.js';
@@ -254,6 +255,12 @@ const DRAW = {
         if (tv.v >= 0.7 && (a.via === 'agg' || e.djur.length < kapacitet(e))) { bar(g, p.x + 46, yy - 1, p.w - 90, (e.avel || 0) / krav, 6, C.sky); text(g, fmtTid(krav - (e.avel || 0)), p.x + p.w, yy, { font: 'small', align: 'right', color: C.brown }); }
         else text(g, fit(tv.v < 0.7 ? t('Djuren måste trivas (70 %)') : t('Inhägnaden är full'), p.w - 46, 'small'), p.x + 46, yy, { font: 'small', color: C.red });
       } else text(g, fit(t('Två djur kan få {0}', a.via === 'agg' ? t('ägg') : t('ungar')), p.w, 'small'), p.x, yy, { font: 'small', color: C.brown });
+      // zonen: aktiv (+½ stjärna) eller ett tips om grannar
+      const z = zonFor(e.art);
+      if (z) {
+        const akt = rt.zon?.av?.get(e) === z;
+        para(g, akt ? t('{0}: en halv stjärna extra i betyget', t(ZONER[z].namn)) : t('{0}: ett annat djur härifrån intill ger en halv stjärna extra', t(ZONER[z].namn)), p.x, yy + 13, p.w, { font: 'small', color: akt ? C.green2 : C.brown, lh: 9 });
+      }
     } else {
       para(g, t('Sätt in ett djur som trivs på {0}. Varje art vill ha sin egen mark.', t(MARK[e.mark].namn)), p.x, yy, p.w, { font: 'small', color: C.ink });
       const passar = ARTER.filter((q) => q.mark === e.mark && q.lvl <= save.lvl);
