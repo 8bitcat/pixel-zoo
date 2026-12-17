@@ -281,6 +281,23 @@ if (arg.includes('--mynt')) {
   await sida.evaluate(() => { window.__pz.rt.fxT = window.__pz.rt.myntStuds + 0.1; }); await sida.waitForTimeout(150); await bild('m1e');
   console.log('fx kvar ' + await sida.evaluate(() => window.__pz.fx.length) + ', kr ' + await sida.evaluate(() => window.__pz.save.kr));
 }
+if (arg.includes('--spar')) {
+  // del 22: dagens djurspår i Ljudtornet, chansen med och utan spåret, och morgondagens notis
+  const r = await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'), rop = await import('/js/rop.js'), notis = await import('/js/notify.js');
+    save.tut = { skip: 1 }; save.kr = 5000; save.lvl = 8;
+    for (let y = 25; y >= 12; y--) sim.laggGang(19, y);
+    sim.byggObj('ljudtorn', 16, 10);
+    const sp = rop.dagensSpar(), annan = ['sma', 'hov', 'bjorn', 'rov', 'apa', 'hav'].find((f) => f !== sp && rop.familjOppen(f));
+    window.__pz.G.menus.visa('ljudtorn'); window.__pz.G.menus.M.rop = { fam: annan, toner: [], forsok: [], spelar: 0 };
+    const p = (f) => rop.odds(f, 0).map((o) => o.rar + ':' + (o.p * 100).toFixed(1)).join(' ');
+    const imorgon = notis.plan().find((x) => x.id === 501);
+    return { sp, annan, med: p(sp), imorgon: imorgon && imorgon.body + ' → ' + imorgon.open };
+  });
+  console.log(JSON.stringify(r));
+  await sida.waitForTimeout(300); await bild('d1-annan');
+  await sida.evaluate((sp) => { window.__pz.G.menus.M.rop.fam = sp; }, r.sp); await sida.waitForTimeout(300); await bild('d2-spar');
+}
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×
   await sida.evaluate(async () => {

@@ -368,6 +368,9 @@ export default {
     "Byggd": "Yapıldı",
     "Tryck på skräpet (+2), eller bygg en soptunna": "Çöpe dokun (+2) ya da çöp kutusu yap",
     "Bygg {0}": "Yap: {0}",
+    "Dagens spår: {0}": "Bugünün izi: {0}",
+    "Dagens djurspår! Dubbel chans på Sällsynt.": "Bugünün hayvan izi! Nadir için iki kat şans.",
+    "Dagens djurspår: {0}. Dubbel chans på sällsynta djur i Ljudtornet!": "Bugünün hayvan izi: {0}. Ses Kulesi'nde nadir hayvanlar için iki kat şans!",
   },
   dec: ",", tus: ".",
 };

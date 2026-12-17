@@ -368,6 +368,9 @@ export default {
     "Byggd": "Hecho",
     "Tryck på skräpet (+2), eller bygg en soptunna": "Toca la basura (+2) o construye una papelera",
     "Bygg {0}": "Crear {0}",
+    "Dagens spår: {0}": "Rastro de hoy: {0}",
+    "Dagens djurspår! Dubbel chans på Sällsynt.": "¡Rastro del día! Doble probabilidad de Raro.",
+    "Dagens djurspår: {0}. Dubbel chans på sällsynta djur i Ljudtornet!": "Rastro de hoy: {0}. ¡Doble probabilidad de animales raros en la Torre sonora!",
   },
   dec: ",", tus: ".",
 };

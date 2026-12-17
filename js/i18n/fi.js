@@ -368,6 +368,9 @@ export default {
     "Byggd": "Rakennettu",
     "Tryck på skräpet (+2), eller bygg en soptunna": "Napauta roskia (+2) tai rakenna roskis",
     "Bygg {0}": "Rakenna: {0}",
+    "Dagens spår: {0}": "Päivän jäljet: {0}",
+    "Dagens djurspår! Dubbel chans på Sällsynt.": "Päivän eläinjäljet! Tuplasti mahdollisuus Harvinaiseen.",
+    "Dagens djurspår: {0}. Dubbel chans på sällsynta djur i Ljudtornet!": "Päivän eläinjäljet: {0}. Tuplasti mahdollisuus harvinaisiin eläimiin Äänitornissa!",
   },
   dec: ",", tus: " ",
 };

@@ -368,6 +368,9 @@ export default {
     "Byggd": "Gebouwd",
     "Tryck på skräpet (+2), eller bygg en soptunna": "Tik op het afval (+2) of bouw een prullenbak",
     "Bygg {0}": "Bouw {0}",
+    "Dagens spår: {0}": "Spoor van vandaag: {0}",
+    "Dagens djurspår! Dubbel chans på Sällsynt.": "Dierenspoor van vandaag! Dubbele kans op Zeldzaam.",
+    "Dagens djurspår: {0}. Dubbel chans på sällsynta djur i Ljudtornet!": "Dierenspoor van vandaag: {0}. Dubbele kans op zeldzame dieren in de Geluidstoren!",
   },
   dec: ",", tus: ".",
 };

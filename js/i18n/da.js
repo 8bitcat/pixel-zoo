@@ -368,6 +368,9 @@ export default {
     "Byggd": "Bygget",
     "Tryck på skräpet (+2), eller bygg en soptunna": "Tryk på affaldet (+2), eller byg en skraldespand",
     "Bygg {0}": "Byg {0}",
+    "Dagens spår: {0}": "Dagens spor: {0}",
+    "Dagens djurspår! Dubbel chans på Sällsynt.": "Dagens dyrespor! Dobbelt chance for Sjælden.",
+    "Dagens djurspår: {0}. Dubbel chans på sällsynta djur i Ljudtornet!": "Dagens dyrespor: {0}. Dobbelt chance for sjældne dyr i Lydtårnet!",
   },
   dec: ",", tus: ".",
 };

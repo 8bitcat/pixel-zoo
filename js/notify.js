@@ -12,7 +12,8 @@ import { t } from './i18n.js';
 import { streakNow, giftReady } from './gavor.js';
 import { save } from './state.js';
 import { klackeri } from './sim.js';
-import { ladMax, ladTid } from './rop.js';
+import { ladMax, ladTid, dagensSpar } from './rop.js';
+import { FAMILJ } from './data.js';
 import { hello } from './vanner.js';
 
 const KEY = 'pixelzoo.notis';
@@ -71,9 +72,11 @@ export function plan(now = Date.now()) {
   if (r && r.laddning < ladMax()) { const full = (r.t || now) + (ladMax() - r.laddning) * ladTid(); if (full > now + 30 * 60000) out.push({ id: IDS.rop, prio: 1, t: full, body: t('Ljudtornet är fulladdat. Spela ett lockrop och se vem som svarar!'), open: 'ljudtorn' }); }
   // kassan vid grinden når taket efter två timmar
   if ((save.inh || []).some((e) => e.djur.length)) out.push({ id: IDS.kassa, prio: 2, t: now + 2.2 * H, body: t('Kassan vid grinden är full. Hämta mynten innan besökarna går hem!'), open: 'spel' });
-  out.push({ id: IDS.tomorrow, prio: 2, t: at(1, usualHour()), body: pick(0), open: 'spel' });
+  // i morgon: vilken familj som är dagens djurspår (lockar spelaren tillbaka dag 2 med något konkret)
+  const sp = dagensSpar(at(1, 12));
+  out.push(sp ? { id: IDS.tomorrow, prio: 2, t: at(1, usualHour()), body: t('Dagens djurspår: {0}. Dubbel chans på sällsynta djur i Ljudtornet!', t(FAMILJ[sp].namn)), open: 'ljudtorn' } : { id: IDS.tomorrow, prio: 2, t: at(1, usualHour()), body: pick(0), open: 'spel' });
   if (todayTaken && n >= 2) out.push({ id: IDS.streak, prio: 1, t: at(1, 19, 30), body: t('Din svit på {0} dagar går ut i kväll. Ett tryck på dagens gåva räddar den!', n), open: 'gava' });
-  out.push({ id: IDS.back3, prio: 3, t: at(3, 17), body: pick(1), open: 'spel' });
+  out.push({ id: IDS.back3, prio: 3, t: at(3, 17), body: pick(sp ? 0 : 1), open: 'spel' });
   out.push({ id: IDS.back7, prio: 3, t: at(7, 17, 30), body: t('Djuren saknar dig. En gåva väntar i zooet.'), open: 'gava' });
   for (const x of out) { x.t = allowed(x.t); x.title = 'Pixel Zoo'; }
   const perDay = new Map(), keep = [];

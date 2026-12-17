@@ -367,4 +367,7 @@ export const EN = {
   "Byggd": "Built",
   "Tryck på skräpet (+2), eller bygg en soptunna": "Tap the litter (+2), or build a bin",
   "Bygg {0}": "Build {0}",
+  "Dagens spår: {0}": "Today's track: {0}",
+  "Dagens djurspår! Dubbel chans på Sällsynt.": "Today's animal track! Double chance of Rare.",
+  "Dagens djurspår: {0}. Dubbel chans på sällsynta djur i Ljudtornet!": "Today's animal track: {0}. Double chance of rare animals in the Sound Tower!",
 };

@@ -368,6 +368,9 @@ export default {
     "Byggd": "Construit",
     "Tryck på skräpet (+2), eller bygg en soptunna": "Touche les déchets (+2) ou construis une poubelle",
     "Bygg {0}": "Bâtir : {0}",
+    "Dagens spår: {0}": "Piste du jour : {0}",
+    "Dagens djurspår! Dubbel chans på Sällsynt.": "Piste du jour ! Chance doublée de Rare.",
+    "Dagens djurspår: {0}. Dubbel chans på sällsynta djur i Ljudtornet!": "Piste du jour : {0}. Chance doublée d'animaux rares dans la Tour sonore !",
   },
   dec: ",", tus: " ",
 };
