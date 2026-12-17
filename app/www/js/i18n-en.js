@@ -388,4 +388,13 @@ export const EN = {
   "Isbjörnsvecka: Isbjörnen kan svara på Björnarnas rop från nivå 6, med tre gånger så stor chans.": "Polar bear week: the Polar bear can answer the Bears' call from level 6, with three times the chance.",
   "Till Ljudtornet": "To the Sound Tower",
   "Klara vinteruppdragen först": "Finish the winter tasks first",
+  "Matningsshow": "Feeding show",
+  "Djuren är mätta. Ny show om {0}.": "The animals are full. Next show in {0}.",
+  "Tryck Mata! när strecket är i det gröna.": "Tap Feed! when the line is in the green.",
+  "Mata!": "Feed!",
+  "Perfekt show!": "Perfect show!",
+  "Bra show!": "Great show!",
+  "Publiken vill se mer!": "The crowd wants more!",
+  "{0} av 5 i takt • +{1} mynt": "{0} of 5 on the beat • +{1} coins",
+  "Djuren är extra glada en stund": "The animals are extra happy for a while",
 };
