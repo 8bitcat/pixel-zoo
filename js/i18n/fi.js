@@ -360,6 +360,11 @@ export default {
     "Två fingrar flyttar kartan.": "Kaksi sormea siirtää karttaa.",
     "Kläck nu": "Kuoriudu",
     "Kläck nu kostar 1 lockropskort. Du har {0}.": "Kuoriutuminen heti maksaa 1 huutokortin. Sinulla on {0}.",
+    "{0} kvar": "{0} jäljellä",
+    "Startpaketet, Guldbiljetten, dubbla lockrop och en plats till i kläckeriet": "Aloituspaketti, Kultalippu, tuplahuudot ja yksi paikka lisää hautomoon",
+    "8 000 mynt, 3 lockropskort, 1 guldkort": "8 000 kolikkoa, 3 huutokorttia, 1 kultakortti",
+    "Dubbelt inträde, för alltid": "Tupla pääsymaksu, ikuisesti",
+    "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 huutokorttia ja 1 kultakortti. Todennäköisyydet näkyvät Äänitornissa.",
   },
   dec: ",", tus: " ",
 };

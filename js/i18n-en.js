@@ -359,4 +359,9 @@ export const EN = {
   "Två fingrar flyttar kartan.": "Two fingers move the map.",
   "Kläck nu": "Hatch now",
   "Kläck nu kostar 1 lockropskort. Du har {0}.": "Hatch now costs 1 call card. You have {0}.",
+  "{0} kvar": "{0} left",
+  "Startpaketet, Guldbiljetten, dubbla lockrop och en plats till i kläckeriet": "Starter Pack, Golden Ticket, double calls and one more hatchery slot",
+  "8 000 mynt, 3 lockropskort, 1 guldkort": "8,000 coins, 3 call cards, 1 golden card",
+  "Dubbelt inträde, för alltid": "Double entry fees, forever",
+  "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 call cards and 1 golden card. Odds are in the Sound Tower.",
 };

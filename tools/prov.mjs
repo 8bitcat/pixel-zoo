@@ -210,6 +210,11 @@ if (arg.includes('--klack')) {
   await sida.evaluate(() => { window.__pz.G.menus.stang(); window.__pz.G.menus.visa('djurbok'); }); await sida.waitForTimeout(300); await bild('k3-djurbok');
   await sida.evaluate(() => { window.__pz.G.menus.M.bokSel = 'flamingo'; }); await sida.waitForTimeout(300); await bild('k4-bokdetalj');
 }
+if (arg.includes('--butik')) {
+  // butiken utan och med aktivt Startpaket
+  await sida.evaluate(() => { window.__pz.save.tut = { skip: 1 }; window.__pz.G.menus.visa('butik'); }); await sida.waitForTimeout(300); await bild('b1-utan');
+  await sida.evaluate(() => { window.__pz.save.offered.starter = Date.now() - 5 * 3600e3; }); await sida.waitForTimeout(300); await bild('b2-erbjudande');
+}
 if (arg.includes('--menyer')) {
   for (const m of ['gava', 'butik', 'meny', 'installningar', 'sprak', 'djurbok', 'uppdrag', 'nivaer', 'klackeri', 'personal', 'vanner', 'fler', 'grind']) {
     await sida.evaluate((m) => window.__pz.G.menus.visa(m), m); await sida.waitForTimeout(350); await bild('m-' + m);

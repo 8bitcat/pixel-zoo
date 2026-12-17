@@ -360,6 +360,11 @@ export default {
     "Två fingrar flyttar kartan.": "İki parmak haritayı kaydırır.",
     "Kläck nu": "Şimdi",
     "Kläck nu kostar 1 lockropskort. Du har {0}.": "Hemen çıkarmak 1 çağrı kartı. Sende {0} var.",
+    "{0} kvar": "{0} kaldı",
+    "Startpaketet, Guldbiljetten, dubbla lockrop och en plats till i kläckeriet": "Başlangıç Paketi, Altın Bilet, çift çağrı ve kuluçkada bir yer daha",
+    "8 000 mynt, 3 lockropskort, 1 guldkort": "8.000 jeton, 3 çağrı kartı, 1 altın kart",
+    "Dubbelt inträde, för alltid": "Çift giriş ücreti, sonsuza dek",
+    "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 çağrı kartı ve 1 altın kart. Olasılıklar Ses Kulesi'nde.",
   },
   dec: ",", tus: ".",
 };

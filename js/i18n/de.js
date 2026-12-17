@@ -360,6 +360,11 @@ export default {
     "Två fingrar flyttar kartan.": "Zwei Finger verschieben die Karte.",
     "Kläck nu": "Jetzt",
     "Kläck nu kostar 1 lockropskort. Du har {0}.": "Sofort schlüpfen kostet 1 Lockruf-Karte. Du hast {0}.",
+    "{0} kvar": "noch {0}",
+    "Startpaketet, Guldbiljetten, dubbla lockrop och en plats till i kläckeriet": "Starterpaket, Goldticket, doppelte Lockrufe und ein Brutplatz mehr",
+    "8 000 mynt, 3 lockropskort, 1 guldkort": "8.000 Münzen, 3 Lockruf-Karten, 1 Goldkarte",
+    "Dubbelt inträde, för alltid": "Doppelter Eintritt, für immer",
+    "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 Lockruf-Karten und 1 Goldkarte. Die Chancen stehen im Klangturm.",
   },
   dec: ",", tus: ".",
 };

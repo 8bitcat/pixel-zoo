@@ -360,6 +360,11 @@ export default {
     "Två fingrar flyttar kartan.": "Dua jari menggeser peta.",
     "Kläck nu": "Tetas",
     "Kläck nu kostar 1 lockropskort. Du har {0}.": "Tetas sekarang butuh 1 kartu panggilan. Kamu punya {0}.",
+    "{0} kvar": "sisa {0}",
+    "Startpaketet, Guldbiljetten, dubbla lockrop och en plats till i kläckeriet": "Paket Pemula, Tiket Emas, panggilan ganda dan satu tempat lagi di penetasan",
+    "8 000 mynt, 3 lockropskort, 1 guldkort": "8.000 koin, 3 kartu panggilan, 1 kartu emas",
+    "Dubbelt inträde, för alltid": "Tiket masuk ganda, selamanya",
+    "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 kartu panggilan dan 1 kartu emas. Peluangnya ada di Menara Suara.",
   },
   dec: ",", tus: ".",
 };

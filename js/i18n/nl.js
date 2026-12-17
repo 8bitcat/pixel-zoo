@@ -360,6 +360,11 @@ export default {
     "Två fingrar flyttar kartan.": "Twee vingers verschuiven de kaart.",
     "Kläck nu": "Nu",
     "Kläck nu kostar 1 lockropskort. Du har {0}.": "Nu uitbroeden kost 1 lokroepkaart. Je hebt er {0}.",
+    "{0} kvar": "nog {0}",
+    "Startpaketet, Guldbiljetten, dubbla lockrop och en plats till i kläckeriet": "Starterspakket, Gouden Ticket, dubbele lokroepen en een broedplek extra",
+    "8 000 mynt, 3 lockropskort, 1 guldkort": "8000 munten, 3 lokroepkaarten, 1 gouden kaart",
+    "Dubbelt inträde, för alltid": "Dubbele entree, voor altijd",
+    "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 lokroepkaarten en 1 gouden kaart. De kansen staan in de Geluidstoren.",
   },
   dec: ",", tus: ".",
 };

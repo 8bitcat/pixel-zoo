@@ -360,6 +360,11 @@ export default {
     "Två fingrar flyttar kartan.": "Deux doigts déplacent la carte.",
     "Kläck nu": "Éclore",
     "Kläck nu kostar 1 lockropskort. Du har {0}.": "Éclore maintenant coûte 1 carte d'appel. Tu en as {0}.",
+    "{0} kvar": "encore {0}",
+    "Startpaketet, Guldbiljetten, dubbla lockrop och en plats till i kläckeriet": "Pack de départ, Ticket d'or, appels doublés et une place de plus à l'écloserie",
+    "8 000 mynt, 3 lockropskort, 1 guldkort": "8 000 pièces, 3 cartes d'appel, 1 carte dorée",
+    "Dubbelt inträde, för alltid": "Entrée doublée, pour toujours",
+    "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 cartes d'appel et 1 carte dorée. Les chances sont dans la Tour sonore.",
   },
   dec: ",", tus: " ",
 };
