@@ -360,6 +360,11 @@ export default {
     "Två fingrar flyttar kartan.": "Dos dedos mueven el mapa.",
     "Kläck nu": "Ya",
     "Kläck nu kostar 1 lockropskort. Du har {0}.": "Eclosionar ya cuesta 1 carta de reclamo. Tienes {0}.",
+    "{0} kvar": "quedan {0}",
+    "Startpaketet, Guldbiljetten, dubbla lockrop och en plats till i kläckeriet": "Pack inicial, Billete dorado, reclamos dobles y un hueco más en la incubadora",
+    "8 000 mynt, 3 lockropskort, 1 guldkort": "8000 monedas, 3 cartas de reclamo, 1 carta dorada",
+    "Dubbelt inträde, för alltid": "Entrada doble, para siempre",
+    "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 cartas de reclamo y 1 carta dorada. Las probabilidades están en la Torre sonora.",
   },
   dec: ",", tus: ".",
 };

@@ -360,6 +360,11 @@ export default {
     "Två fingrar flyttar kartan.": "To fingre flytter kortet.",
     "Kläck nu": "Udklæk",
     "Kläck nu kostar 1 lockropskort. Du har {0}.": "Udklæk nu koster 1 lokkekaldskort. Du har {0}.",
+    "{0} kvar": "{0} tilbage",
+    "Startpaketet, Guldbiljetten, dubbla lockrop och en plats till i kläckeriet": "Startpakken, Guldbilletten, dobbelte lokkekald og én plads mere i rugeriet",
+    "8 000 mynt, 3 lockropskort, 1 guldkort": "8.000 mønter, 3 lokkekaldskort, 1 guldkort",
+    "Dubbelt inträde, för alltid": "Dobbelt entré, for altid",
+    "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 lokkekaldskort og 1 guldkort. Chancerne står i Lydtårnet.",
   },
   dec: ",", tus: ".",
 };

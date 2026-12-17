@@ -10,7 +10,7 @@ import { t, tal, kort, LANG, LANGS, setLang, DEC } from './i18n.js';
 import { styr } from './styr.js';
 import { play, setMuted, isMuted, setMusicOff, isMusicOff, tonSpela } from './sound.js';
 import { CARDS, gv, giftReady, claim, streakNow } from './gavor.js';
-import { PRODUCTS, ORDER, owns } from './kop.js';
+import { PRODUCTS, ORDER, owns, butiksOrdning } from './kop.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 import { ladda, ladMax, nastaLaddning, prova, skicka, odds, familjOppen, familjLvl, inlart, facit, TONER, LANGD, aggPris, kopAgg } from './rop.js';
 import { valjVerktyg, verktyg, centrera, malText, L } from './game.js';
@@ -529,28 +529,39 @@ const DRAW = {
   butik(g) {
     const w = PW(260), h = Math.min(ui.H - 16, 340), [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Butik'), close);
     // varje kort så högt som texten kräver (smala skärmar och långa språk bryter fler rader)
-    const list = ORDER, vh = p.h - 48, dw = p.w - 24 - 72;
-    const hojd = list.map((k) => Math.max(50, 21 + paraH(t(PRODUCTS[k].desc), dw, 'small', 9) + 4));
+    const erb = !!G.startAktiv?.(), list = butiksOrdning(erb), vh = p.h - 48, dw = p.w - 28, kbw = 50;
+    const besk = (k) => t(PRODUCTS[k].kortText || PRODUCTS[k].desc);
+    // namn och köpknapp på första raden, beskrivningen under i hela bredden: alla sex ryms utan att man scrollar
+    const hojd = list.map((k) => 25 + paraH(besk(k), k === 'starter' && erb ? dw - tw(t('{0} kvar', G.startKvar()), 'small') - 12 : dw, 'small', 9) + 3);
     const top = hojd.map((_, i) => hojd.slice(0, i).reduce((a, b) => a + b + 3, 0));
     const sc = ui.scroll('butik', p.x, p.y, p.w, vh, top[list.length - 1] + hojd[list.length - 1]);
     ui.clip(g, p.x, p.y, p.w, vh);
     list.forEach((k, i) => {
       const pr = PRODUCTS[k], rh = hojd[i], yy = p.y + top[i] - Math.round(sc.y), agd = pr.once && owns(k);
       if (yy > p.y + vh || yy + rh < p.y) return;
-      nine(g, k === 'allt' || (k === 'starter' && G.startAktiv?.()) ? 'lapp' : 'bubbla', p.x, yy, p.w, rh);
-      icon(g, pr.icon, p.x + 4, yy + 5);
-      const bw2 = pr.badge ? tw(t(pr.badge), 'small') + 8 : 0;
-      text(g, fit(t(pr.name), p.w - 28 - bw2 - 4), p.x + 24, yy + 6);
-      if (pr.badge) { g.fillStyle = k === 'allt' ? C.red : C.lila; g.fillRect(p.x + p.w - bw2 - 3, yy + 3, bw2, 10); text(g, t(pr.badge), p.x + p.w - bw2 + 1, yy + 5, { font: 'small', color: C.cream }); }
-      para(g, t(pr.desc), p.x + 24, yy + 19, p.w - 24 - 72, { font: 'small', color: C.brown, lh: 9 });
-      if (agd) text(g, t('Upplåst'), p.x + p.w - 36, yy + 32, { align: 'center', color: C.green2, font: 'small' });
-      else button(g, p.x + p.w - 68, yy + rh - 25, 64, 21, fit(priceText(k) || (canBuy() ? '…' : t('I appen')), 60, 'small'), async () => {
+      const erbjuds = k === 'starter' && erb && !agd;
+      nine(g, k === 'allt' || erbjuds ? 'lapp' : 'bubbla', p.x, yy, p.w, rh);
+      icon(g, pr.icon, p.x + 4, yy + 3);
+      // märket: tiden som är kvar på erbjudandet, annars produktens eget märke
+      const mk = erbjuds ? t('{0} kvar', G.startKvar()) : agd || k === 'starter' ? null : pr.badge ? t(pr.badge) : null;
+      // erbjudandets tid står under köpknappen, andra märken efter namnet
+      const bw2 = mk ? tw(mk, 'small') + 6 : 0, nx = p.x + 24, nmax = p.w - 28 - kbw - 4 - (mk && !erbjuds ? bw2 + 3 : 0);
+      const nm = fit(t(pr.name), nmax);
+      text(g, nm, nx, yy + 6);
+      if (mk) {
+        const bx = erbjuds ? p.x + p.w - bw2 - 4 : nx + tw(nm) + 3, by2 = erbjuds ? yy + 23 : yy + 6;
+        g.fillStyle = erbjuds ? C.gold : k === 'allt' ? C.red : C.lila; g.fillRect(bx, by2, bw2, 9); text(g, mk, bx + 3, by2 + 1, { font: 'small', color: erbjuds ? C.ink : C.cream });
+      }
+      para(g, besk(k), nx, yy + 22, erbjuds ? dw - bw2 - 6 : dw, { font: 'small', color: C.brown, lh: 9 });
+      if (agd) text(g, t('Upplåst'), p.x + p.w - kbw / 2 - 4, yy + 8, { align: 'center', color: C.green2, font: 'small' });
+      else button(g, p.x + p.w - kbw - 4, yy + 3, kbw, 18, fit(priceText(k) || (canBuy() ? '…' : t('I appen')), kbw - 4, 'small'), async () => {
         const r = await buy(k);
         if (r === 'ok') { play('kop'); say(t('Tack! {0} är ditt.', t(pr.name))); G.efterKop?.(k); }
         else if (r === 'web') say(t('Köp finns i appen'));
         else if (r === 'pending') say(t('Köpet väntar på godkännande'));
         else if (r === 'error') say(t('Köpet gick inte igenom'));
       }, { color: k === 'allt' ? 'orange' : 'gron', font: 'small' });
+      L['kop_' + k] = [p.x + p.w - kbw - 4, yy + 3, kbw, 18];
     });
     ui.unclip(g);
     para(g, t('Engångsköp och påfyllningar – inga prenumerationer.'), p.x, p.y + p.h - 44, p.w, { font: 'small', color: C.grey, align: 'center' });

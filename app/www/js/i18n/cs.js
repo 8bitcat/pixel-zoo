@@ -360,6 +360,11 @@ export default {
     "Två fingrar flyttar kartan.": "Dvěma prsty posuneš mapu.",
     "Kläck nu": "Vylíhni",
     "Kläck nu kostar 1 lockropskort. Du har {0}.": "Vylíhnutí hned stojí 1 kartu vábení. Máš {0}.",
+    "{0} kvar": "ještě {0}",
+    "Startpaketet, Guldbiljetten, dubbla lockrop och en plats till i kläckeriet": "Startovní balíček, Zlatá vstupenka, dvojí vábení a místo navíc v líhni",
+    "8 000 mynt, 3 lockropskort, 1 guldkort": "8 000 mincí, 3 karty vábení, 1 zlatá karta",
+    "Dubbelt inträde, för alltid": "Dvojité vstupné, navždy",
+    "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 karet vábení a 1 zlatá karta. Šance jsou ve Zvukové věži.",
   },
   dec: ",", tus: " ",
 };

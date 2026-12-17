@@ -360,6 +360,11 @@ export default {
     "Två fingrar flyttar kartan.": "Dwa palce przesuwają mapę.",
     "Kläck nu": "Wykluj",
     "Kläck nu kostar 1 lockropskort. Du har {0}.": "Wyklucie teraz kosztuje 1 kartę wabika. Masz {0}.",
+    "{0} kvar": "jeszcze {0}",
+    "Startpaketet, Guldbiljetten, dubbla lockrop och en plats till i kläckeriet": "Pakiet Startowy, Złoty Bilet, podwójne wabienie i jedno miejsce więcej w wylęgarni",
+    "8 000 mynt, 3 lockropskort, 1 guldkort": "8000 monet, 3 karty wabika, 1 złota karta",
+    "Dubbelt inträde, för alltid": "Podwójny bilet wstępu, na zawsze",
+    "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 kart wabika i 1 złota karta. Szanse są w Wieży Dźwięku.",
   },
   dec: ",", tus: " ",
 };

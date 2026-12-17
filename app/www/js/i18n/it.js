@@ -360,6 +360,11 @@ export default {
     "Två fingrar flyttar kartan.": "Due dita spostano la mappa.",
     "Kläck nu": "Schiudi",
     "Kläck nu kostar 1 lockropskort. Du har {0}.": "Schiudere subito costa 1 carta richiamo. Ne hai {0}.",
+    "{0} kvar": "ancora {0}",
+    "Startpaketet, Guldbiljetten, dubbla lockrop och en plats till i kläckeriet": "Pacchetto iniziale, Biglietto d'oro, richiami doppi e un posto in più nell'incubatoio",
+    "8 000 mynt, 3 lockropskort, 1 guldkort": "8.000 monete, 3 carte richiamo, 1 carta d'oro",
+    "Dubbelt inträde, för alltid": "Ingresso doppio, per sempre",
+    "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 carte richiamo e 1 carta d'oro. Le probabilità sono nella Torre sonora.",
   },
   dec: ",", tus: ".",
 };
