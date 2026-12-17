@@ -398,6 +398,11 @@ export default {
     "Publiken vill se mer!": "Diváci chtějí víc!",
     "{0} av 5 i takt • +{1} mynt": "{0} z 5 v rytmu • +{1} mincí",
     "Djuren är extra glada en stund": "Zvířata jsou chvíli extra spokojená",
+    "Savannen": "Savana",
+    "Arktis": "Arktida",
+    "Djungeln": "Džungle",
+    "{0}: en halv stjärna extra i betyget": "{0}: půl hvězdičky navíc v hodnocení",
+    "{0}: ett annat djur härifrån intill ger en halv stjärna extra": "{0}: jiné zvíře odsud vedle dá půl hvězdičky navíc",
   },
   dec: ",", tus: " ",
 };

@@ -3,7 +3,7 @@
 // ligger i `rt` och byggs om vid start.
 import { t } from './i18n.js';
 import { save, persist } from './state.js';
-import { ART, ARTER, BYGG, RAR, PASSAR, PRIS, MARK, xpFor, MAXLVL, biljett, klackPlatser } from './data.js';
+import { ART, ARTER, BYGG, RAR, PASSAR, PRIS, MARK, xpFor, MAXLVL, biljett, klackPlatser, zonFor } from './data.js';
 import { owns } from './kop.js';
 import { samlarBonus, samlad } from './samling.js';
 
@@ -25,6 +25,7 @@ export const rt = {
   hand: { onSale: null, onArt: null, onAgg: null, onNiva: null, onKlack: null, ljud: null, toast: null },
   // animationer (fx.js räknar fxT och tömmer fxNy): när ett hus byggdes, när en inhägnads staket restes
   fxT: 0, fxNy: [], popObj: new Map(), popInh: new Map(),
+  zon: { aktiva: new Set(), av: new Map() },
 };
 const ljud = (n) => rt.hand.ljud?.(n);
 const toast = (s) => rt.hand.toast?.(s);
@@ -231,6 +232,22 @@ export const skotareBehov = () => Math.max(1, Math.ceil(save.inh.filter((e) => e
 export const matNiva = () => Math.min(1, (save.personal.skotare || 0) / skotareBehov());
 // hur mycket besökarna vill se inhägnaden
 export function dragning(e) { if (!e.art) return 0; const a = ART[e.art]; return e.djur.length * a.drag * (0.5 + 0.5 * trivsel(e).v); }
+
+// zonerna: grupper av hägn med arter från samma zon som ligger nära varandra. En grupp med minst två olika arter är aktiv.
+// → { aktiva: Set(zon), av: Map(hägn → zon) för hägn i en aktiv grupp }
+export function raknaZoner() {
+  const av = new Map(), aktiva = new Set();
+  const lista = save.inh.filter((e) => e.art && e.djur.length && zonFor(e.art));
+  const nara = (a, b) => Math.max(a.x - (b.x + b.w), b.x - (a.x + a.w), a.y - (b.y + b.h), b.y - (a.y + a.h)) < 3;
+  const sett = new Set();
+  for (const e of lista) {
+    if (sett.has(e)) continue;
+    const z = zonFor(e.art), grupp = [e]; sett.add(e);
+    for (let i = 0; i < grupp.length; i++) for (const f of lista) if (!sett.has(f) && zonFor(f.art) === z && nara(grupp[i], f)) { sett.add(f); grupp.push(f); }
+    if (new Set(grupp.map((q) => q.art)).size >= 2) { aktiva.add(z); for (const q of grupp) av.set(q, z); }
+  }
+  return { aktiva, av };
+}
 
 // ---------- ägg, ungar och kläckeriet ----------
 export const klackeri = () => save.obj.find((o) => o.typ === 'klackeri') || null;
@@ -486,7 +503,8 @@ export function tick(dt) {
     for (const e of save.inh) if (e.djur.length) { drag += dragning(e); tv += trivsel(e).v; n++; }
     rt.dragning = drag;
     const djurTv = n ? tv / n : 0, glad = save.statN.glad ?? 0.6;
-    rt.betyg = Math.max(0, Math.min(5, Math.round((djurTv * 0.5 + glad * 0.5) * 10) / 2));
+    rt.zon = raknaZoner();
+    rt.betyg = Math.max(0, Math.min(5, Math.round((djurTv * 0.5 + glad * 0.5) * 10) / 2 + 0.5 * rt.zon.aktiva.size));
     save.betyg = rt.betyg;
   }
   // nya besökare vid grinden

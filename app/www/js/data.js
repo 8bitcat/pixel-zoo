@@ -32,6 +32,13 @@ export const FAMILJ = {
   hav: { namn: 'Havsdjuren', text: 'Skall vid vattnet', ikon: 'sal' },
 };
 export const FAMILJER = Object.keys(FAMILJ);
+// zoner (s5): hägn med olika arter från samma del av världen nära varandra (högst 3 rutor emellan) ger +½ stjärna per zon
+export const ZONER = {
+  savann: { namn: 'Savannen', arter: ['surikat', 'zebra', 'giraff', 'lejon', 'elefant'], farg: ['#f6d050', '#d8a030'] },
+  arktis: { namn: 'Arktis', arter: ['pingvin', 'sal', 'isbjorn'], farg: ['#b8d8ff', '#5a90dc'] },
+  djungel: { namn: 'Djungeln', arter: ['lemur', 'papegoja', 'gorilla', 'tiger', 'okapi'], farg: ['#86c04a', '#4c8a36'] },
+};
+export const zonFor = (art) => Object.keys(ZONER).find((z) => ZONER[z].arter.includes(art)) || null;
 
 // mat: vaxt, kott, fisk, allt • rum = rutor per djur • flock = [minst, gärna högst] • dragning = hur mycket besökarna vill se dem
 export const ARTER = [

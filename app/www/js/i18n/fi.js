@@ -398,6 +398,11 @@ export default {
     "Publiken vill se mer!": "Yleisö haluaa lisää!",
     "{0} av 5 i takt • +{1} mynt": "{0}/5 tahdissa • +{1} kolikkoa",
     "Djuren är extra glada en stund": "Eläimet ovat hetken erityisen iloisia",
+    "Savannen": "Savanni",
+    "Arktis": "Arktis",
+    "Djungeln": "Viidakko",
+    "{0}: en halv stjärna extra i betyget": "{0}: puoli tähteä lisää arvosanaan",
+    "{0}: ett annat djur härifrån intill ger en halv stjärna extra": "{0}: toinen eläin täältä vieressä antaa puoli tähteä lisää",
   },
   dec: ",", tus: " ",
 };

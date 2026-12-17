@@ -398,6 +398,11 @@ export default {
     "Publiken vill se mer!": "Seyirciler daha fazlasını istiyor!",
     "{0} av 5 i takt • +{1} mynt": "5'te {0} tam zamanında • +{1} jeton",
     "Djuren är extra glada en stund": "Hayvanlar bir süre çok mutlu",
+    "Savannen": "Savan",
+    "Arktis": "Kutup",
+    "Djungeln": "Orman",
+    "{0}: en halv stjärna extra i betyget": "{0}: puana yarım yıldız ekstra",
+    "{0}: ett annat djur härifrån intill ger en halv stjärna extra": "{0}: yanına buradan başka bir hayvan yarım yıldız ekstra verir",
   },
   dec: ",", tus: ".",
 };

@@ -398,6 +398,11 @@ export default {
     "Publiken vill se mer!": "¡El público quiere más!",
     "{0} av 5 i takt • +{1} mynt": "{0} de 5 a tiempo • +{1} monedas",
     "Djuren är extra glada en stund": "Los animales están muy contentos un rato",
+    "Savannen": "Sabana",
+    "Arktis": "Ártico",
+    "Djungeln": "Selva",
+    "{0}: en halv stjärna extra i betyget": "{0}: media estrella extra en la valoración",
+    "{0}: ett annat djur härifrån intill ger en halv stjärna extra": "{0}: otro animal de aquí al lado da media estrella extra",
   },
   dec: ",", tus: ".",
 };
