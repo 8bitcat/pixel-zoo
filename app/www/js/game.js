@@ -12,7 +12,7 @@ import { t, tal, kort } from './i18n.js';
 import { play } from './sound.js';
 import { giftReady } from './gavor.js';
 import { ladda } from './rop.js';
-import { ritaFx } from './fx.js';
+import { ritaFx, iLuften } from './fx.js';
 
 export const cam = { x: 0, y: 0, z: 4, vw: 100, vh: 100 };
 export const verktyg = { typ: 'titta', mark: 'ang', obj: null, satt: null, drag: null, sista: null };
@@ -181,10 +181,12 @@ export function ritaHud(g) {
   // högst upp till höger: meny och mynt
   iconButton(g, x1 - 24, 3, 'kugghjul', () => G.menus.visa('meny')); L.meny = [x1 - 24, 3, 24, 24];
   // mynten: hela rutan och «+» öppnar butiken
-  const ms = kort(save.kr), mw = Math.max(64, tw(ms) + 44), mx = x1 - 27 - mw;
+  // räknaren räknar upp när de flygande mynten landar, och studsar
+  const visa = save.kr - iLuften(), ms = kort(visa), mw = Math.max(64, tw(kort(save.kr)) + 44), mx = x1 - 27 - mw;
+  const su = rt.myntStuds === undefined ? 1 : (rt.fxT - rt.myntStuds) / 0.2, sy = su < 1 ? -Math.round(Math.sin(su * Math.PI) * 3) : 0;
   nine(g, 'pergament', mx, 4, mw, 22);
-  icon(g, 'mynt', mx + 3, 7);
-  text(g, ms, mx + 21, 11, { color: save.kr < 0 ? C.red : C.ink });
+  icon(g, 'mynt', mx + 3, 7 + sy);
+  text(g, ms, mx + 21, 11 + sy, { color: visa < 0 ? C.red : C.ink });
   ui.block(mx, 4, mw, 22, () => G.menus.visa('butik'));
   button(g, mx + mw - 17, 7, 14, 16, '+', () => G.menus.visa('butik'), { color: 'gron', font: 'med' });
   L.mynt = [mx, 4, mw, 22];

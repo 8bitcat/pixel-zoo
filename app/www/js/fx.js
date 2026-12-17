@@ -27,7 +27,9 @@ function moln(f) {
   }
   return ut;
 }
-const DAMM = 0.6, RIV = 0.5;
+const DAMM = 0.6, RIV = 0.5, MYNT = 0.75;
+// mynt som är på väg till räknaren: räknaren visar save.kr minus dem, så den räknar upp när de landar
+export const iLuften = () => { let n = 0; for (const f of fx) if (f.typ === 'mynt') n += f.kr; return n; };
 // en pixlad rund puff i världskoordinater
 function puff(g, x, y, rad, farg) {
   g.fillStyle = farg;
@@ -50,7 +52,17 @@ function ring(g, cam, wx, wy, r, farg) {
 
 // lager 'park' ritas före HUD:en, 'hud' efter (djuret som hoppar upp till knappen)
 export function ritaFx(g, cam, dt, lager, paus, L) {
-  if (lager === 'park') { rt.fxT += dt; while (rt.fxNy.length) nyFx(rt.fxNy.shift()); }
+  if (lager === 'park') {
+    rt.fxT += dt;
+    while (rt.fxNy.length) nyFx(rt.fxNy.shift());
+    // nya «+mynt» från grind, kiosker och skräp: ett mynt flyger till räknaren (högst 10 i luften, sedan slås de ihop)
+    for (const m of rt.flygare) {
+      if (m.sedd) continue;
+      m.sedd = true;
+      const luft = fx.filter((f) => f.typ === 'mynt');
+      if (luft.length >= 10) luft[luft.length - 1].kr += m.kr; else nyFx({ typ: 'mynt', wx: m.x, wy: m.y, kr: m.kr, d: 0.25 });
+    }
+  }
   if (!fx.length) return;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
   const varld = () => { g.setTransform(cam.z, 0, 0, cam.z, -cam.x * cam.z, -cam.y * cam.z); g.imageSmoothingEnabled = false; };
@@ -58,7 +70,17 @@ export function ritaFx(g, cam, dt, lager, paus, L) {
     const f = fx[i];
     if (f.vanta && paus) continue;
     if (lager === 'park') f.t += dt;
-    if (f.typ === 'damm') {
+    if (f.typ === 'mynt') {
+      if (f.t > f.d + MYNT) { fx.splice(i, 1); rt.myntStuds = rt.fxT; continue; }
+      if (lager !== 'hud' || f.t < f.d) continue;
+      const k = L.mynt || [ui.W - 90, 4, 64, 22];
+      const u = (f.t - f.d) / MYNT, e = u * u;
+      const sx = (f.wx - cam.x) * cam.z, sy = (f.wy - cam.y) * cam.z, tx = (k[0] + 11) * ui.S, ty = (k[1] + 11) * ui.S + (ui.OY || 0);
+      const x = sx + (tx - sx) * e, y = sy + (ty - sy) * e - Math.sin(u * Math.PI) * 18 * ui.S;
+      g.setTransform(ui.S, 0, 0, ui.S, 0, ui.OY || 0); g.imageSmoothingEnabled = false;
+      const ik = spr('ikon', 'mynt'); g.drawImage(ik.c, Math.round(x / ui.S - 8), Math.round((y - (ui.OY || 0)) / ui.S - 8));
+      g.setTransform(1, 0, 0, 1, 0, 0);
+    } else if (f.typ === 'damm') {
       if (f.t > DAMM + 0.15) { fx.splice(i, 1); continue; }
       if (lager !== 'park') continue;
       varld();
