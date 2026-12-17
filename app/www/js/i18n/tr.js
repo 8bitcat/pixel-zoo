@@ -367,6 +367,7 @@ export default {
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 çağrı kartı ve 1 altın kart. Olasılıklar Ses Kulesi'nde.",
     "Byggd": "Yapıldı",
     "Tryck på skräpet (+2), eller bygg en soptunna": "Çöpe dokun (+2) ya da çöp kutusu yap",
+    "Bygg {0}": "Yap: {0}",
   },
   dec: ",", tus: ".",
 };

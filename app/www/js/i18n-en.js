@@ -366,4 +366,5 @@ export const EN = {
   "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 call cards and 1 golden card. Odds are in the Sound Tower.",
   "Byggd": "Built",
   "Tryck på skräpet (+2), eller bygg en soptunna": "Tap the litter (+2), or build a bin",
+  "Bygg {0}": "Build {0}",
 };

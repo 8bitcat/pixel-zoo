@@ -367,6 +367,7 @@ export default {
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 lokkeropkort og 1 gullkort. Sjansene står i Lydtårnet.",
     "Byggd": "Bygd",
     "Tryck på skräpet (+2), eller bygg en soptunna": "Trykk på søppelet (+2), eller bygg en søppelkasse",
+    "Bygg {0}": "Bygg {0}",
   },
   dec: ",", tus: " ",
 };

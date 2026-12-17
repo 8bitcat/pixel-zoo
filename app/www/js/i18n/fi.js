@@ -367,6 +367,7 @@ export default {
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 huutokorttia ja 1 kultakortti. Todennäköisyydet näkyvät Äänitornissa.",
     "Byggd": "Rakennettu",
     "Tryck på skräpet (+2), eller bygg en soptunna": "Napauta roskia (+2) tai rakenna roskis",
+    "Bygg {0}": "Rakenna: {0}",
   },
   dec: ",", tus: " ",
 };

@@ -367,6 +367,7 @@ export default {
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 kart wabika i 1 złota karta. Szanse są w Wieży Dźwięku.",
     "Byggd": "Gotowe",
     "Tryck på skräpet (+2), eller bygg en soptunna": "Dotknij śmieci (+2) albo zbuduj kosz",
+    "Bygg {0}": "Buduj: {0}",
   },
   dec: ",", tus: " ",
 };

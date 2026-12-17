@@ -112,6 +112,26 @@ export function uppdragN(u) {
 export const uppdragKlart = () => uppdragIdag().some((u) => !u.tagen && uppdragN(u) >= u.mal);
 
 // ---------- ritning per ruta ----------
+// nivårutans knapp till det nya: ny mark → rita en inhägnad, ny byggnad → placera den, ny art → Ljudtornet/Kläckeriet
+function nivaVidare(u) {
+  const m = u.find((q) => q.typ === 'mark'), b = u.find((q) => q.typ === 'bygg' && !BYGG[q.id].unik), a = u.find((q) => q.typ === 'art'), k = u.find((q) => q.typ === 'klack');
+  if (m) return { s: t('Bygg {0}', t(MARK[m.id].namn)), gor: () => valjVerktyg('inh', { mark: m.id }) };
+  if (b) return { s: t('Bygg {0}', t(BYGG[b.id].namn)), gor: () => valjVerktyg('obj', { obj: b.id }) };
+  if (a) return ART[a.id].via === 'agg' ? { s: t('Kläckeriet'), gor: () => G.menus.visa('klackeri') } : { s: t('Ljudtornet'), gor: () => G.menus.visa('ljudtorn') };
+  if (k) return { s: t('Kläckeriet'), gor: () => G.menus.visa('klackeri') };
+  return null;
+}
+// konfetti de första tre sekunderna: små fyrkanter i parkens färger som faller och vajar (räknas fram ur tiden, inget tillstånd)
+const KONF = ['#e8604c', '#f6d050', '#86c04a', '#5a90dc', '#f09838', '#c88ae0'];
+function konfetti(g, e) {
+  if (e > 3) return;
+  for (let i = 0; i < 46; i++) {
+    const h1 = ((i * 9301 + 49297) % 233280) / 233280, h2 = ((i * 4253 + 1) % 977) / 977;
+    const x = Math.round(h1 * ui.W + Math.sin(e * 4 + i) * 4), y = Math.round(-10 - h2 * 60 + e * (70 + h2 * 60));
+    if (y > ui.H) continue;
+    g.fillStyle = KONF[i % KONF.length]; g.fillRect(x, y, 2, (i + Math.floor(e * 8)) % 3 ? 2 : 1);
+  }
+}
 const DRAW = {
   // byggpaletten (nederkant): kategori kiosk/tjanst/dekor, eller marktyperna (inh)
   bygg(g) {
@@ -727,19 +747,33 @@ const DRAW = {
     icon(g, 'mynt', p.x + p.w / 2 - 30, p.y + 26); text(g, '+' + tal(kr), p.x + p.w / 2 - 10, p.y + 30, { font: 'big' });
     button(g, p.x + p.w / 2 - 50, p.y + p.h - 24, 100, 24, t('Hämta'), () => { save.kr += kr; persist(); play('mynt'); close(); G.efterBorta?.(); }, { color: 'gul', icon: 'mynt' });
   },
+  // nivå upp: konfetti, skylten studsar in, det nya poppar fram ett i taget och en knapp leder direkt till det nya
   niva(g) {
     dim(g, 0.5);
-    const n = M.arg, u = upplast(n).slice(0, 8), rader = Math.max(1, Math.ceil(u.length / 4)), w = PW(200), h = 74 + rader * 56, [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Nivå {0}!', n), null);
+    const e = ui.t - (M.oppnadT || 0);
+    konfetti(g, e);
+    const n = M.arg, u = upplast(n).slice(0, 8), rader = Math.max(1, Math.ceil(u.length / 4)), w = PW(200), h = 74 + rader * 56, [x, y0] = center(w, h);
+    const studs = e < 0.45 ? Math.round(-60 * (1 - e / 0.45) ** 2 + Math.sin((e / 0.45) * Math.PI) * 6) : 0, y = y0 + studs;
+    const p = panel(g, x, y, w, h, t('Nivå {0}!', n), null);
     para(g, u.length ? t('Nytt i parken:') : t('Fler besökare hittar till ditt zoo.'), p.x, p.y, p.w, { align: 'center' });
     u.forEach((it, i) => {
-      const iRad = Math.min(4, u.length - Math.floor(i / 4) * 4), cx = Math.round(p.x + p.w / 2 - (iRad * 42) / 2 + (i % 4) * 42), cy = p.y + 14 + Math.floor(i / 4) * 56;
+      const ei = e - 0.45 - i * 0.18; if (ei < 0) return;
+      const hopp = ei < 0.12 ? -3 : 0;
+      const iRad = Math.min(4, u.length - Math.floor(i / 4) * 4), cx = Math.round(p.x + p.w / 2 - (iRad * 42) / 2 + (i % 4) * 42), cy = p.y + 14 + Math.floor(i / 4) * 56 + hopp;
+      if (ei < 0.02) play('click');
       nine(g, 'bubbla', cx, cy, 40, 52);
-      if (it.typ === 'art') djurRuta(g, it.id, cx + 1, cy + 2, 38, 34, 1);
+      if (it.typ === 'art') djurRuta(g, it.id, cx + 1, cy + 2, 38, 34, 'auto', 0, false, 2);
       else if (it.typ === 'bygg') byggRuta(g, it.id, cx + 1, cy + 2, 38, 34);
       else icon(g, it.typ === 'mark' ? MARK[it.id].ikon : 'agg', cx + 12, cy + 10);
       text(g, fit(malText([it]), 38, 'small'), cx + 20, cy + 40, { font: 'small', align: 'center' });
     });
-    button(g, p.x + p.w / 2 - 50, p.y + p.h - 24, 100, 24, t('Härligt!'), () => { close(); G.efterNiva?.(n); }, { color: 'gul' });
+    const vidare = nivaVidare(u), by = p.y + p.h - 24;
+    if (vidare) {
+      const bw = (p.w - 4) >> 1;
+      button(g, p.x, by, bw, 24, t('Härligt!'), () => { close(); G.efterNiva?.(n); }, { color: 'gradde', font: 'small' });
+      button(g, p.x + bw + 4, by, bw, 24, fit(vidare.s, bw - 8, 'small'), () => { close(); vidare.gor(); G.efterNiva?.(n); }, { color: 'gul', font: 'small' });
+      L.nivaVidare = [p.x + bw + 4, by, bw, 24];
+    } else button(g, p.x + p.w / 2 - 50, by, 100, 24, t('Härligt!'), () => { close(); G.efterNiva?.(n); }, { color: 'gul' });
   },
   notis(g) {
     dim(g);
@@ -770,6 +804,7 @@ export function makeMenus(g0) {
       if (namn === 'bygg' && M.oppen === 'bygg' && M.arg === arg) { close(); return; }
       if (namn === 'nytt' && OVANPA.has(M.oppen)) M.stack.push({ oppen: M.oppen, arg: M.arg });
       else M.stack.length = 0;
+      M.oppnadT = ui.t;
       M.oppen = namn; M.arg = arg; M.bokSel = M.bokSel || null; M.nivaScrollad = false; M.kodIn = undefined;
       if (namn !== 'bygg' && verktyg.typ !== 'titta' && namn !== 'nytt' && namn !== 'niva') valjVerktyg('titta');
       if (namn === 'butik') G.st8Once?.('butik_oppnad');

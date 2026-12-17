@@ -271,8 +271,9 @@ function ritaByggrad(g, x0, x1) {
   // verktygets rad: vad man gör nu + Klar
   if (v.typ !== 'titta') {
     let s = '';
-    if (v.typ === 'gang') s = t('Dra med fingret för att lägga gång • {0} per ruta', PRIS.gang) + ' ' + t('Två fingrar flyttar kartan.');
-    else if (v.typ === 'inh') s = t('Dra en rektangel för en inhägnad med {0}', t(MARK[v.mark].namn)) + ' ' + t('Två fingrar flyttar kartan.');
+    const mening = (x, y) => x + (/[.!?。]$/.test(x) ? ' ' : '. ') + y;
+    if (v.typ === 'gang') s = mening(t('Dra med fingret för att lägga gång • {0} per ruta', PRIS.gang), t('Två fingrar flyttar kartan.'));
+    else if (v.typ === 'inh') s = mening(t('Dra en rektangel för en inhägnad med {0}', t(MARK[v.mark].namn)), t('Två fingrar flyttar kartan.'));
     const felNu = v.typ === 'inh' && v.fel && performance.now() - (v.felTid || 0) < 2500;
     if (felNu) s = v.fel;
     else if (v.typ === 'obj') s = t('Tryck där {0} ska stå • {1}', t(BYGG[v.obj].namn), tal(BYGG[v.obj].pris));

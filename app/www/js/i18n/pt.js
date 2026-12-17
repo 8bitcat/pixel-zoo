@@ -367,6 +367,7 @@ export default {
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 cartões de chamado e 1 cartão dourado. As chances estão na Torre do Som.",
     "Byggd": "Pronto",
     "Tryck på skräpet (+2), eller bygg en soptunna": "Toque no lixo (+2) ou construa uma lixeira",
+    "Bygg {0}": "Construir {0}",
   },
   dec: ",", tus: ".",
 };

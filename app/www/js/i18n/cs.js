@@ -367,6 +367,7 @@ export default {
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 karet vábení a 1 zlatá karta. Šance jsou ve Zvukové věži.",
     "Byggd": "Postaveno",
     "Tryck på skräpet (+2), eller bygg en soptunna": "Klepni na odpadky (+2), nebo postav koš",
+    "Bygg {0}": "Postav: {0}",
   },
   dec: ",", tus: " ",
 };
