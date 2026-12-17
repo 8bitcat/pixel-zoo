@@ -298,6 +298,31 @@ if (arg.includes('--spar')) {
   await sida.waitForTimeout(300); await bild('d1-annan');
   await sida.evaluate((sp) => { window.__pz.G.menus.M.rop.fam = sp; }, r.sp); await sida.waitForTimeout(300); await bild('d2-spar');
 }
+if (arg.includes('--samling')) {
+  // del 23: Djurboken per samling, sista kaninfamiljens art → «Småfolket klart!», statyn i paletten och i parken, bonusen
+  const r = await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'), sam = await import('/js/samling.js'), { centrera } = await import('/js/game.js');
+    save.tut = { skip: 1 }; save.kr = 5000; save.lvl = 6;
+    for (let y = 25; y >= 12; y--) sim.laggGang(19, y);
+    save.kand.kanin = 2; save.kand.surikat = 1; save.kand.get = 1; save.kand.zebra = 1;
+    const fore = sam.samlarBonus();
+    window.__pz.G.menus.stang(); window.__pz.G.menus.visa('djurbok');
+    centrera(19, 18);
+    return { fore, kanObj: sim.kanObj('guld_sma', 20, 16) };
+  });
+  console.log(JSON.stringify(r));
+  await sida.waitForTimeout(400); await bild('g1-bok');
+  await sida.evaluate(async () => { const sim = await import('/js/sim.js'); window.__pz.G.menus.stang(); sim.nyttDjur('kanguru', 'rop'); });
+  await sida.waitForTimeout(500);
+  await sida.evaluate(() => window.__pz.G.menus.stang()); await sida.waitForTimeout(600);
+  console.log('meny ' + await sida.evaluate(() => window.__pz.G.menus.oppen));
+  await sida.waitForTimeout(400); await bild('g2-klart');
+  await tryck(...await mitt('placera')); await sida.waitForTimeout(200);
+  const r2 = await sida.evaluate(async () => { const sim = await import('/js/sim.js'), sam = await import('/js/samling.js'); const o = sim.byggObj('guld_sma', 20, 16); window.__pz.G.menus.visa('bygg', 'dekor'); return { verktyg: window.__pz.verktyg.typ + ':' + window.__pz.verktyg.obj, byggd: !!o, bonus: sam.samlarBonus() }; });
+  console.log(JSON.stringify(r2));
+  await sida.waitForTimeout(800); await bild('g3-park');
+  await sida.evaluate(() => { window.__pz.G.menus.M.scroll = 0; }); 
+}
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×
   await sida.evaluate(async () => {

@@ -60,3 +60,4 @@
 - 2026-12-17 Del 19 (a8): ungar ritas i 2/3 storlek och växer till full storlek på 20 minuter; hjärtat stiger och bleknar under första minuten. OTA 1.0.15.
 - 2026-12-17 Del 20 (a9): mynt från grind, kiosker och skräp flyger i en båge till myntrutan; räknaren räknar upp först när de landar och studsar. Högst 10 mynt i luften. OTA 1.0.16.
 - 2026-12-17 Del 22 (s1): Dagens djurspår – en öppen familj per dag (samma för alla, helst en med sällsynt art) ger dubbel vikt på Sällsynt och uppåt. Stjärna på familjen i Ljudtornet, «Dagens spår: X», och morgondagens notis säger vilken familj och öppnar Ljudtornet. save.dag.spar räknar rop på spåret. OTA 1.0.17.
+- 2026-12-17 Del 23 (s2): Djurboken visar sju samlingar (sex ropfamiljer + äggdjuren) med guldstatyn man samlar mot och n/m. En hel samling ger en gratis guldstaty (guld_<grupp>, ritas ur djurets egen kod i guld) under Dekor och +5 % på alla intäkter per samling; popupen «X klart!» med Placera. OTA 1.0.18.

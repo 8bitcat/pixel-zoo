@@ -5,6 +5,7 @@ import { t } from './i18n.js';
 import { save, persist } from './state.js';
 import { ART, ARTER, BYGG, RAR, PASSAR, PRIS, MARK, xpFor, MAXLVL, biljett, klackPlatser } from './data.js';
 import { owns } from './kop.js';
+import { samlarBonus, samlad } from './samling.js';
 
 export const T = 16;                       // en ruta = 16 bildpunkter
 export const W = 40, H = 28;
@@ -27,6 +28,9 @@ export const rt = {
 };
 const ljud = (n) => rt.hand.ljud?.(n);
 const toast = (s) => rt.hand.toast?.(s);
+// samlarbonusen (+5 % per klar samling i Djurboken); bråkdelarna sparas så att små kioskbelopp också får sin del
+let bonusRest = 0;
+function medBonus(kr) { bonusRest += kr * (samlarBonus() - 1); const x = Math.floor(bonusRest); bonusRest -= x; return kr + x; }
 
 // ---------- marken ----------
 export const markAt = (x, y) => (inne(x, y) ? save.mark[idx(x, y)] : 'gras');
@@ -111,6 +115,7 @@ export function kanObj(typ, x, y) {
   if (!b) return 'Okänd byggnad';
   if (b.lvl > save.lvl) return t('Låses upp på nivå {0}', b.lvl);
   if (b.unik && save.obj.some((o) => o.typ === typ)) return 'Det finns redan ett';
+  if (b.belo && !samlad(b.belo)) return 'Samla alla arter i familjen först';
   let iInh = null;
   for (let j = y; j < y + b.th; j++) for (let i = x; i < x + b.tw; i++) {
     if (!inne(i, j)) return 'Utanför parken';
@@ -372,13 +377,13 @@ function handla(v, o) {
   const b = BYGG[o.typ];
   const vill = b.behov === 'mat' ? v.hunger > 0.4 : b.behov === 'torst' ? v.torst > 0.35 : b.behov === 'minne' ? v.tid > 90 && rnd() < 0.35 && !v.minne : false;
   if (!vill || v.pengar < b.kr) return;
-  v.pengar -= b.kr; save.kr += b.kr; save.dag.salj = (save.dag.salj || 0) + 1; save.stat.salt = (save.stat.salt || 0) + 1; rt.inkomst += b.kr;
+  v.pengar -= b.kr; const kr = medBonus(b.kr); save.kr += kr; save.dag.salj = (save.dag.salj || 0) + 1; save.stat.salt = (save.stat.salt || 0) + 1; rt.inkomst += kr;
   if (b.behov === 'mat') v.hunger = 0; else if (b.behov === 'torst') v.torst = 0; else v.minne = 1;
   if (b.behov !== 'minne') v.skrapT = 3 + Math.floor(rnd() * 5);
   v.paus = 1.5; v.glad = Math.min(1, v.glad + 0.05);
   bubbla(v, b.vara === 'souvenir' ? 'hjarta' : b.vara, 1.6);
-  rt.flygare.push({ x: (o.x + BYGG[o.typ].tw / 2) * T, y: o.y * T, kr: b.kr, t: 0 });
-  rt.hand.onSale?.(o, b.kr);
+  rt.flygare.push({ x: (o.x + BYGG[o.typ].tw / 2) * T, y: o.y * T, kr, t: 0 });
+  rt.hand.onSale?.(o, kr);
 }
 function valjVag(v) {
   const x = v.tx, y = v.ty;
@@ -492,7 +497,7 @@ export function tick(dt) {
       if (rt.besok.length >= tak) continue;
       const v = nyBesokare();
       rt.besok.push(v);
-      const kr = biljett(save.lvl) * (owns('guldbiljett') || owns('allt') ? 2 : 1);
+      const kr = medBonus(biljett(save.lvl) * (owns('guldbiljett') || owns('allt') ? 2 : 1));
       save.kr += kr; rt.inkomst += kr; save.stat.besok = (save.stat.besok || 0) + 1; save.dag.besok = (save.dag.besok || 0) + 1;
       geXp(1);
       rt.flygare.push({ x: (GRIND.x + 1.5) * T, y: GRIND.y * T - 6, kr, t: 0 });

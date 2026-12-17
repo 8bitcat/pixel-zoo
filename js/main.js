@@ -22,6 +22,7 @@ import { startNotify, canAsk } from './notify.js';
 import { hello, sendDaily, V } from './vanner.js';
 import { giftReady } from './gavor.js';
 import { fx, nyFx } from './fx.js';
+import { gruppAv, samlad } from './samling.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
 
@@ -154,6 +155,8 @@ rt.hand.onArt = (art, kalla, ny) => {
   if (kalla === 'rop') nyFx({ typ: 'vag', vanta: true });
   nyFx({ typ: 'in', art, vanta: true });
   G.visaSnart('nytt', { art, ny, kalla });
+  // sista arten i en samling: guldstatyn och bonusen
+  if (ny) { const gr = gruppAv(ART[art]); if (samlad(gr)) { G.visaSnart('samlad', gr); G.st8Once('samlad_' + gr); } }
   if (ny && ART[art].rar >= 2) happyMoment('art', save.days.length);
 };
 rt.hand.onAgg = (art, kalla) => { play('agg_spricker'); G.toast(kalla === 'avel' ? t('Ett ägg! Det ligger i Kläckeriet.') : t('Ägget ligger i Kläckeriet.')); save.dag.agg = (save.dag.agg || 0) + 1; };
