@@ -1,6 +1,6 @@
 {
-  "version": "1.0.4",
-  "title": "Tydligare startskärm, Startpaketet efter en ny art",
-  "zip": "app-paket/pixelzoo-1.0.4.zip",
-  "sha256": "d99cb7339eabb4ea61776e71f5d3507435a39d884ed01d01837d4bc008b509c5"
+  "version": "1.0.5",
+  "title": "Parken säger varför betyget sjunker",
+  "zip": "app-paket/pixelzoo-1.0.5.zip",
+  "sha256": "abd3d12eb76b2b2fac77d98bfde316212b8efa437c9314c7eab86df33b8b2a6a"
 }

@@ -95,7 +95,7 @@ const DRAW = {
     const lista = kat === 'inh' ? MARKER : MENY_BYGG[kat] || [];
     const cw = 42, ch = 54, w = PW(240), per = Math.max(1, Math.floor((w - 10 + 3) / (cw + 3)));
     const rows = Math.ceil(lista.length / per), vis = Math.min(rows, 2);
-    const h = vis * (ch + 3) + 22, x = Math.round((ui.W - w) / 2), y = ui.H - 36 - h;
+    const h = vis * (ch + 3) + 22, x = Math.round((ui.W - w) / 2), y = ui.H - 44 - h;
     const p = panel(g, x, y, w, h, t(kat === 'inh' ? 'Inhägnad' : kat === 'kiosk' ? 'Kiosker' : kat === 'tjanst' ? 'Service' : 'Dekor'), close);
     const vh = vis * (ch + 3);
     const sc = ui.scroll('bygg' + kat, p.x, p.y, p.w, vh, rows * (ch + 3));
