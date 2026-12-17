@@ -55,6 +55,10 @@ const PRODUKTER = [
   { sku: PFX + 'ropspaket', typ: 'CONSUMABLE', usd: 4.99, loc: {
     'en-US': ['Call Pack', '10 call cards and a gold card'], sv: ['Lockropspaketet', '10 lockropskort och ett guldkort'],
     'de-DE': ['Rufpaket', '10 Rufkarten und eine Goldkarte'], 'fr-FR': ['Pack d’appels', '10 cartes d’appel et une carte or'], 'es-ES': ['Pack de reclamos', '10 cartas de reclamo y una dorada'] } },
+  // Dekorpaketet (rapportens p8, 17 dec): sex dekorer som bara finns här
+  { sku: PFX + 'dekorpaket', typ: 'NON_CONSUMABLE', usd: 1.99, loc: {
+    'en-US': ['Decor Pack', 'Six unique decorations for your park'], sv: ['Dekorpaketet', 'Sex unika dekorer till parken'],
+    'de-DE': ['Dekopaket', 'Sechs einzigartige Dekos für deinen Park'], 'fr-FR': ['Pack déco', 'Six décos uniques pour ton parc'], 'es-ES': ['Pack de decoración', 'Seis decoraciones únicas para tu parque'] } },
   { sku: PFX + 'mynt1', typ: 'CONSUMABLE', usd: 0.99, loc: {
     'en-US': ['Coin Purse', '3,000 coins for your park'], sv: ['Myntpung', '3 000 mynt till parken'],
     'de-DE': ['Münzbeutel', '3.000 Münzen für deinen Park'], 'fr-FR': ['Bourse', '3 000 pièces pour ton parc'], 'es-ES': ['Monedero', '3.000 monedas para tu parque'] } },

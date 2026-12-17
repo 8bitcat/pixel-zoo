@@ -19,7 +19,7 @@ const fel = [];
 sida.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') fel.push(m.type() + ': ' + m.text()); });
 sida.on('pageerror', (e) => fel.push('pageerror: ' + e.message));
 sida.on('response', (r) => { if (r.status() >= 400) fel.push('http ' + r.status() + ' ' + r.url()); });
-await sida.goto(`http://127.0.0.1:${PORT}/?safe${bred ? '' : ''}`);
+await sida.goto(`http://127.0.0.1:${PORT}/?safe${arg.includes('--dekor') ? '&testkop=1' : ''}`);
 await sida.waitForFunction(() => window.__pz?.ready, null, { timeout: 15000 }).catch(() => fel.push('inte redo'));
 await sida.waitForTimeout(800);
 const bild = (n) => sida.screenshot({ path: `shots/${namn}-${n}.png` });
@@ -528,6 +528,25 @@ if (arg.includes('--ladda')) {
   await sida.waitForTimeout(300); await bild('ladda-tomt');
   await tryck(...await mitt('skicka')); await sida.waitForTimeout(400); await bild('ladda-butik');
   console.log(JSON.stringify({ efterKort, h: await sida.evaluate(() => window.__h), oppen: await sida.evaluate(() => window.__pz.G.menus.oppen) }));
+}
+if (arg.includes('--dekor')) {
+  // del 36: Dekorpaketet – paletten före köpet (butiksmärke), köpet, och de sex dekorerna byggda och på nära håll
+  await sida.evaluate(async () => { const { save } = await import('/js/state.js'); save.tut = { skip: 1 }; save.lvl = 8; save.kr = 99999; window.__pz.G.menus.visa('bygg', 'dekor'); });
+  await sida.waitForTimeout(300);
+  await sida.evaluate(() => { const s = window.__pz.ui; }); await bild('dekor-palett');
+  const r = await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'), shop = await import('/js/shop.js');
+    const fore = sim.byggObj('solros', 22, 15);
+    const k = await shop.buy('dekorpaket');
+    const ut = [];
+    for (const [typ, x, y] of [['ljusslinga', 21, 11], ['karusellhast', 24, 11], ['ballongbage', 19, 13], ['isskulptur', 26, 11], ['solros', 21, 13], ['vindsnurra', 23, 13]]) ut.push(typ + ':' + !!sim.byggObj(typ, x, y));
+    window.__pz.G.menus.stang();
+    const { cam, ui } = window.__pz; cam.z = Math.round(ui.S * 2); cam.x = 23.5 * 16 - ui.devW / 2 / cam.z; cam.y = 12.5 * 16 - ui.devH / 2 / cam.z;
+    return { fore, k, ut };
+  });
+  await sida.waitForTimeout(2500); await bild('dekor-park');
+  await sida.evaluate(() => window.__pz.G.menus.visa('butik')); await sida.waitForTimeout(400); await bild('dekor-butik');
+  console.log(JSON.stringify(r));
 }
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×

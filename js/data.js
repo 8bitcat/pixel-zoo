@@ -108,6 +108,13 @@ export const BYGG = {
   fontan: { namn: 'Fontän', typ: 'dekor', tw: 2, th: 2, pris: 900, lvl: 5, trivsel: 8 },
   staty: { namn: 'Djurstaty', typ: 'dekor', tw: 1, th: 1, pris: 400, lvl: 6, trivsel: 5 },
   blomsterbage: { namn: 'Rosenbåge', typ: 'dekor', tw: 1, th: 1, pris: 250, lvl: 9, trivsel: 4 },
+  // Dekorpaketet (köp, p8): kostar mynt som annan dekor men går att bygga först när paketet är köpt
+  ljusslinga: { namn: 'Ljusslinga', typ: 'dekor', tw: 2, th: 1, pris: 300, lvl: 1, trivsel: 6, kop: 'dekorpaket' },
+  karusellhast: { namn: 'Karusellhäst', typ: 'dekor', tw: 1, th: 1, pris: 300, lvl: 1, trivsel: 6, kop: 'dekorpaket' },
+  ballongbage: { namn: 'Ballongbåge', typ: 'dekor', tw: 2, th: 1, pris: 300, lvl: 1, trivsel: 6, kop: 'dekorpaket' },
+  isskulptur: { namn: 'Isskulptur', typ: 'dekor', tw: 1, th: 1, pris: 300, lvl: 1, trivsel: 6, kop: 'dekorpaket' },
+  solros: { namn: 'Solros', typ: 'dekor', tw: 1, th: 1, pris: 300, lvl: 1, trivsel: 6, kop: 'dekorpaket' },
+  vindsnurra: { namn: 'Vindsnurra', typ: 'dekor', tw: 1, th: 1, pris: 300, lvl: 1, trivsel: 6, kop: 'dekorpaket' },
   // guldstatyerna: belöningen för en hel samling i Djurboken (samling.js), gratis och en av varje
   guld_sma: { namn: 'Guldstaty', typ: 'dekor', tw: 2, th: 1, pris: 0, lvl: 1, trivsel: 8, unik: true, belo: 'sma' },
   guld_hov: { namn: 'Guldstaty', typ: 'dekor', tw: 2, th: 1, pris: 0, lvl: 1, trivsel: 8, unik: true, belo: 'hov' },
@@ -130,7 +137,7 @@ export const PASSAR = {
 export const MENY_BYGG = {
   kiosk: ['glasskiosk', 'dryckkiosk', 'korvkiosk', 'popcornkiosk', 'souvenir', 'akvarium', 'karusell', 'klapphage', 'zootag'],
   tjanst: ['soptunna', 'bank', 'toalett', 'lampa', 'ljudtorn', 'klackeri'],
-  dekor: ['trad', 'buske', 'blommor', 'sten', 'stock', 'gran', 'bambu', 'termitstack', 'isflak', 'palm', 'fontan', 'staty', 'blomsterbage', 'julgran', 'guld_sma', 'guld_hov', 'guld_bjorn', 'guld_rov', 'guld_apa', 'guld_hav', 'guld_agg'],
+  dekor: ['trad', 'buske', 'blommor', 'sten', 'stock', 'gran', 'bambu', 'termitstack', 'isflak', 'palm', 'fontan', 'staty', 'blomsterbage', 'ljusslinga', 'karusellhast', 'ballongbage', 'isskulptur', 'solros', 'vindsnurra', 'julgran', 'guld_sma', 'guld_hov', 'guld_bjorn', 'guld_rov', 'guld_apa', 'guld_hav', 'guld_agg'],
 };
 
 export const PRIS = { gang: 5, staket: 10, mark: 4, riv: 0.5 };

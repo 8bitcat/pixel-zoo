@@ -761,6 +761,83 @@ function blomsterbage(P){
   kant(P);
 }
 
+// ---------- Dekorpaketet (köp, rapportens p8): sex dekorer som bara finns där ----------
+const LAMPOR = [R.rod, R.gul, R.bla, R.mint, R.rosa];
+function ljusslinga(P, f){
+  const G = P.h - 2, T = R.mork;
+  for(const x of [2, 27]){ stolpe(P, x, 9, 3, G - 9, T); P.rect(x - 1, 8, 5, 2, T[2]); P.rect(x - 1, 8, 5, 1, T[1]); }
+  // tråden hänger i en båge mellan stolparna, lampor var tredje punkt; varannan lampa lyser i varje ruta
+  const yv = (x) => 10 + Math.round(6 * (1 - ((x - 15.5) / 11.5) ** 2));
+  for(let x = 5; x <= 26; x++) P.px(x, yv(x), T[3]);
+  let i = 0;
+  for(let x = 6; x <= 25; x += 3, i++){
+    const c = LAMPOR[i % LAMPOR.length], y = yv(x) + 1, tand = (i + f) % 2 === 0;
+    P.px(x, y, T[3]); P.rect(x - 1, y + 1, 2, 2, tand ? c[1] : c[3]); P.px(x - 1, y + 1, tand ? c[0] : c[2]);
+    if(tand) sken(P, x - 0.5, y + 2, 2.6, 2.6, c[0], 0.35);
+  }
+  kant(P);
+}
+function karusellhast(P){
+  const G = P.h - 2, V = R.vit, M = R.mass;
+  bjalke(P, 3, G - 2, 10, 2, M); P.rect(4, G - 3, 8, 1, M[2]);
+  stolpe(P, 7, 2, 2, G - 4, M); klump(P, 8, 2.5, 1.6, 1.4, M);
+  // hästen i galopp, vänd åt vänster
+  klump(P, 9, 16, 5, 2.8, V);
+  for(const [x, y] of [[4, 17], [5, 18], [4, 19], [12, 17], [13, 18], [13, 19]]) P.px(x, y, V[2]);
+  P.rect(5, 18, 1, 3, V[2]); P.rect(12, 18, 1, 3, V[3]); P.px(5, 21, R.mork[3]); P.px(12, 21, R.mork[3]);
+  P.rect(4, 11, 3, 5, V[1]); P.px(4, 11, V[0]);
+  klump(P, 3.5, 11, 2.4, 1.8, V); P.px(2, 11, R.mork[4]); P.px(1, 12, V[2]);
+  for(let y = 9; y <= 14; y++) P.px(6 + (y & 1), y, M[y & 1 ? 1 : 2]);
+  for(let y = 15; y <= 19; y++) P.px(14 + ((y >> 1) & 1), y, M[2]);
+  P.rect(8, 13, 4, 2, R.rod[1]); P.rect(8, 13, 4, 1, R.rod[0]); P.px(9, 15, R.rod[2]);
+  stolpe(P, 7, 13, 2, 2, M);
+  kant(P);
+}
+function ballongbage(P){
+  const G = P.h - 2;
+  const pkt = [];
+  for(let a = 0; a <= 10; a++){ const v = Math.PI - a * Math.PI / 10; pkt.push([16 + Math.cos(v) * 11.5, 17 - Math.sin(v) * 11]); }
+  for(let y = 20; y <= G - 1; y += 3){ pkt.push([4.5, y]); pkt.push([27.5, y]); }
+  pkt.sort((a, b) => a[1] - b[1]);
+  pkt.forEach(([x, y], i) => { const c = LAMPOR[i % LAMPOR.length]; klump(P, x, y, 2.4, 2.6, c); P.px(Math.round(x - 1), Math.round(y - 1.5), R.vit[0]); });
+  kant(P);
+}
+function isskulptur(P){
+  const G = P.h - 2, S = R.sno, I = R.is;
+  bjalke(P, 2, G - 5, 12, 5, S); P.rect(2, G - 4, 1, 3, S[0]); P.rect(13, G - 4, 1, 3, S[3]);
+  // svanen i is: kropp, vinge, hals i en båge och huvud
+  klump(P, 9, G - 9, 4.6, 3, I);
+  klump(P, 10.5, G - 11, 3.2, 2.2, [I[0], I[0], I[1], I[2]], -0.2);
+  for(const [x, y] of [[5, G - 11], [5, G - 12], [4, G - 13], [4, G - 14], [4, G - 15], [5, G - 16], [5, G - 17], [6, G - 18]]) { P.px(x, y, I[1]); P.px(x + 1, y, I[2]); }
+  klump(P, 6.5, G - 19.5, 1.9, 1.5, I); P.px(4, G - 19, I[3]); P.px(3, G - 19, I[3]);
+  P.px(6, G - 20, I[0]); P.px(9, G - 11, I[0]); P.px(8, G - 10, I[0]);
+  kant(P);
+}
+function solros(P){
+  const G = P.h - 2, T = R.tegel, L = R.lov;
+  for(let j = 0; j < 7; j++){ const in_ = j >> 2; P.rect(3 + in_, G - 6 + j, 10 - in_ * 2, 1, j === 0 ? T[0] : T[1]); P.px(3 + in_, G - 6 + j, T[0]); P.px(12 - in_, G - 6 + j, T[3]); }
+  P.rect(3, G - 7, 10, 1, T[2]); P.rect(4, G - 7, 8, 1, R.brun[3]);
+  P.rect(8, 12, 1, G - 19, L[3]); P.rect(7, 12, 1, G - 19, L[2]);
+  klump(P, 5, 19, 2.6, 1.4, L, -0.2); klump(P, 11, 16, 2.6, 1.4, L, 0.1);
+  for(let a = 0; a < 12; a++){ const v = a * Math.PI / 6, x = 8 + Math.cos(v) * 4.4, y = 8 + Math.sin(v) * 4.2; klump(P, x, y, 1.6, 1.6, R.gul); }
+  klump(P, 8, 8, 2.8, 2.6, R.brun); P.px(7, 7, R.brun[0]); P.px(9, 9, R.brun[3]);
+  kant(P);
+}
+function vindsnurra(P, f){
+  const G = P.h - 2, cx = 8, cy = 9;
+  stolpe(P, 7, cy, 2, G - cy, R.vit);
+  const F = [R.rod, R.gul, R.bla, R.mint];
+  for(let b = 0; b < 4; b++){
+    const v = b * Math.PI / 2 + f * Math.PI / 4, dx = Math.cos(v), dy = Math.sin(v), px = -dy, py = dx;
+    for(let r = 1; r <= 6; r++) for(let k = 0; k <= Math.floor(r / 2); k++){
+      const x = Math.round(cx + dx * r + px * k), y = Math.round(cy + dy * r + py * k);
+      P.px(x, y, F[b][k === 0 ? 1 : k === Math.floor(r / 2) ? 2 : 0]);
+    }
+  }
+  klump(P, cx, cy, 1.3, 1.3, R.mass);
+  kant(P);
+}
+
 // =====================================================================================
 
 // ======================================================  NÖJEN (s8)  ===================================================
@@ -908,6 +985,12 @@ export const BYGGEN = {
   fontan:      { tw: 2, th: 2, w: 32, h: 40, ram: 2, rita: fontan },
   staty:       { tw: 1, th: 1, w: 16, h: 32, rita: staty },
   blomsterbage:{ tw: 1, th: 1, w: 16, h: 32, rita: blomsterbage },
+  ljusslinga:  { tw: 2, th: 1, w: 32, h: 32, ram: 2, fps: 2, rita: ljusslinga },
+  karusellhast:{ tw: 1, th: 1, w: 16, h: 32, rita: karusellhast },
+  ballongbage: { tw: 2, th: 1, w: 32, h: 32, rita: ballongbage },
+  isskulptur:  { tw: 1, th: 1, w: 16, h: 32, rita: isskulptur },
+  solros:      { tw: 1, th: 1, w: 16, h: 32, rita: solros },
+  vindsnurra:  { tw: 1, th: 1, w: 16, h: 32, ram: 2, fps: 4, rita: vindsnurra },
   karusell:    { tw: 3, th: 3, w: 48, h: 58, ram: 8, fps: 6, rita: karusell },
   klapphage:   { tw: 4, th: 3, w: 64, h: 52, ram: 2, fps: 1, rita: klapphage },
   zootag:      { tw: 3, th: 2, w: 48, h: 46, rita: zootag },
