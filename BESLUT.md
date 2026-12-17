@@ -57,3 +57,4 @@
 - 2026-12-17 Del 14 (a3): ett lyckat lockrop syns i parken när rutorna stängs – ljudvågor från tornet, och det nya djuret går in genom grinden och hoppar upp till «N djur väntar» (+1). Ny effektmodul js/fx.js. OTA 1.0.12.
 - 2026-12-17 Del 17 (a6): hus poppar upp ur marken med en studs och ett dammoln, staketet växer stolpe för stolpe från hörnet, och det som rivs skakar och sjunker ihop i damm (även gång och hela inhägnader). OTA 1.0.13.
 - 2026-12-17 Del 18 (a7): ett insatt djur kommer från gången bredvid hägnet, hoppar över staketet och springer till sin plats i stället för att dyka upp mitt i hägnet. OTA 1.0.14.
+- 2026-12-17 Del 19 (a8): ungar ritas i 2/3 storlek och växer till full storlek på 20 minuter; hjärtat stiger och bleknar under första minuten. OTA 1.0.15.

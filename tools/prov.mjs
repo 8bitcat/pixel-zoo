@@ -248,6 +248,20 @@ if (arg.includes('--springin')) {
     console.log(n + ' ' + await sida.evaluate(async () => { const a = window.__pz.testDjur; const r = [Math.round(a.x), Math.round(a.y), a.hopp || 0, !!a.in].join(','); const sim = await import('/js/sim.js'); for (let i = 0; i < 4; i++) sim.tick(0.05); return r; }));
   }
 }
+if (arg.includes('--unge')) {
+  // del 19: en vuxen, en nyfödd unge (2/3 stor, hjärta) och en tio minuter gammal (växer)
+  await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'), { centrera } = await import('/js/game.js');
+    save.tut = { skip: 1 }; save.kr = 20000;
+    const e = sim.byggInh(14, 14, 5, 5, 'ang'); centrera(16, 16); window.__pz.G.menus.stang(); window.__pz.rt.fxT = 99;
+    sim.sattDjur(e, 'zebra');
+    for (const ald of [0, 600e3]) { const d = { art: 'zebra', fodd: Date.now() - ald, unge: 1 }; e.djur.push(d); }
+    sim.byggDjur();
+    const ds = window.__pz.rt.djur.filter((a) => a.e === e); ds.forEach((a, i) => { a.x = 15 * 16 + 8 + i * 22; a.y = 16 * 16 + 12; a.tx = null; a.vila = 999; a.flip = i === 1; });
+  });
+  await sida.waitForTimeout(400); await bild('u1');
+  await sida.waitForTimeout(1200); await bild('u2');
+}
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×
   await sida.evaluate(async () => {
