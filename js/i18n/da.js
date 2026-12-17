@@ -416,6 +416,9 @@ export default {
     "Vännen har inte sparat sitt zoo än.": "Din ven har ikke gemt sin zoo endnu.",
     "Du gillade zoot! +{0} mynt": "Du synes godt om den! +{0} mønter",
     "Vänner gillade ditt zoo! +{0} mynt": "Venner synes godt om din zoo! +{0} mønter",
+    "Karusell": "Karrusel",
+    "Klapphage": "Klappegård",
+    "Zootåget": "Zootoget",
   },
   dec: ",", tus: ".",
 };

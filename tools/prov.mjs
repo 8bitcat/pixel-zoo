@@ -436,6 +436,30 @@ if (arg.includes('--besok')) {
   await bild('b4-hem');
   console.log(JSON.stringify({ vanPark: vanPark.length, uppladdad, hem, i1, i2, i3 }));
 }
+if (arg.includes('--noje')) {
+  // del 29: karusell, klapphage och zootåget som kör på gångarna; besökarna åker och betalar
+  const r = await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'), { centrera } = await import('/js/game.js');
+    save.tut = { skip: 1 }; save.kr = 90000; save.lvl = 20;
+    for (let y = 25; y >= 8; y--) sim.laggGang(19, y);
+    for (let x = 10; x <= 28; x++) { sim.laggGang(x, 8); sim.laggGang(x, 17); }
+    for (let y = 8; y <= 17; y++) { sim.laggGang(10, y); sim.laggGang(28, y); }
+    const k = sim.byggObj('karusell', 14, 14), h = sim.byggObj('klapphage', 21, 9), z = sim.byggObj('zootag', 20, 18);
+    const e = sim.byggInh(11, 9, 6, 4, 'savann'); sim.sattDjur(e, 'zebra');
+    for (let i = 0; i < 1500; i++) sim.tick(0.1);
+    window.__pz.cam.z = 6; centrera(19, 13); window.__pz.G.menus.stang(); window.__pz.rt.fxT = 99;
+    return { k: !!k, h: !!h, z: !!z, tag: !!sim.rt.tag, akt: sim.rt.besok.filter((v) => v.akt?.length).length, besok: sim.rt.besok.length, salt: save.stat.salt };
+  });
+  console.log(JSON.stringify(r));
+  await sida.waitForTimeout(400); await bild('n1');
+  await sida.waitForTimeout(700); await bild('n2');
+  // närbild på tåget
+  await sida.evaluate(async () => { const { rt, cam } = window.__pz, { centrera } = await import('/js/game.js'); cam.z = 12; centrera(rt.tag.x / 16, rt.tag.y / 16); centrera(rt.tag.x / 16, rt.tag.y / 16); window.__pz.frys = 1; });
+  await sida.waitForTimeout(300);
+  await sida.screenshot({ path: `shots/${namn}-n3.png`, clip: { x: 0, y: 200, width: 390, height: 450 } });
+  await sida.evaluate(() => { window.__pz.frys = 0; window.__pz.G.menus.visa('bygg', 'kiosk'); }); await sida.waitForTimeout(400); await bild('n4-meny');
+  await sida.mouse.move(195, 600); await sida.mouse.wheel(0, 900); await sida.waitForTimeout(400); await bild('n5-meny');
+}
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×
   await sida.evaluate(async () => {

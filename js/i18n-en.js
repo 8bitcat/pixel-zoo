@@ -415,4 +415,7 @@ export const EN = {
   "Vännen har inte sparat sitt zoo än.": "Your friend hasn't saved their zoo yet.",
   "Du gillade zoot! +{0} mynt": "You liked the zoo! +{0} coins",
   "Vänner gillade ditt zoo! +{0} mynt": "Friends liked your zoo! +{0} coins",
+  "Karusell": "Carousel",
+  "Klapphage": "Petting Zoo",
+  "Zootåget": "Zoo Train",
 };

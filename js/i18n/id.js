@@ -416,6 +416,9 @@ export default {
     "Vännen har inte sparat sitt zoo än.": "Temanmu belum menyimpan kebun binatangnya.",
     "Du gillade zoot! +{0} mynt": "Kamu menyukai zoo ini! +{0} koin",
     "Vänner gillade ditt zoo! +{0} mynt": "Teman menyukai kebun binatangmu! +{0} koin",
+    "Karusell": "Komidi Putar",
+    "Klapphage": "Kebun Elus",
+    "Zootåget": "Kereta Zoo",
   },
   dec: ",", tus: ".",
 };

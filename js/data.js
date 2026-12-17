@@ -85,6 +85,10 @@ export const BYGG = {
   popcornkiosk: { namn: 'Popcornkiosk', typ: 'kiosk', tw: 2, th: 2, pris: 650, lvl: 5, behov: 'mat', vara: 'popcorn', kr: 7 },
   souvenir: { namn: 'Souvenirbod', typ: 'kiosk', tw: 2, th: 2, pris: 1200, lvl: 7, behov: 'minne', vara: 'souvenir', kr: 15 },
   akvarium: { namn: 'Akvarium', typ: 'kiosk', tw: 3, th: 2, pris: 2500, lvl: 9, behov: 'minne', vara: 'souvenir', kr: 18 },
+  // attraktionerna (s8): besökarna åker en gång var, betalar och blir gladare; tid = hur länge de stannar
+  karusell: { namn: 'Karusell', typ: 'kiosk', tw: 3, th: 3, pris: 3000, lvl: 10, behov: 'kul', vara: 'glad', kr: 10, trivsel: 4, tid: 3 },
+  klapphage: { namn: 'Klapphage', typ: 'kiosk', tw: 4, th: 3, pris: 4500, lvl: 14, behov: 'kul', vara: 'hjarta', kr: 8, trivsel: 5, tid: 4 },
+  zootag: { namn: 'Zootåget', typ: 'kiosk', tw: 3, th: 2, pris: 7000, lvl: 18, behov: 'kul', vara: 'glad', kr: 14, trivsel: 3, tid: 3, unik: true },
   soptunna: { namn: 'Soptunna', typ: 'tjanst', tw: 1, th: 1, pris: 30, lvl: 1 },
   bank: { namn: 'Bänk', typ: 'tjanst', tw: 1, th: 1, pris: 40, lvl: 1 },
   toalett: { namn: 'Toalett', typ: 'tjanst', tw: 2, th: 2, pris: 450, lvl: 2 },
@@ -124,7 +128,7 @@ export const PASSAR = {
   djungel: ['palm', 'bambu', 'stock', 'buske'],
 };
 export const MENY_BYGG = {
-  kiosk: ['glasskiosk', 'dryckkiosk', 'korvkiosk', 'popcornkiosk', 'souvenir', 'akvarium'],
+  kiosk: ['glasskiosk', 'dryckkiosk', 'korvkiosk', 'popcornkiosk', 'souvenir', 'akvarium', 'karusell', 'klapphage', 'zootag'],
   tjanst: ['soptunna', 'bank', 'toalett', 'lampa', 'ljudtorn', 'klackeri'],
   dekor: ['trad', 'buske', 'blommor', 'sten', 'stock', 'gran', 'bambu', 'termitstack', 'isflak', 'palm', 'fontan', 'staty', 'blomsterbage', 'julgran', 'guld_sma', 'guld_hov', 'guld_bjorn', 'guld_rov', 'guld_apa', 'guld_hav', 'guld_agg'],
 };

@@ -416,6 +416,9 @@ export default {
     "Vännen har inte sparat sitt zoo än.": "Je vriend heeft zijn dierentuin nog niet opgeslagen.",
     "Du gillade zoot! +{0} mynt": "Zoo geliket! +{0} munten",
     "Vänner gillade ditt zoo! +{0} mynt": "Vrienden liken je dierentuin! +{0} munten",
+    "Karusell": "Draaimolen",
+    "Klapphage": "Aaibare kinderboerderij",
+    "Zootåget": "Dierentuintrein",
   },
   dec: ",", tus: ".",
 };

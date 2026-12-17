@@ -394,8 +394,17 @@ function framme(v) {
 }
 function handla(v, o) {
   const b = BYGG[o.typ];
-  const vill = b.behov === 'mat' ? v.hunger > 0.4 : b.behov === 'torst' ? v.torst > 0.35 : b.behov === 'minne' ? v.tid > 90 && rnd() < 0.35 && !v.minne : false;
+  const vill = b.behov === 'mat' ? v.hunger > 0.4 : b.behov === 'torst' ? v.torst > 0.35 : b.behov === 'minne' ? v.tid > 90 && rnd() < 0.35 && !v.minne
+    : b.behov === 'kul' ? v.tid > 25 && !(v.akt || []).includes(o.typ) && rnd() < 0.55 : false;
   if (!vill || v.pengar < b.kr) return;
+  // en attraktion: en åktur var, gladare besökare och inget skräp
+  if (b.behov === 'kul') {
+    (v.akt ||= []).push(o.typ); v.pengar -= b.kr; v.paus = b.tid || 3; v.glad = Math.min(1, v.glad + 0.1); bubbla(v, b.vara, 2);
+    if (visning) return;
+    const kr = medBonus(b.kr); save.kr += kr; save.dag.salj = (save.dag.salj || 0) + 1; save.stat.salt = (save.stat.salt || 0) + 1; rt.inkomst += kr;
+    rt.flygare.push({ x: (o.x + b.tw / 2) * T, y: o.y * T, kr, t: 0 }); rt.hand.onSale?.(o, kr);
+    return;
+  }
   if (visning) { v.pengar -= b.kr; if (b.behov === 'mat') v.hunger = 0; else if (b.behov === 'torst') v.torst = 0; else v.minne = 1; v.paus = 1.5; bubbla(v, b.vara === 'souvenir' ? 'hjarta' : b.vara, 1.6); return; }
   v.pengar -= b.kr; const kr = medBonus(b.kr); save.kr += kr; save.dag.salj = (save.dag.salj || 0) + 1; save.stat.salt = (save.stat.salt || 0) + 1; rt.inkomst += kr;
   if (b.behov === 'mat') v.hunger = 0; else if (b.behov === 'torst') v.torst = 0; else v.minne = 1;
@@ -427,7 +436,7 @@ function valjVag(v) {
   for (const [dx, dy] of DIR) {
     const nx = x + dx, ny = y + dy;
     if (!arGang(nx, ny)) continue;
-    if (arGrind(nx, ny) && !v.hem) continue;
+    if (arGrind(nx, ny) && !v.hem && !(arGrind(x, y) && ny < y)) continue;   // inte ut genom grinden, men in från den nedre rutan
     let w = nx === v.fx && ny === v.fy ? 0.05 : 1;
     for (const e of serInh(nx, ny)) if (!v.sett.has(e.id)) w += 3;
     alt.push([nx, ny, w]);
@@ -528,6 +537,7 @@ export function tick(dt) {
   rt.besok = rt.besok.filter((v) => !v.borta);
   for (const p of rt.personal) personalTick(p, dt);
   for (const a of rt.djur) djurTick(a, dt);
+  tagTick(dt);
   for (const f of rt.flygare) f.t += dt;
   rt.flygare = rt.flygare.filter((f) => f.t < 1.2);
   // löner
@@ -547,7 +557,7 @@ export const inkomstPerMin = () => (save.inkomster.length ? Math.max(0, save.ink
 // vännens park ligger i save medan man tittar: djuren rör sig och besökare går runt, men inget ger mynt, xp eller skräp
 let visning = false, gastAck = 0;
 export function satVisning(b) {
-  visning = b; gastAck = 0; rt.besok = []; rt.flygare = [];
+  visning = b; gastAck = 0; rt.besok = []; rt.flygare = []; rt.tag = null;
   if (!b) return;
   rt.zon = raknaZoner();
   // några besökare är redan inne när man kommer
@@ -564,6 +574,46 @@ export function visningTick(dt) {
   rt.besok = rt.besok.filter((v) => !v.borta);
   for (const p of rt.personal) personalTick(p, dt);
   for (const a of rt.djur) djurTick(a, dt);
+  tagTick(dt);
+}
+
+// ---------- zootåget ----------
+// när stationen finns kör ett lok med två vagnar runt på gångarna (aldrig ut genom grinden); vagnarna följer lokets spår
+function tagTick(dt) {
+  const st = save.obj.find((o) => o.typ === 'zootag');
+  if (!st) { rt.tag = null; return; }
+  const ok = (x, y) => arGang(x, y) && !arGrind(x, y);
+  if (!rt.tag || rt.tag.st !== st) {
+    const b = BYGG.zootag; let s = null;
+    for (let y = st.y - 1; y <= st.y + b.th && !s; y++) for (let x = st.x - 1; x <= st.x + b.tw && !s; x++) if (intill(st, x, y) && ok(x, y)) s = [x, y];
+    if (!s) { rt.tag = null; return; }
+    rt.tag = { st, x: s[0] * T + 8, y: s[1] * T + 13, tx: s[0], ty: s[1], fx: s[0], fy: s[1], spar: [], flip: false, gar: false };
+  }
+  const g = rt.tag, mx = g.tx * T + 8, my = g.ty * T + 13, dx = mx - g.x, dy = my - g.y, d = Math.hypot(dx, dy);
+  g.gar = d > 0.5;
+  if (g.gar) {
+    const s = Math.min(d, 22 * dt); g.x += (dx / d) * s; g.y += (dy / d) * s;
+    g.spar.unshift([g.x, g.y]); if (g.spar.length > 120) g.spar.length = 120;
+    return;
+  }
+  const x = g.tx, y = g.ty;
+  const alt = DIR.map(([a, b]) => [x + a, y + b]).filter(([nx, ny]) => ok(nx, ny) && !(nx === g.fx && ny === g.fy));
+  const [nx, ny] = alt.length ? alt[Math.floor(rnd() * alt.length)] : [g.fx, g.fy];
+  if (ok(nx, ny)) { g.fx = x; g.fy = y; g.tx = nx; g.ty = ny; }
+}
+// loket och vagnarna: { x, y, flip, typ } med avstånd längs spåret
+export function tagDelar() {
+  const g = rt.tag; if (!g) return [];
+  const ut = [], AV = [0, 16, 31];
+  let i = 0, acc = 0, prev = [g.x, g.y];
+  for (const [k, av] of AV.entries()) {
+    while (acc < av && i < g.spar.length) { const p = g.spar[i]; acc += Math.hypot(p[0] - prev[0], p[1] - prev[1]); prev = p; i++; }
+    const p = k === 0 ? [g.x, g.y] : prev, fram = k === 0 ? (g.spar[3] || p) : (g.spar[Math.max(0, i - 4)] || p);
+    const ddx = k === 0 ? p[0] - fram[0] : fram[0] - p[0];
+    if (k === 0 && Math.abs(ddx) > 0.3) g.flip = ddx < 0;
+    ut.push({ x: p[0], y: p[1], flip: Math.abs(ddx) > 0.3 ? ddx < 0 : g.flip, typ: k === 0 ? 'tag_lok' : 'tag_vagn' });
+  }
+  return ut;
 }
 
 // ---------- start ----------

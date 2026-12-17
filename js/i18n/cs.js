@@ -416,6 +416,9 @@ export default {
     "Vännen har inte sparat sitt zoo än.": "Přítel ještě neuložil svou zoo.",
     "Du gillade zoot! +{0} mynt": "Líbí se ti zoo! +{0} mincí",
     "Vänner gillade ditt zoo! +{0} mynt": "Přátelům se líbí tvoje zoo! +{0} mincí",
+    "Karusell": "Kolotoč",
+    "Klapphage": "Dětský koutek",
+    "Zootåget": "Vláček",
   },
   dec: ",", tus: " ",
 };
