@@ -202,7 +202,8 @@ const DRAW = {
     if (!save.obj.some((o) => o.typ === 'ljudtorn')) {
       para(g, t('Däggdjur kommer inte ur ägg. De lockas hit med ljud! Bygg Ljudtornet nära en gång och spela lockrop för att locka nya djur till parken.'), p.x, p.y + 4, p.w, { align: 'center' });
       const s = spr('bygg', 'ljudtorn', 0); blit(g, s, p.x + p.w / 2 - s.w / 2, p.y + p.h - 34 - s.h);
-      button(g, p.x, p.y + p.h - 26, p.w, 24, t('Bygg Ljudtornet • {0}', tal(BYGG.ljudtorn.pris)), () => { valjVerktyg('obj', { obj: 'ljudtorn' }); close(); G.guideDone?.('obj:ljudtorn'); }, { color: 'lila', icon: 'torn', font: 'small' });
+      button(g, p.x, p.y + p.h - 26, p.w, 24, t('Bygg Ljudtornet • {0}', tal(BYGG.ljudtorn.pris)), () => { valjVerktyg('obj', { obj: 'ljudtorn' }); close(); }, { color: 'lila', icon: 'torn', font: 'small' });
+      L.byggTorn = [p.x, p.y + p.h - 26, p.w, 24];
       return;
     }
     ladda();
@@ -212,7 +213,8 @@ const DRAW = {
     const fw = Math.floor((p.w + 2) / FAMILJER.length) - 2;
     FAMILJER.forEach((f, i) => {
       const fx = p.x + i * (fw + 2), open = familjOppen(f);
-      button(g, fx, p.y, fw, 26, '', () => { if (!open) { play('fel'); say(t('{0} låses upp på nivå {1}', t(FAMILJ[f].namn), familjLvl(f))); return; } R.fam = f; R.toner = []; R.forsok = []; }, { color: R.fam === f ? 'gul' : 'gradde' });
+      button(g, fx, p.y, fw, 26, '', () => { if (!open) { play('fel'); say(t('{0} låses upp på nivå {1}', t(FAMILJ[f].namn), familjLvl(f))); return; } R.fam = f; R.toner = []; R.forsok = []; G.guideDone?.('fam:' + f); }, { color: R.fam === f ? 'gul' : 'gradde' });
+      L['fam_' + f] = [fx, p.y, fw, 26];
       if (open) djurRuta(g, FAMILJ[f].ikon, fx + 2, p.y + 2, fw - 4, 21, 1); else icon(g, 'las', fx + fw / 2 - 8, p.y + 4);
       if (inlart(f)) icon(g, 'bock', fx + fw - 12, p.y - 5);
     });
@@ -246,8 +248,8 @@ const DRAW = {
     button(g, p.x + p.w - 24, ny - 6, 24, 20, '', () => { R.toner.pop(); }, { color: 'gradde', icon: 'stang' });
     // tangenterna
     const ky = ny + 20, kw = Math.floor((p.w - 4 * 3) / 5);
-    for (let i = 0; i < TONER; i++) button(g, p.x + i * (kw + 3), ky, kw, 28, String(i + 1), () => { if (R.toner.length >= LANGD) R.toner = []; R.toner.push(i); tonSpela(i, R.fam); }, { color: ['rod', 'orange', 'gul', 'gron', 'bla'][i], font: 'big', sound: false });
-    L.tangent0 = [p.x, ky, kw, 28];
+    for (let i = 0; i < TONER; i++) button(g, p.x + i * (kw + 3), ky, kw, 28, String(i + 1), () => { if (R.toner.length >= LANGD) R.toner = []; R.toner.push(i); tonSpela(i, R.fam); if (R.toner.length === LANGD) G.guideDone?.('toner'); }, { color: ['rod', 'orange', 'gul', 'gron', 'bla'][i], font: 'big', sound: false });
+    L.tangent0 = [p.x, ky, kw, 28]; L.tonrad = [p.x, ky, TONER * (kw + 3) - 3, 28];
     const fullt = R.toner.length === LANGD;
     const r = save.rop, by = p.y + p.h - 24, bw = (p.w - 4) >> 1;
     button(g, p.x, by - 26, bw, 22, t('Prova'), () => {
@@ -263,11 +265,13 @@ const DRAW = {
       const res = skicka(R.fam, R.toner, med);
       if (!res) { say(med === 'laddning' ? t('Ljudtornet laddar. Vänta eller använd ett lockropskort.') : t('Inga kort kvar')); play('fel'); return; }
       play('rop'); R.toner = inlart(R.fam) ? facit(R.fam) : []; R.forsok = [];
+      if (G.guideSista?.()) close();          // guidens rop: tornet stängs så att det nya djuret syns direkt
       G.guideDone?.('skicka');
       nyttDjur(res.art, 'rop');
     };
     const extra = (r.kort ? 1 : 0) + (r.guld ? 1 : 0), sw = p.w - extra * 46;
     button(g, p.x, by, sw, 24, t('Skicka ropet'), () => sk('laddning'), { color: 'lila', icon: 'torn', font: 'small', disabled: r.laddning <= 0 });
+    L.skicka = [p.x, by, sw, 24];
     let ex = p.x + sw + 2;
     if (r.kort) { button(g, ex, by, 44, 24, '×' + r.kort, () => sk('kort'), { color: 'gul', icon: 'kort', font: 'small' }); ex += 46; }
     if (r.guld) button(g, ex, by, 44, 24, '×' + r.guld, () => sk('guld'), { color: 'orange', icon: 'guldbiljett', font: 'small' });

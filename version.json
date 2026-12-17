@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1",
-  "title": "Ljudet spelas nu på iPhone",
-  "zip": "app-paket/pixelzoo-1.0.1.zip",
-  "sha256": "f293e60eccc8fd6b37a5da9a31a9f69e31acfe79cd652ccf9d040b91612458ec"
+  "version": "1.0.2",
+  "title": "Guiden visar Ljudtornet, första ropet ger en ny art",
+  "zip": "app-paket/pixelzoo-1.0.2.zip",
+  "sha256": "1caf030497517d74e9b107c7a8d984f6c421bbcf8732beebcef05769a60e467c"
 }
