@@ -77,7 +77,7 @@ WINHOME=$(cd /mnt/c && cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')
 NYCKEL=${NYCKEL:-$(wslpath -u "$WINHOME")/.secrets/apple-dist-8bitcat.key}
 [ -r "$NYCKEL" ] || stopp "hittar inte den privata nyckeln (%USERPROFILE%\\.secrets\\apple-dist-8bitcat.key)"
 ASC=$(wslpath -w "$HAR/asc-xtool.mjs")
-asc() { (cd /mnt/c && node.exe "$ASC" "$@" --variant "$VARIANT") | tr -d '\r'; }
+asc() { (cd /mnt/c && node.exe "$ASC" "$@" --variant "$VARIANT") | stdbuf -oL tr -d '\r'; }   # radbuffrat: annars ser byggköns stoppvakt ingen utskrift under uppladdningen
 PROJ="$HOME/xt/$APPNAMN"
 SIGN="$HOME/xt/sign/$VARIANT"
 IPA="$HOME/xt/ut-$APPNAMN/$APPNAMN.ipa"
