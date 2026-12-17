@@ -474,6 +474,43 @@ if (arg.includes('--gc')) {
   console.log(JSON.stringify(await sida.evaluate(() => window.__gcLogg)));
   await sida.evaluate(() => window.__pz.G.menus.visa('meny')); await sida.waitForTimeout(300); await bild('gc-meny');
 }
+if (arg.includes('--matning')) {
+  // del 31: butikens källa, rop_tomt och klack går till stats8
+  await sida.evaluate(async () => {
+    window.__h = []; window.stats8.h = (n) => window.__h.push(n);
+    const { save } = await import('/js/state.js');
+    save.tut = { skip: 1 }; save.lvl = 6; save.rop.laddning = 1; save.rop.kort = 0; save.kr = 99999;
+  });
+  await tryck(...await mitt('mynt')); await sida.evaluate(() => window.__pz.G.menus.stang());
+  // Ljudtornet: sista laddningen
+  const torn = await sida.evaluate(async () => {
+    const { save } = await import('/js/state.js');
+    if (!save.obj.some((o) => o.typ === 'ljudtorn')) save.obj.push({ typ: 'ljudtorn', x: 30, y: 30, id: 9999 });
+    window.__pz.G.menus.visa('ljudtorn'); return true;
+  });
+  await sida.waitForTimeout(300);
+  for (let i = 0; i < 4; i++) await tryck(...await mitt('tangent0'));
+  await tryck(...await mitt('skicka')); await sida.waitForTimeout(400);
+  await sida.evaluate(() => window.__pz.G.menus.stang()); await sida.waitForTimeout(300);
+  await sida.evaluate(() => window.__pz.G.menus.stang());
+  await bild('matning-tomt');
+  // Kläckeriet: ett klart ägg kläcks (klack), ett som väntar utan kort öppnar butiken (butik_oppnad:klack_nu)
+  await sida.evaluate(async () => {
+    const { save } = await import('/js/state.js');
+    if (!save.obj.some((o) => o.typ === 'klackeri')) save.obj.push({ typ: 'klackeri', x: 34, y: 30, id: 9998, platser: [] });
+    const k = save.obj.find((o) => o.typ === 'klackeri'); k.platser = [{ art: 'anka', klar: Date.now() - 1000 }];
+    window.__pz.G.menus.visa('klackeri');
+  });
+  await sida.waitForTimeout(300); await tryck(...await mitt('klack0')); await sida.waitForTimeout(2200);
+  await sida.evaluate(() => window.__pz.G.menus.stang());
+  await sida.evaluate(async () => {
+    const { save } = await import('/js/state.js');
+    save.obj.find((o) => o.typ === 'klackeri').platser = [{ art: 'anka', klar: Date.now() + 600e3 }];
+    window.__pz.G.menus.visa('klackeri');
+  });
+  await sida.waitForTimeout(300); await tryck(...await mitt('klackNu')); await sida.waitForTimeout(300);
+  console.log(torn, JSON.stringify(await sida.evaluate(() => [window.__h, window.__pz.G.menus.oppen])));
+}
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×
   await sida.evaluate(async () => {

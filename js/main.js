@@ -228,7 +228,7 @@ function ritaStart(g, dt) {
   button(g, bx, y0, bw, 32, t('Spela'), () => { G.goto('spel'); }, { color: 'gron', icon: 'spela', font: 'big' });
   const ik = [
     ['gava', t('Gåva'), () => { G.goto('spel'); G.menus.visa('gava'); }, giftReady()],
-    ['butik', t('Butik'), () => G.menus.visa('butik'), false],
+    ['butik', t('Butik'), () => G.menus.visa('butik', 'start'), false],
     ['vanner', t('Vänner'), () => G.menus.visa('vanner'), false],
     ['flerspel', t('Fler spel'), () => G.menus.visa('fler'), false],
     ['kugghjul', t('Meny'), () => G.menus.visa('meny'), false],
