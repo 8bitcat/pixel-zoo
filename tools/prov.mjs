@@ -204,7 +204,11 @@ if (arg.includes('--klack')) {
     window.__pz.G.menus.stang(); window.__pz.G.menus.visa('klackeri');
   });
   await sida.waitForTimeout(400); await bild('k1-klackeri');
-  await tryck(...await mitt('klackNu')); await sida.waitForTimeout(500);
+  await sida.evaluate(() => { window.__pz.frys = true; });
+  await tryck(...await mitt('klackNu'));
+  for (const [x, n] of [[0.1, 'a'], [0.4, 'b'], [0.65, 'c'], [0.9, 'd'], [1.1, 'e']]) { await sida.evaluate((x) => { const { ui, G } = window.__pz; G.menus.M.klAnim.t0 = ui.t - x; }, x); await sida.waitForTimeout(120); await bild('k1' + n); }
+  await sida.evaluate(() => { window.__pz.frys = false; });
+  await sida.waitForTimeout(1500);
   console.log('efter Kläck nu: ' + await sida.evaluate(() => window.__pz.G.menus.oppen + ', kort ' + window.__pz.save.rop.kort));
   await bild('k2-nyart');
   await sida.evaluate(() => { window.__pz.G.menus.stang(); window.__pz.G.menus.visa('djurbok'); }); await sida.waitForTimeout(300); await bild('k3-djurbok');

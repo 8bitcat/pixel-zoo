@@ -132,6 +132,30 @@ function konfetti(g, e) {
     g.fillStyle = KONF[i % KONF.length]; g.fillRect(x, y, 2, (i + Math.floor(e * 8)) % 3 ? 2 : 1);
   }
 }
+// ett ägg som kläcks, ritat i 2× med fötterna (äggets botten) på y. t = sekunder sedan trycket.
+function aggKlacks(g, art, cx, y, t0) {
+  const s = spr('agg', art, 1), w = s.w * 2, h = s.h * 2, x = Math.round(cx - w / 2);
+  const skak = t0 < 0.75 ? Math.round(Math.sin(t0 * 40) * (t0 < 0.25 ? 1 : 2)) : 0;
+  const steg = t0 < 0.25 ? 1 : t0 < 0.5 ? 2 : 3;
+  if (t0 < 0.75) {
+    g.drawImage(s.c, x + skak, y - h, w, h);
+    // en sicksackspricka som växer över ägget för varje steg (2×2-bildpunkter)
+    const bx = s.w, my = Math.round(s.h * 0.45), n = Math.round(bx * steg / 3);
+    for (let i = 1; i < n && i < bx - 1; i++) {
+      const py = my + (i % 2 ? -1 : 0);
+      g.fillStyle = '#2a1c1e'; g.fillRect(x + skak + i * 2, y - h + py * 2, 2, 2);
+      g.fillStyle = '#fff8ec'; g.fillRect(x + skak + i * 2, y - h + py * 2 + 2, 2, 2);
+    }
+    return;
+  }
+  // toppen lyfter och faller åt sidan, botten står kvar, djuret hoppar upp
+  const u = Math.min(1, (t0 - 0.75) / 0.4), lyft = Math.round(u * 12), sida = Math.round(u * 14);
+  const delY = Math.round(h * 0.45);
+  g.save(); g.beginPath(); g.rect(x - 8, y - h - 16, w + 32, delY + 16); g.clip(); g.drawImage(s.c, x + sida, y - h - lyft, w, h); g.restore();
+  const d = spr('djur', art, 2 + (Math.floor(t0 * 8) % 2)), hopp = Math.round(Math.sin(Math.min(1, u * 1.2) * Math.PI) * 10);
+  blit(g, d, Math.round(cx - d.w / 2), y - d.h - Math.round(u * 4) - hopp);
+  g.save(); g.beginPath(); g.rect(x - 2, y - h + delY, w + 4, h - delY); g.clip(); g.drawImage(s.c, x, y - h, w, h); g.restore();
+}
 const DRAW = {
   // byggpaletten (nederkant): kategori kiosk/tjanst/dekor, eller marktyperna (inh)
   bygg(g) {
@@ -407,18 +431,27 @@ const DRAW = {
       const e = k.platser[i];
       if (!e) { text(g, t('Tom'), cx + cw / 2, cy + 30, { font: 'small', align: 'center', color: C.grey }); continue; }
       const kvar = (e.klar - Date.now()) / 1000, klar = kvar <= 0;
+      // kläckningen: ägget skakar, spricker i tre steg, toppen lyfter och djuret hoppar ut – sedan kommer rutan Ny art
+      const an = M.klAnim && M.klAnim.e === e ? ui.t - M.klAnim.t0 : -1;
+      if (an >= 0) {
+        RarBand(g, ART[e.art].rar, cx + 3, cy + 40, cw - 6);
+        aggKlacks(g, e.art, cx + cw / 2, cy + 38, an);
+        if (an >= 1.3 && !M.klAnim.klar) { M.klAnim.klar = true; const a = klack(k.platser.indexOf(e)); M.klAnim = null; if (a) { play('agg_klackt'); G.guideDone?.('klack'); } persist(); }
+        ui.block(cx, cy, cw, RH - 4);
+        continue;
+      }
       const s = spr('agg', e.art, klar ? 1 : 0), skak = klar ? Math.round(Math.sin(ui.t * 20) * 1) : 0;
-      blit(g, s, Math.round(cx + cw / 2 - s.w / 2 + skak), cy + 30 - s.h);
+      g.drawImage(s.c, Math.round(cx + cw / 2 - s.w + skak), cy + 36 - s.h * 2, s.w * 2, s.h * 2);
       RarBand(g, ART[e.art].rar, cx + 3, cy + 40, cw - 6);
-      if (klar) button(g, cx + 3, cy + 54, cw - 6, 26, t('Kläck!'), () => { const a = klack(i); if (a) { play('agg_klackt'); G.guideDone?.('klack'); } }, { color: 'gul', font: 'small' });
+      const borja = () => { M.klAnim = { e, t0: ui.t }; play('agg_spricker'); };
+      if (klar) { button(g, cx + 3, cy + 54, cw - 6, 26, t('Kläck!'), borja, { color: 'gul', font: 'small' }); if (i === 0) L.klack0 = [cx + 3, cy + 54, cw - 6, 26]; }
       else {
         bar(g, cx + 4, cy + 51, cw - 8, 1 - kvar / (ART[e.art] ? RAR[ART[e.art].rar].klack * 60 * (owns('allt') ? 0.5 : 1) : 60), 4, C.sky);
         text(g, fmtTid(kvar), cx + cw / 2, cy + 57, { font: 'small', align: 'center', color: C.brown });
         // «Kläck nu» för ett lockropskort; utan kort leder knappen till butiken
         button(g, cx + 3, cy + 66, cw - 6, 16, fit(t('Kläck nu'), cw - 10, 'small'), () => {
           if (!save.rop.kort) { say(t('Inga kort kvar')); play('fel'); G.butikKalla = 'klack_nu'; M.oppen = 'butik'; return; }
-          save.rop.kort--; e.klar = Date.now(); G.st8?.('klack_nu');
-          if (klack(i)) play('agg_klackt'); persist();
+          save.rop.kort--; e.klar = Date.now(); G.st8?.('klack_nu'); persist(); borja();
         }, { color: 'gul', font: 'small' });
         if (i === 0) L.klackNu = [cx + 3, cy + 66, cw - 6, 16];
       }
