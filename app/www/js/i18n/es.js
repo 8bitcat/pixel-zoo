@@ -365,6 +365,7 @@ export default {
     "8 000 mynt, 3 lockropskort, 1 guldkort": "8000 monedas, 3 cartas de reclamo, 1 carta dorada",
     "Dubbelt inträde, för alltid": "Entrada doble, para siempre",
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 cartas de reclamo y 1 carta dorada. Las probabilidades están en la Torre sonora.",
+    "Byggd": "Hecho",
   },
   dec: ",", tus: ".",
 };

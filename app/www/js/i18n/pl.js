@@ -365,6 +365,7 @@ export default {
     "8 000 mynt, 3 lockropskort, 1 guldkort": "8000 monet, 3 karty wabika, 1 złota karta",
     "Dubbelt inträde, för alltid": "Podwójny bilet wstępu, na zawsze",
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 kart wabika i 1 złota karta. Szanse są w Wieży Dźwięku.",
+    "Byggd": "Gotowe",
   },
   dec: ",", tus: " ",
 };

@@ -365,6 +365,7 @@ export default {
     "8 000 mynt, 3 lockropskort, 1 guldkort": "8.000 jeton, 3 çağrı kartı, 1 altın kart",
     "Dubbelt inträde, för alltid": "Çift giriş ücreti, sonsuza dek",
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 çağrı kartı ve 1 altın kart. Olasılıklar Ses Kulesi'nde.",
+    "Byggd": "Yapıldı",
   },
   dec: ",", tus: ".",
 };

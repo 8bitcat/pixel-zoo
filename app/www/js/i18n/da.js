@@ -365,6 +365,7 @@ export default {
     "8 000 mynt, 3 lockropskort, 1 guldkort": "8.000 mønter, 3 lokkekaldskort, 1 guldkort",
     "Dubbelt inträde, för alltid": "Dobbelt entré, for altid",
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 lokkekaldskort og 1 guldkort. Chancerne står i Lydtårnet.",
+    "Byggd": "Bygget",
   },
   dec: ",", tus: ".",
 };

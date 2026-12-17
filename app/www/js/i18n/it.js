@@ -365,6 +365,7 @@ export default {
     "8 000 mynt, 3 lockropskort, 1 guldkort": "8.000 monete, 3 carte richiamo, 1 carta d'oro",
     "Dubbelt inträde, för alltid": "Ingresso doppio, per sempre",
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 carte richiamo e 1 carta d'oro. Le probabilità sono nella Torre sonora.",
+    "Byggd": "Costruito",
   },
   dec: ",", tus: ".",
 };
