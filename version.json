@@ -1,6 +1,6 @@
 {
-  "version": "1.0.8",
-  "title": "Större tangenter och hela namn",
-  "zip": "app-paket/pixelzoo-1.0.8.zip",
-  "sha256": "47814e7c3309ea0739ee59d115d9428a075254ec4f4d98fc699ddf282d95fad1"
+  "version": "1.0.9",
+  "title": "Tydligare fel och tips om skräp",
+  "zip": "app-paket/pixelzoo-1.0.9.zip",
+  "sha256": "9befefbceff517ef4f5d36444fa5603595e321767cf0c653274cfde68d7a9f2f"
 }
