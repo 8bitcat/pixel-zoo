@@ -63,6 +63,13 @@ const SKUGGA_OBJ = { trad: 6, gran: 6, palm: 5, buske: 6, blommor: 0, sten: 6, s
 // folkets ruta: riktning 0 ner, 1 upp, 2 höger, 3 vänster (speglad); steg → ruta 0–3
 function folkRuta(p) { const r = p.dir === 3 ? 2 : p.dir; const f = p.steg > 0 && !(p.paus > 0) ? [1, 2, 3, 0][Math.floor(p.steg * 6) % 4] : 0; return r * 4 + f; }
 
+// en vågrät gång (startskärmens parad): gångens rutor med mörk kant uppe och nere och ljus överkant, i 1×
+export function ritaVag(g, x0, y, w, off = 0) {
+  const o = ((Math.floor(off) % T) + T) % T;
+  for (let x = x0 - o, i = 0; x < x0 + w; x += T, i++) g.drawImage(rutaBild('gang', Math.floor(A.hash(i + Math.floor(off / T), 3, 5) * 4)).c, x, y);
+  g.fillStyle = A.css(KANT.gang); g.fillRect(x0, y, w, 1); g.fillRect(x0, y + T - 1, w, 1);
+  g.fillStyle = A.css(PAL.sand[0]); g.fillRect(x0, y + 1, w, 1);
+}
 export function ritaVarld(g, cam, Z, extra) {
   if (rt.markAndrad || !markC) ritaMark();
   g.imageSmoothingEnabled = false;

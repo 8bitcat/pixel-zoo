@@ -7,7 +7,7 @@ import { unlockAudio, play, loop, music } from './sound.js';
 import { t, LANG } from './i18n.js';
 import { save, persist, isNew } from './state.js';
 import { rt, tick, startSim, inkomstPerMin, GRIND, T, inne, idx, kanObj, kapacitet } from './sim.js';
-import { ritaVarld } from './render.js';
+import { ritaVarld, ritaVag } from './render.js';
 import { cam, verktyg, bindGame, centrera, klamp, zooma, tillUi, pekNed, pekFlytt, pekUpp, tryck, ritaSpel, L, valjVerktyg } from './game.js';
 import { makeMenus, uppdragKlart, uppdragIdag } from './menus.js';
 import { guide } from './guide.js';
@@ -101,20 +101,26 @@ const G = {
     return false;
   },
   // efter ett nytt djur: notisfrågan (andra djuret) eller betygsfrågan
-  efterNytt() {
+  efterNytt(ny) {
     if ((save.stat.djur || 0) >= 2 && canAsk()) { G.visaSnart('notis'); return; }
-    G.kollaStart();
+    if (ny) G.kollaStart();
   },
   efterNiva(n) { if (n >= 4) happyMoment('niva', save.days.length); G.kollaStart(); },
   efterKop(k) { G.toast(t('Tack!')); persist(); },
-  efterBorta() { G.kollaStart(); },
-  // Startpaketet (G2): en gång, efter första lyckade lockropet, tidigast tredje sessionen, i 72 timmar
+  efterBorta() {},
+  // Startpaketet (G2): en gång, efter en framgång i parken (ny art eller ny nivå), tidigast tredje sessionen, i 72
+  // timmar. Aldrig på startskärmen; under tiden har Butik ett märke med hur länge det gäller.
   kollaStart() {
-    if (!styr.startpaket || owns('starter') || owns('allt') || save.offered.starter || save.sessions < 3 || !(save.stat.rop > 0)) return;
+    if (G.scen !== 'spel' || !styr.startpaket || owns('starter') || owns('allt') || save.offered.starter || save.sessions < 3 || !(save.stat.rop > 0)) return;
     save.offered.starter = Date.now(); persist();
     G.visaSnart('erbjudande');
   },
   startAktiv: () => !owns('starter') && !!save.offered.starter && Date.now() < save.offered.starter + 72 * 3600e3,
+  startKvar() {
+    if (!G.startAktiv()) return null;
+    const m = Math.max(1, Math.ceil((save.offered.starter + 72 * 3600e3 - Date.now()) / 60000));
+    return m >= 60 ? Math.floor(m / 60) + ' h' : m + ' min';   // h och min förstås på alla spelets språk
+  },
   async dela(kod) {
     const s = kod ? t('Bygg ett zoo med mig i Pixel Zoo! Min vänkod: {0}', kod) : t('Jag bygger ett eget zoo i Pixel Zoo – kom och titta! Nivå {0}, {1} arter.', save.lvl, Object.keys(save.kand).length);
     window.__pz.delat = `${s} https://apps.apple.com/app/id${APP_STORE_ID}`;
@@ -168,21 +174,31 @@ function ritaStart(g, dt) {
   const lo = spr('app', 'logga', 0), z = 1;
   const ly = Math.round(ui.H * 0.16 + Math.sin(startT * 1.4) * 2);
   g.drawImage(lo.c, Math.round(cx - (lo.w * z) / 2), ly, lo.w * z, lo.h * z);
-  // ett djur som promenerar under loggan
+  // paraden går på en egen gång under loggan, inte genom parkens inhägnader
   const by = ly + lo.h * z + 30;
+  ritaVag(g, 0, by + 4, ui.W, -startT * 18);
   const arter = ['kanin', 'zebra', 'pingvin', 'lejon', 'elefant', 'flamingo'];
-  arter.forEach((a, i) => { const s = spr('djur', a, 2 + (Math.floor(startT * 5 + i) % 2)); const x = ((startT * 18 + i * 70) % (ui.W + 80)) - 40; blit(g, s, Math.round(x), by - s.h + 18); });
-  // knappar
+  arter.forEach((a, i) => {
+    const s = spr('djur', a, 2 + (Math.floor(startT * 5 + i) % 2)), x = Math.round(((startT * 18 + (i * (ui.W + 80)) / arter.length) % (ui.W + 80)) - 40);
+    g.fillStyle = 'rgba(42,28,30,.25)'; g.fillRect(x + 2, by + 17, s.w - 4, 2);
+    blit(g, s, x, by - s.h + 18);
+  });
+  // knappar: Spela och fem ikoner med text under; Butik har ett märke med Startpaketets tid medan det gäller
   const bw = 150, bx = cx - bw / 2, y0 = by + 34;
   button(g, bx, y0, bw, 32, t('Spela'), () => { G.goto('spel'); }, { color: 'gron', icon: 'spela', font: 'big' });
   const ik = [
-    ['gava', () => { G.goto('spel'); G.menus.visa('gava'); }, giftReady()],
-    ['butik', () => G.menus.visa('butik'), false],
-    ['vanner', () => G.menus.visa('vanner'), false],
-    ['flerspel', () => G.menus.visa('fler'), false],
-    ['kugghjul', () => G.menus.visa('installningar'), false],
+    ['gava', t('Gåva'), () => { G.goto('spel'); G.menus.visa('gava'); }, giftReady()],
+    ['butik', t('Butik'), () => G.menus.visa('butik'), false],
+    ['vanner', t('Vänner'), () => G.menus.visa('vanner'), false],
+    ['flerspel', t('Fler spel'), () => G.menus.visa('fler'), false],
+    ['kugghjul', t('Meny'), () => G.menus.visa('meny'), false],
   ];
-  ik.forEach(([n, f, dot], i) => iconButton(g, cx - (ik.length * 30) / 2 + i * 30 + 3, y0 + 42, n, f, { dot, color: n === 'butik' ? 'orange' : 'gradde' }));
+  const cw = Math.min(40, Math.floor((ui.W - ui.safeL - ui.safeR - 4) / ik.length)), x0 = cx - (ik.length * cw) / 2;
+  ik.forEach(([n, lab, f, dot], i) => {
+    const bx2 = Math.round(x0 + i * cw + (cw - 24) / 2);
+    iconButton(g, bx2, y0 + 42, n, f, { dot, label: fit(lab, cw - 2, 'small'), color: n === 'butik' ? 'orange' : 'gradde', badge: n === 'butik' ? G.startKvar() : null, badgeColor: C.gold, badgeInk: C.ink });
+    L['start_' + n] = [bx2, y0 + 42, 24, 24];
+  });
   text(g, `v${VERSION}`, ui.W - ui.safeR - 4, ui.H - 10, { font: 'small', align: 'right', color: C.cream, outline: C.ink });
 }
 
@@ -341,7 +357,6 @@ function sessionTick() {
   save.sistSedd = now; persist();
   uppdragIdag();
   hello().catch(() => {});
-  G.kollaStart();
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save.sistSedd = Date.now(); persist(); } else sessionTick(); });
 window.addEventListener('pagehide', () => { save.sistSedd = Date.now(); persist(); });

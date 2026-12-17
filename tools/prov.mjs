@@ -156,6 +156,20 @@ if (arg.includes('--torn')) {
   console.log('efter kläckning: meny ' + await sida.evaluate(() => window.__pz.G.menus.oppen + ' stack ' + window.__pz.G.menus.M.stack.map((s) => s.oppen)));
   await bild('t5-klackt');
 }
+if (arg.includes('--start')) {
+  // startskärmen: tredje sessionen med ett första rop gjort → Startpaketet får INTE öppnas av sig självt; Butik har märket med tiden
+  await sida.evaluate(async () => { const { save } = await import('/js/state.js'); save.sessions = 3; save.stat.rop = 1; window.__pz.G.goto('start'); });
+  await sida.waitForTimeout(1500);
+  console.log('meny på start: ' + await sida.evaluate(() => window.__pz.G.menus.oppen));
+  await bild('s1-utan');
+  await sida.evaluate(async () => { const { save } = await import('/js/state.js'); save.offered.starter = Date.now() - 3600e3; });
+  await sida.waitForTimeout(600); await bild('s2-marke');
+  // ny art i parken → erbjudandet en gång
+  await sida.evaluate(async () => { const { save } = await import('/js/state.js'); save.offered.starter = 0; window.__pz.G.goto('spel'); window.__pz.G.efterNytt(true); });
+  await sida.waitForTimeout(400);
+  console.log('efter ny art: ' + await sida.evaluate(() => window.__pz.G.menus.oppen));
+  await bild('s3-erbjudande');
+}
 if (arg.includes('--menyer')) {
   for (const m of ['gava', 'butik', 'meny', 'installningar', 'sprak', 'djurbok', 'uppdrag', 'nivaer', 'klackeri', 'personal', 'vanner', 'fler', 'grind']) {
     await sida.evaluate((m) => window.__pz.G.menus.visa(m), m); await sida.waitForTimeout(350); await bild('m-' + m);
