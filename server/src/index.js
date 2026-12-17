@@ -178,7 +178,7 @@ export default {
     let d;
     try {
       const txt = await req.text();
-      if (txt.length > 20000) return svar({ ok: false, fel: 'for_stort' }, 413);
+      if (txt.length > (stig === '/park' ? 40000 : 20000)) return svar({ ok: false, fel: 'for_stort' }, 413);
       d = JSON.parse(txt);
     } catch { return svar({ ok: false, fel: 'trasig JSON' }, 400); }
     if (!d || typeof d !== 'object' || Array.isArray(d)) return svar({ ok: false, fel: 'trasig JSON' }, 400);
@@ -225,7 +225,7 @@ export default {
       const tok = typeof d.token === 'string' && TOKEN_RE.test(d.token) ? d.token.toLowerCase() : null;
       if (stig === '/token' && !tok && d.on !== false) return svar({ ok: false, fel: 'token' }, 400);
       const r = await hub.hej(id, lang, tz, tok, d.on === false, nu);
-      return svar({ ok: true, kod: r.kod, namn: namnAvKod(r.kod) });
+      return svar({ ok: true, kod: r.kod, namn: namnAvKod(r.kod), gillad: r.gillad || 0 });
     }
     if (stig === '/van') {
       if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'okand_kod' });
@@ -249,6 +249,26 @@ export default {
       if (torr) ut.push = r.push.map((p) => ({ kod: p.kod, text: p.text }));
       else ctx.waitUntil(skickaVanpush(env, r.push));
       return svar(ut);
+    }
+    // ---------- besök en väns zoo (s7) ----------
+    if (stig === '/park') {
+      const park = typeof d.park === 'string' ? d.park : '';
+      if (park.length < 10 || park.length > 36000) return svar({ ok: false, fel: 'park' });
+      try { JSON.parse(park); } catch { return svar({ ok: false, fel: 'park' }); }
+      await hub.sparaPark(id, park, nu);
+      return svar({ ok: true });
+    }
+    if (stig === '/besok') {
+      if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'okand_kod' });
+      const r = await hub.besok(id, kod, dagNu(nu), nu);
+      if (r.fel) return svar({ ok: false, fel: r.fel });
+      return svar({ ok: true, park: JSON.parse(r.park), namn: namnAvKod(kod), gillat: r.gillat, t: r.t });
+    }
+    if (stig === '/gilla') {
+      if (!KOD_RE.test(kod)) return svar({ ok: false, fel: 'okand_kod' });
+      const r = await hub.gilla(id, kod, dagNu(nu), nu);
+      if (r.fel) return svar({ ok: false, fel: r.fel });
+      return svar({ ok: true, ny: r.ny });
     }
     if (stig === '/vanner') {
       let dag = hel(d.dag);
@@ -281,6 +301,10 @@ export class Hub extends DurableObject {
         trans TEXT, orig TEXT, pris REAL, valuta TEXT, land TEXT);`);
     // 1.1: kolumnen nyvarld (när «Ny värld öppen!» skickades) – läggs till en gång
     if (!this.alla("SELECT name FROM pragma_table_info('spelare') WHERE name = 'nyvarld'").length) this.sql.exec('ALTER TABLE spelare ADD COLUMN nyvarld INTEGER');
+    // s7: parkerna (en ögonblicksbild per spelare), gillningar (en per vän och dag) och väntande gillningar att hämta
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS parker (id TEXT PRIMARY KEY, data TEXT NOT NULL, t INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS gillar (fran TEXT NOT NULL, till TEXT NOT NULL, dag INTEGER NOT NULL, PRIMARY KEY (fran, till, dag));`);
+    if (!this.alla("SELECT name FROM pragma_table_info('spelare') WHERE name = 'gillad'").length) this.sql.exec('ALTER TABLE spelare ADD COLUMN gillad INTEGER');
     // timjobbet: larmet sätts första gången hubben vaknar och ställer sedan om sig självt
     ctx.blockConcurrencyWhile(async () => { if ((await ctx.storage.getAlarm()) == null) await ctx.storage.setAlarm(Date.now() + H); });
   }
@@ -330,7 +354,9 @@ export class Hub extends DurableObject {
     this.sql.exec('UPDATE spelare SET lang = ?, tz = ? WHERE id = ?', lang, tz, id);
     if (av) this.sql.exec('UPDATE spelare SET token = NULL WHERE id = ?', id);
     else if (token) { this.slappKod(token, id); this.sql.exec('UPDATE spelare SET token = ? WHERE id = ?', token, id); }
-    return { kod: r.kod };
+    const g = this.en('SELECT gillad FROM spelare WHERE id = ?', id)?.gillad || 0;
+    if (g) this.sql.exec('UPDATE spelare SET gillad = 0 WHERE id = ?', id);
+    return { kod: r.kod, gillad: g };
   }
   // gamla /token utan spelar-id: bara pushkoden. Hör koden redan till en spelare uppdateras den spelaren.
   sparaKod(token, lang, tz, nu) {
@@ -365,6 +391,7 @@ export class Hub extends DurableObject {
   // timjobbets städning: vi sparar inte mer än funktionen kräver
   stada(nu) {
     this.sql.exec('DELETE FROM dagens WHERE dag < ?', dagNu(nu) - SPARA_DAGENS);
+    this.sql.exec('DELETE FROM gillar WHERE dag < ?', dagNu(nu) - 7);
     this.sql.exec('DELETE FROM spelare WHERE kod IS NULL AND sedd < ?', nu - SLUTA - 7 * DAG);   // lösa pushkoder
     const gamla = this.alla('SELECT id FROM spelare WHERE sedd < ? LIMIT 500', nu - GLOM_SPELARE).map((r) => r.id);
     this.tabort(gamla, []);
@@ -376,6 +403,8 @@ export class Hub extends DurableObject {
       n += this.en('SELECT COUNT(*) AS n FROM spelare WHERE id = ?', i).n;
       this.sql.exec('DELETE FROM vanner WHERE a = ? OR b = ?', i, i);
       this.sql.exec('DELETE FROM dagens WHERE id = ?', i);
+      this.sql.exec('DELETE FROM parker WHERE id = ?', i);
+      this.sql.exec('DELETE FROM gillar WHERE fran = ? OR till = ?', i, i);
       this.sql.exec('DELETE FROM spelare WHERE id = ?', i);
     }
     for (const t of tokens) {
@@ -407,6 +436,34 @@ export class Hub extends DurableObject {
     this.finns(id, nu);
     const hen = this.en('SELECT id FROM spelare WHERE kod = ?', kod);
     if (hen) this.sql.exec('DELETE FROM vanner WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', id, hen.id, hen.id, id);
+  }
+
+  // ---------- besök en väns zoo ----------
+  sparaPark(id, park, nu) {
+    this.finns(id, nu);
+    this.sql.exec('INSERT INTO parker (id, data, t) VALUES (?, ?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data, t = excluded.t', id, park, nu);
+  }
+  vanMed(id, kod) {
+    const hen = this.en('SELECT id FROM spelare WHERE kod = ?', kod);
+    if (!hen) return { fel: 'okand_kod' };
+    if (!this.en('SELECT 1 AS x FROM vanner WHERE a = ? AND b = ?', id, hen.id)) return { fel: 'inte_van' };
+    return { hen };
+  }
+  besok(id, kod, dag, nu) {
+    this.finns(id, nu);
+    const v = this.vanMed(id, kod); if (v.fel) return v;
+    const p = this.en('SELECT data, t FROM parker WHERE id = ?', v.hen.id);
+    if (!p) return { fel: 'ingen_park' };
+    const gillat = !!this.en('SELECT 1 AS x FROM gillar WHERE fran = ? AND till = ? AND dag = ?', id, v.hen.id, dag);
+    return { park: p.data, t: p.t, gillat };
+  }
+  gilla(id, kod, dag, nu) {
+    this.finns(id, nu);
+    const v = this.vanMed(id, kod); if (v.fel) return v;
+    if (this.en('SELECT 1 AS x FROM gillar WHERE fran = ? AND till = ? AND dag = ?', id, v.hen.id, dag)) return { ny: false };
+    this.sql.exec('INSERT INTO gillar (fran, till, dag) VALUES (?, ?, ?)', id, v.hen.id, dag);
+    this.sql.exec('UPDATE spelare SET gillad = COALESCE(gillad, 0) + 1 WHERE id = ?', v.hen.id);
+    return { ny: true };
   }
 
   // ---------- dagens besökare ----------

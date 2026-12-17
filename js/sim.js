@@ -359,7 +359,7 @@ function besokTick(v, dt) {
 // besökaren står på en ny ruta: titta, handla, välja väg
 function framme(v) {
   const x = v.tx, y = v.ty;
-  if (v.hem && x === GRIND.x + 1 && y === GRIND.y + 1) { v.borta = true; save.statN.glad = (save.statN.glad || 0) * 0.97 + v.glad * 0.03; return; }
+  if (v.hem && x === GRIND.x + 1 && y === GRIND.y + 1) { v.borta = true; if (!visning) save.statN.glad = (save.statN.glad || 0) * 0.97 + v.glad * 0.03; return; }
   // djur att titta på
   for (const e of serInh(x, y)) {
     if (v.sett.has(e.id)) continue;
@@ -368,7 +368,7 @@ function framme(v) {
     v.glad = Math.min(1, v.glad + 0.04 + 0.02 * a.rar + 0.05 * tv);
     v.paus = 1.2 + rnd();
     bubbla(v, tv > 0.6 ? 'hjarta' : 'djur');
-    geXp(0.15 + a.drag / 40);
+    if (!visning) geXp(0.15 + a.drag / 40);
     return;
   }
   // dekor och skräp
@@ -380,7 +380,7 @@ function framme(v) {
     v.skrapT -= 1;
     const tunna = objVid(x, y, (o) => o.typ === 'soptunna');
     if (tunna) v.skrapT = 0;
-    else if (v.skrapT <= 0) { const k = idx(x, y); if (!arGrind(x, y) && save.skrap.length < 200) save.skrap.push(k); v.glad = Math.max(0, v.glad - 0.02); }
+    else if (v.skrapT <= 0 && !visning) { const k = idx(x, y); if (!arGrind(x, y) && save.skrap.length < 200) save.skrap.push(k); v.glad = Math.max(0, v.glad - 0.02); }
   }
   // behov som kan fyllas här
   const kiosk = objVid(x, y, (o) => BYGG[o.typ].typ === 'kiosk');
@@ -396,6 +396,7 @@ function handla(v, o) {
   const b = BYGG[o.typ];
   const vill = b.behov === 'mat' ? v.hunger > 0.4 : b.behov === 'torst' ? v.torst > 0.35 : b.behov === 'minne' ? v.tid > 90 && rnd() < 0.35 && !v.minne : false;
   if (!vill || v.pengar < b.kr) return;
+  if (visning) { v.pengar -= b.kr; if (b.behov === 'mat') v.hunger = 0; else if (b.behov === 'torst') v.torst = 0; else v.minne = 1; v.paus = 1.5; bubbla(v, b.vara === 'souvenir' ? 'hjarta' : b.vara, 1.6); return; }
   v.pengar -= b.kr; const kr = medBonus(b.kr); save.kr += kr; save.dag.salj = (save.dag.salj || 0) + 1; save.stat.salt = (save.stat.salt || 0) + 1; rt.inkomst += kr;
   if (b.behov === 'mat') v.hunger = 0; else if (b.behov === 'torst') v.torst = 0; else v.minne = 1;
   if (b.behov !== 'minne') v.skrapT = 3 + Math.floor(rnd() * 5);
@@ -541,6 +542,29 @@ export function tick(dt) {
   flyttaFranKorg();
 }
 export const inkomstPerMin = () => (save.inkomster.length ? Math.max(0, save.inkomster.reduce((a, b) => a + b, 0) / save.inkomster.length) : 0);
+
+// ---------- besök hos en vän ----------
+// vännens park ligger i save medan man tittar: djuren rör sig och besökare går runt, men inget ger mynt, xp eller skräp
+let visning = false, gastAck = 0;
+export function satVisning(b) {
+  visning = b; gastAck = 0; rt.besok = []; rt.flygare = [];
+  if (!b) return;
+  rt.zon = raknaZoner();
+  // några besökare är redan inne när man kommer
+  const gangar = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (save.mark[idx(x, y)] === 'gang') gangar.push([x, y]);
+  const n = Math.min(gangar.length >> 1, 4 + save.inh.filter((e) => e.djur.length).length * 2);
+  for (let i = 0; i < n; i++) { const [x, y] = gangar[Math.floor(rnd() * gangar.length)], v = nyBesokare(); v.x = x * T + 8; v.y = y * T + 14; v.tx = v.fx = x; v.ty = v.fy = y; v.tid = rnd() * 60; rt.besok.push(v); }
+}
+export function visningTick(dt) {
+  rt.tid += dt;
+  const tak = Math.min(40, 6 + save.inh.filter((e) => e.djur.length).length * 3);
+  if (rt.grindKopplad && (gastAck += dt * 0.25) >= 1) { gastAck -= 1; if (rt.besok.length < tak) rt.besok.push(nyBesokare()); }
+  for (const v of rt.besok) besokTick(v, dt);
+  rt.besok = rt.besok.filter((v) => !v.borta);
+  for (const p of rt.personal) personalTick(p, dt);
+  for (const a of rt.djur) djurTick(a, dt);
+}
 
 // ---------- start ----------
 export function startSim() {

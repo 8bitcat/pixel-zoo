@@ -89,6 +89,22 @@ try {
   r = await post('/vanner', { id: B.id, dag: DAG + 1 });
   check(r.vanner.length === 2 && r.vanner.every((v) => v.dagens === null) && r.vanner.find((v) => v.kod === A.kod).svit === 2 && r.svit === 1, 'vanner i morgon: ingen har fiskat, sviten räknas från i går (A 2, B 1)');
 
+  // ---------- besök en väns zoo (park, besok, gilla) ----------
+  const park = JSON.stringify({ v: 1, lvl: 4, betyg: 3.5, mark: 'g*1120', obj: [['grind', 18, 26]], inh: [[13, 14, 5, 5, 'ang', 'kanin', 3]] });
+  check((await post('/park', { id: C.id, park })).ok, 'park: C sparar sin park');
+  check((await post('/park', { id: C.id, park: '{trasig' })).fel === 'park', 'park: trasig park nekas');
+  r = await post('/besok', { id: A.id, kod: C.kod });
+  check(r.ok && r.park?.lvl === 4 && r.park?.inh?.[0]?.[5] === 'kanin' && r.gillat === false && lika(r.namn, C.namn), 'besok: A ser C:s park');
+  check((await post('/besok', { id: E.id, kod: C.kod })).fel === 'inte_van', 'besok: den som inte är vän nekas');
+  check((await post('/besok', { id: C.id, kod: A.kod })).fel === 'ingen_park', 'besok: vän utan sparad park → ingen_park');
+  r = await post('/gilla', { id: A.id, kod: C.kod });
+  check(r.ok && r.ny === true, 'gilla: A gillar C');
+  check((await post('/gilla', { id: A.id, kod: C.kod })).ny === false, 'gilla: samma dag igen → ny: false');
+  check((await post('/besok', { id: A.id, kod: C.kod })).gillat === true, 'besok: gillat syns');
+  r = await post('/hej', { id: C.id, lang: 'sv', tz: TZ_DAG, token: C.tok });
+  check(r.gillad === 1, 'hej: C får sin gillning (1)');
+  check((await post('/hej', { id: C.id, lang: 'sv', tz: TZ_DAG, token: C.tok })).gillad === 0, 'hej igen: gillningen hämtad en gång');
+
   // ---------- ta bort vän ----------
   check((await post('/bort', { id: A.id, kod: B.kod })).ok, 'bort: A tar bort B');
   r = await post('/vanner', { id: A.id, dag: DAG });

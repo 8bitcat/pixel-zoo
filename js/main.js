@@ -6,7 +6,7 @@ import { laddaGrafik, spr, blit } from './gfx.js';
 import { unlockAudio, play, loop, music } from './sound.js';
 import { t, LANG } from './i18n.js';
 import { save, persist, isNew } from './state.js';
-import { rt, tick, startSim, inkomstPerMin, GRIND, T, inne, idx, kanObj, kapacitet } from './sim.js';
+import { rt, tick, visningTick, startSim, inkomstPerMin, GRIND, T, inne, idx, kanObj, kapacitet } from './sim.js';
 import { ritaVarld, ritaVag } from './render.js';
 import { cam, verktyg, bindGame, centrera, klamp, zooma, tillUi, pekNed, pekFlytt, pekUpp, tryck, ritaSpel, L, valjVerktyg } from './game.js';
 import { makeMenus, uppdragKlart, uppdragIdag } from './menus.js';
@@ -19,7 +19,9 @@ import { startShop } from './shop.js';
 import { styr, startStyr } from './styr.js';
 import { owns } from './kop.js';
 import { startNotify, canAsk } from './notify.js';
-import { hello, sendDaily, V } from './vanner.js';
+import { hello, sendDaily, V, vidGillad } from './vanner.js';
+import { B, besok, hem, gilla, laddaUpp, ritaBesokHud, GILLA_KR } from './besok.js';
+import { ritaFx } from './fx.js';
 import { giftReady } from './gavor.js';
 import { fx, nyFx } from './fx.js';
 import { gruppAv, samlad } from './samling.js';
@@ -144,7 +146,30 @@ const G = {
     else if (o === 'agg') G.menus.visa('klackeri');
     else if (o === 'rop') G.menus.visa('ljudtorn');
   },
+  // besök en väns zoo: vännens park ersätter vår egen tills man trycker Hem
+  async besok(kod) {
+    if (G.scen === 'besok') return;
+    const r = await besok(kod);
+    if (!r.ok) { if (r.fel !== 'upptagen') G.toast(r.fel === 'ingen_park' ? t('Vännen har inte sparat sitt zoo än.') : t('Ingen kontakt med servern just nu.')); return; }
+    besokCam = { x: cam.x, y: cam.y, z: cam.z, fore: G.scen };
+    G.menus.stang(); G.scen = 'besok'; valjVerktyg('titta');
+    centrera(GRIND.x + 1, GRIND.y - 8);
+    G.st8Once('forsta_besok');
+  },
+  besokHem() {
+    if (G.scen !== 'besok') return;
+    hem(); G.scen = 'spel';
+    if (besokCam) { cam.x = besokCam.x; cam.y = besokCam.y; cam.z = besokCam.z; klamp(); besokCam = null; }
+  },
+  async besokGilla() {
+    const r = await gilla();
+    if (r.ok && r.ny) { play('belonning'); G.toast(t('Du gillade zoot! +{0} mynt', GILLA_KR)); }
+    else if (!r.ok && r.fel) G.toast(t('Ingen kontakt med servern just nu.'));
+  },
 };
+let besokCam = null;
+// vänner har gillat vårt zoo: mynten kommer när servern berättar det (vid start och när appen kommer fram)
+vidGillad((n) => { save.kr += n * GILLA_KR; persist(); play('belonning'); G.toast(t('Vänner gillade ditt zoo! +{0} mynt', n * GILLA_KR)); });
 window.__pz = Object.assign(window.__pz || {}, { G, save, ui, rt, cam, guide, verktyg, L, fx });
 G.menus = makeMenus(G);
 bindGame(G);
@@ -249,8 +274,15 @@ function ritaRuta(now) {
   ctx.imageSmoothingEnabled = false;
   ui.ctx = ctx; ui.begin(); ui.markScrolls();
   const paus = G.menus.oppen === 'meny';
-  if (!paus) tick(dt);
-  if (G.scen === 'start') { ritaStart(ctx, dt); G.menus.draw(ctx, dt); } else {
+  if (!paus) { if (G.scen === 'besok') visningTick(dt); else tick(dt); }
+  if (G.scen === 'start') { ritaStart(ctx, dt); G.menus.draw(ctx, dt); } else if (G.scen === 'besok') {
+    klamp();
+    ritaVarld(ctx, cam, cam.z, {});
+    ritaFx(ctx, cam, dt, 'park', paus, L);
+    ctx.setTransform(ui.S, 0, 0, ui.S, 0, ui.OY || 0);
+    ritaBesokHud(ctx, { hemKnapp: () => G.besokHem(), gillaKnapp: () => G.besokGilla() });
+    G.menus.draw(ctx, dt);
+  } else {
     ritaSpel(ctx, dt);
     const [gx, gy] = tillUi(GRIND.x + 1, GRIND.y);
     // guidens mål: inhägnaden där kaninerna bor (annars den första tomma) och en plats för Ljudtornet
@@ -259,7 +291,7 @@ function ritaRuta(now) {
     const tp = guide.aktiv() === 'torn' ? tornPlats() : null;
     guide.rita(ctx, L, G, { verktyg: verktyg.typ, grind: [gx, gy], inh: e0 ? tillUi(e0.x + (e0.w >> 1), e0.y + (e0.h >> 1)) : [ui.W / 2, ui.H / 2], torn: tp ? tillUi(tp[0], tp[1]) : null });
   }
-  if (!G.menus.oppen && ko.length) { const [n, a] = ko.shift(); G.menus.visa(n, a); }
+  if (!G.menus.oppen && ko.length && G.scen !== 'besok') { const [n, a] = ko.shift(); G.menus.visa(n, a); }
   if (G.flash) {
     G.flash.life -= dt;
     if (G.flash.life <= 0) G.flash = null;
@@ -267,7 +299,7 @@ function ritaRuta(now) {
   }
   // parkens sorl och dagens räkning till vännerna
   sorlT -= dt; if (sorlT <= 0) { sorlT = 1; loop('zoo', G.scen === 'spel' ? Math.min(1, rt.besok.length / 30) : 0.3); }
-  dagT -= dt; if (dagT <= 0) { dagT = 120; const d = Math.floor((Date.now() - Date.UTC(2026, 11, 1)) / 864e5); if ((save.dag.besok || 0) >= 5) sendDaily(d, save.dag.besok, save.lvl, Math.round(rt.betyg)).catch(() => {}); }
+  dagT -= dt; if (dagT <= 0) { dagT = 120; const d = Math.floor((Date.now() - Date.UTC(2026, 11, 1)) / 864e5); if ((save.dag.besok || 0) >= 5) sendDaily(d, save.dag.besok, save.lvl, Math.round(rt.betyg)).catch(() => {}); if (G.scen === 'spel') laddaUpp().catch(() => {}); }
 }
 
 // ---------- inmatning ----------
@@ -298,6 +330,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (r) return;
   const o = G.menus.oppen;
   if (o && !LOS.has(o.split(':')[0])) { p.ui = true; p.utanfor = !MODAL_TVINGAD.has(o); return; }
+  if (G.scen === 'besok') { p.pan = true; return; }
   if (G.scen !== 'spel') { p.ui = true; return; }
   if (e.button === 2 || e.button === 1) { p.pan = true; return; }
   if (verktyg.typ === 'obj') { const [tx, ty] = tillRutaUi(x, y); verktyg.hover = [tx, ty]; }
@@ -352,10 +385,10 @@ canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
   const [x, y] = toUi(e), s = ui.scrollAt(x, y);
   if (s) { s.y = Math.max(0, Math.min(s.max, s.y + e.deltaY * 0.3)); return; }
-  if (G.scen === 'spel') zooma(e.deltaY < 0 ? 1 : -1, x, y);
+  if (G.scen === 'spel' || G.scen === 'besok') zooma(e.deltaY < 0 ? 1 : -1, x, y);
 }, { passive: false });
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (G.menus.oppen) G.menus.stang(); else if (verktyg.typ !== 'titta') valjVerktyg('titta'); else G.menus.visa('meny'); }
+  if (e.key === 'Escape') { if (G.scen === 'besok' && !G.menus.oppen) G.besokHem(); else if (G.menus.oppen) G.menus.stang(); else if (verktyg.typ !== 'titta') valjVerktyg('titta'); else G.menus.visa('meny'); }
 });
 
 // ---------- appen kommer fram / går undan ----------

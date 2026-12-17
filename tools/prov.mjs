@@ -397,6 +397,45 @@ if (arg.includes('--havet')) {
   await sida.evaluate(() => { window.__pz.G.menus.visa('djurbok'); }); await sida.waitForTimeout(300);
   await sida.evaluate(() => { window.__pz.G.menus.M.bokSel = 'delfin'; }); await sida.waitForTimeout(300); await bild('h2-delfin');
 }
+if (arg.includes('--besok')) {
+  // del 28: en väns park (byggd här och packad) via /besok, Vänner → Besök, Gilla (+mynt) och Hem (vår park tillbaka)
+  let uppladdad = null;
+  await sida.route('**/park', async (r) => { uppladdad = JSON.parse(r.request().postData() || '{}').park?.length || 0; await r.fulfill({ json: { ok: true } }); });
+  await sida.route('**/gilla', (r) => r.fulfill({ json: { ok: true, ny: true } }));
+  const vanPark = await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'), bs = await import('/js/besok.js');
+    save.tut = { skip: 1 }; save.kr = 90000; save.lvl = 12;
+    for (let y = 25; y >= 6; y--) sim.laggGang(19, y);
+    for (let x = 8; x <= 30; x++) sim.laggGang(x, 14);
+    const a = sim.byggInh(12, 8, 7, 6, 'savann'), b = sim.byggInh(21, 8, 7, 6, 'savann'), c = sim.byggInh(12, 15, 7, 6, 'damm'), d = sim.byggInh(21, 15, 6, 6, 'is');
+    for (const x of ['zebra', 'zebra', 'zebra']) sim.sattDjur(a, x); sim.sattDjur(b, 'giraff'); sim.sattDjur(b, 'giraff');
+    sim.sattDjur(c, 'sjolejon'); sim.sattDjur(c, 'sjolejon'); for (let i = 0; i < 4; i++) sim.sattDjur(d, 'pingvin');
+    sim.byggObj('glasskiosk', 20, 12); sim.byggObj('bank', 18, 20);
+    return bs.packa();
+  });
+  const hem = await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'), bs = await import('/js/besok.js'), { V } = await import('/js/vanner.js');
+    sim.nyPark(); sim.byggOcc(); save.kr = 1000; save.lvl = 3;
+    sim.laggGang(19, 21); const e = sim.byggInh(14, 18, 5, 5, 'ang'); sim.sattDjur(e, 'kanin');
+    sim.byggOcc(); sim.byggDjur();
+    V.lista = [{ kod: 'ABC234', namn: { a: 3, v: 5, n: 42 }, inne: true, dagens: { h: 12, t: 310 } }, { kod: 'XYZ789', namn: { a: 1, v: 2, n: 7 }, inne: false, dagens: null }];
+    window.__pz.parkTest = 1; await bs.laddaUpp();
+    window.__pz.G.menus.visa('vanner');
+    return { inh: save.inh.length, kr: save.kr };
+  });
+  await sida.route('**/besok', (r) => r.fulfill({ json: { ok: true, park: JSON.parse(vanPark), namn: { a: 3, v: 5, n: 42 }, gillat: false, t: Date.now() } }));
+  await sida.waitForTimeout(400); await bild('b1-vanner');
+  await tryck(...await mitt('besok0')); await sida.waitForTimeout(1500);
+  const i1 = await sida.evaluate(() => ({ scen: window.__pz.G.scen, inh: window.__pz.save.inh.length, besok: window.__pz.rt.besok.length, lagrad: JSON.parse(localStorage.getItem('pixelzoo.save')).inh.length }));
+  await bild('b2-besok');
+  await sida.evaluate(() => window.__pz.G.besokGilla()); await sida.waitForTimeout(500);
+  const i2 = await sida.evaluate(() => ({ kr: window.__pz.save.kr }));
+  await bild('b3-gillat');
+  await sida.evaluate(() => window.__pz.G.besokHem()); await sida.waitForTimeout(500);
+  const i3 = await sida.evaluate(() => ({ scen: window.__pz.G.scen, inh: window.__pz.save.inh.length, lagrad: JSON.parse(localStorage.getItem('pixelzoo.save')).inh.length, kr: JSON.parse(localStorage.getItem('pixelzoo.save')).kr }));
+  await bild('b4-hem');
+  console.log(JSON.stringify({ vanPark: vanPark.length, uppladdad, hem, i1, i2, i3 }));
+}
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×
   await sida.evaluate(async () => {

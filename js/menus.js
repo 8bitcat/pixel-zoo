@@ -845,17 +845,19 @@ const DRAW = {
     nine(g, 'mork', p.x, p.y, p.w, 28);
     text(g, V.namn ? nameText(V.namn) : t('Du'), p.x + 6, p.y + 5, { color: C.cream });
     text(g, V.kod ? t('Din vänkod: {0}', V.kod) : t('Ingen kontakt med servern'), p.x + 6, p.y + 17, { font: 'small', color: C.leaf });
-    const list = V.lista || [], top = p.y + 32, lh = 22, vis = Math.floor((p.h - 32 - 28) / lh);
-    if (!list.length) para(g, t('Lägg till en vän med vänkoden. Ni ser varandras zoo-nivå och besökare, och får en notis när vännen spelar.'), p.x + 4, top + 4, p.w - 8, { align: 'center', font: 'small', color: C.brown });
+    const list = V.lista || [], top = p.y + 32, lh = 28, vis = Math.floor((p.h - 32 - 28) / lh);
+    if (!list.length) para(g, t('Lägg till en vän med vänkoden. Ni kan besöka varandras zoo, gilla dem och få mynt, och får en notis när vännen spelar.'), p.x + 4, top + 4, p.w - 8, { align: 'center', font: 'small', color: C.brown });
     list.slice(0, vis).forEach((f, i) => {
-      const yy = top + i * lh;
+      const yy = top + i * lh, bw = 56;
       nine(g, 'bubbla', p.x, yy, p.w, lh - 2);
-      if (f.inne) { g.fillStyle = C.green; g.fillRect(p.x + 4, yy + 8, 4, 4); }
-      text(g, fit(nameText(f.namn), p.w - 120), p.x + 11, yy + 6);
+      if (f.inne) { g.fillStyle = C.green; g.fillRect(p.x + 4, yy + 6, 4, 4); }
+      text(g, fit(nameText(f.namn), p.w - bw - 36), p.x + 11, yy + 4);
       const d = f.dagens;
-      text(g, d ? t('Nivå {0} • {1} besökare', d.h, tal(d.t)) : t('Inte inne i dag'), p.x + p.w - 22, yy + 6, { font: 'small', align: 'right', color: C.brown });
+      text(g, fit(d ? t('Nivå {0} • {1} besökare', d.h, tal(d.t)) : t('Inte inne i dag'), p.w - bw - 36, 'small'), p.x + 11, yy + 16, { font: 'small', color: C.brown });
+      button(g, p.x + p.w - 22 - bw, yy + 3, bw, lh - 8, t('Besök'), () => G.besok?.(f.kod), { color: 'gul', font: 'small' });
+      if (!i) L.besok0 = [p.x + p.w - 22 - bw, yy + 3, bw, lh - 8];
       ui.hit(p.x + p.w - 18, yy, 18, lh - 2, async () => { if (M.armad !== f.kod) { M.armad = f.kod; say(t('Tryck en gång till för att ta bort vännen.')); return; } M.armad = null; await removeFriend(f.kod); loadFriends(dagNr()); });
-      icon(g, 'stang', p.x + p.w - 18, yy + 2);
+      icon(g, 'stang', p.x + p.w - 18, yy + 5);
     });
     const bw = (p.w - 4) >> 1, by = p.y + p.h - 24;
     button(g, p.x, by, bw, 22, t('Lägg till'), () => { M.kodIn = ''; }, { color: 'gron', icon: 'plus', font: 'small' });
