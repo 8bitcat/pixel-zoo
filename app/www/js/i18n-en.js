@@ -419,4 +419,6 @@ export const EN = {
   "Klapphage": "Petting Zoo",
   "Zootåget": "Zoo Train",
   "Logga in i Game Center under Inställningar på telefonen": "Sign in to Game Center in your phone's Settings",
+  "Ladda nu": "Charge now",
+  "Ett lockropskort laddade tornet": "A call card charged the tower",
 };

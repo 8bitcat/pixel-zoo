@@ -420,6 +420,8 @@ export default {
     "Klapphage": "Klappegård",
     "Zootåget": "Dyrehagetoget",
     "Logga in i Game Center under Inställningar på telefonen": "Logg inn i Game Center under Innstillinger på telefonen",
+    "Ladda nu": "Lad nå",
+    "Ett lockropskort laddade tornet": "Et lokkeropkort ladet tårnet",
   },
   dec: ",", tus: " ",
 };

@@ -420,6 +420,8 @@ export default {
     "Klapphage": "Dětský koutek",
     "Zootåget": "Vláček",
     "Logga in i Game Center under Inställningar på telefonen": "Přihlas se do Game Center v Nastavení telefonu",
+    "Ladda nu": "Nabít hned",
+    "Ett lockropskort laddade tornet": "Karta vábení nabila věž",
   },
   dec: ",", tus: " ",
 };
