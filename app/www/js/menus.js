@@ -12,7 +12,7 @@ import { play, setMuted, isMuted, setMusicOff, isMusicOff, tonSpela } from './so
 import { CARDS, gv, giftReady, claim, streakNow } from './gavor.js';
 import { PRODUCTS, ORDER, owns, butiksOrdning } from './kop.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
-import { ladda, ladMax, nastaLaddning, prova, skicka, odds, familjOppen, familjLvl, inlart, facit, TONER, LANGD, aggPris, kopAgg } from './rop.js';
+import { ladda, ladMax, nastaLaddning, prova, skicka, odds, familjOppen, familjLvl, inlart, facit, TONER, LANGD, aggPris, kopAgg, dagensSpar } from './rop.js';
 import { valjVerktyg, verktyg, centrera, malText, L } from './game.js';
 import { notisOn, setNotis, notisAvailable, askOnce, declineAsk } from './notify.js';
 import { V, nameText, addFriend, removeFriend, loadFriends } from './vanner.js';
@@ -301,16 +301,20 @@ const DRAW = {
     const R = M.rop ||= { fam: FAMILJER.find(familjOppen) || 'sma', toner: [], forsok: [], spelar: 0 };
     if (inlart(R.fam) && R.toner.length < LANGD && !R.forsok.length) R.toner = facit(R.fam);
     // familjerna
-    const fw = Math.floor((p.w + 2) / FAMILJER.length) - 2;
+    const fw = Math.floor((p.w + 2) / FAMILJER.length) - 2, spar = dagensSpar();
     FAMILJER.forEach((f, i) => {
       const fx = p.x + i * (fw + 2), open = familjOppen(f);
       button(g, fx, p.y, fw, 26, '', () => { if (!open) { play('fel'); say(t('{0} låses upp på nivå {1}', t(FAMILJ[f].namn), familjLvl(f))); return; } R.fam = f; R.toner = []; R.forsok = []; G.guideDone?.('fam:' + f); }, { color: R.fam === f ? 'gul' : 'gradde' });
       L['fam_' + f] = [fx, p.y, fw, 26];
       if (open) djurRuta(g, FAMILJ[f].ikon, fx + 2, p.y + 2, fw - 4, 21, 1); else icon(g, 'las', fx + fw / 2 - 8, p.y + 4);
       if (inlart(f)) icon(g, 'bock', fx + fw - 12, p.y - 5);
+      if (f === spar && open) { icon(g, 'stjarna', fx - 4, p.y - 6); }
     });
+    // dagens djurspår: namnet till höger och en egen rad när den familjen är vald
     text(g, t(FAMILJ[R.fam].namn), p.x, p.y + 31, { color: C.ink });
-    text(g, fit(t(FAMILJ[R.fam].text) + (inlart(R.fam) ? ' • ' + t('Inlärt!') : ''), p.w, 'small'), p.x, p.y + 43, { font: 'small', color: inlart(R.fam) ? C.green2 : C.brown });
+    if (spar && R.fam !== spar) text(g, fit(t('Dagens spår: {0}', t(FAMILJ[spar].namn)), p.w - tw(t(FAMILJ[R.fam].namn)) - 8, 'small'), p.x + p.w, p.y + 32, { font: 'small', align: 'right', color: C.green2 });
+    const rad2 = R.fam === spar ? t('Dagens djurspår! Dubbel chans på Sällsynt.') : t(FAMILJ[R.fam].text);
+    text(g, fit(rad2 + (inlart(R.fam) ? ' • ' + t('Inlärt!') : ''), p.w, 'small'), p.x, p.y + 43, { font: 'small', color: R.fam === spar || inlart(R.fam) ? C.green2 : C.brown });
     const FARG = ['#e8604c', '#f09838', '#f6d050', '#86c04a', '#5a90dc'];
     // ett försök: hela rutan i svarets färg (grön ✓ rätt plats, gul ~ annan plats, grå ✗ finns inte), tonens färg som list överst
     const ton = (gx, gy, n, fb, s) => {

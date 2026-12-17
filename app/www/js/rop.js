@@ -37,6 +37,17 @@ export const familjOppen = (fam) => familjArter(fam).some((a) => a.lvl <= save.l
 export const familjLvl = (fam) => Math.min(...familjArter(fam).map((a) => a.lvl));
 export const inlart = (fam) => !!save.rop.lart[fam];
 
+// Dagens djurspår: en öppen familj per dag lockar extra (dubbel vikt på Sällsynt och sällsyntare). Samma för alla
+// spelare samma dag, och helst en familj som har en sällsynt art upplåst. Notisen nästa morgon säger vilken.
+export function dagensSpar(now = Date.now(), lvl = save.lvl) {
+  const oppna = FAMILJER.filter((f) => familjArter(f).some((a) => a.lvl <= lvl));
+  const rara = oppna.filter((f) => familjArter(f).some((a) => a.lvl <= lvl && a.rar >= 2));
+  const lista = rara.length ? rara : oppna;
+  if (!lista.length) return null;
+  const d = new Date(now), dn = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+  return lista[(dn * 7) % lista.length];
+}
+
 // prova ett rop → ['g' | 'y' | '-'] per ton (Wordle-regler med dubbletter)
 export function prova(fam, toner) {
   const m = monster()[fam], ut = Array(LANGD).fill('-'), kvar = {};
@@ -54,7 +65,7 @@ export function odds(fam, q = 0, guld = false) {
     if (guld && r < 2) continue;
     const arter = pool.filter((a) => a.rar === r);
     if (!arter.length) continue;
-    ut.push({ rar: r, w: VIKT[r] * (1 + q * 0.45 * r), arter });
+    ut.push({ rar: r, w: VIKT[r] * (1 + q * 0.45 * r) * (fam && r >= 2 && fam === dagensSpar() ? 2 : 1), arter });
   }
   // guldkort utan sällsynta arter i familjen: bästa som finns
   if (guld && !ut.length) return odds(fam, q, false).slice(-1).map((o) => ({ ...o, p: 1 }));
@@ -78,6 +89,7 @@ export function skicka(fam, toner, med = 'laddning') {
   const a = dra(odds(fam, q, med === 'guld'));
   r.n = (r.n || 0) + 1;
   save.dag.rop = (save.dag.rop || 0) + 1;
+  if (fam === dagensSpar()) save.dag.spar = (save.dag.spar || 0) + 1;
   persist();
   return { art: a.id, q };
 }

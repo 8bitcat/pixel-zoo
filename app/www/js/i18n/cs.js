@@ -368,6 +368,9 @@ export default {
     "Byggd": "Postaveno",
     "Tryck på skräpet (+2), eller bygg en soptunna": "Klepni na odpadky (+2), nebo postav koš",
     "Bygg {0}": "Postav: {0}",
+    "Dagens spår: {0}": "Dnešní stopa: {0}",
+    "Dagens djurspår! Dubbel chans på Sällsynt.": "Dnešní stopa! Dvojnásobná šance na Vzácné.",
+    "Dagens djurspår: {0}. Dubbel chans på sällsynta djur i Ljudtornet!": "Dnešní stopa: {0}. Dvojnásobná šance na vzácná zvířata ve Zvukové věži!",
   },
   dec: ",", tus: " ",
 };

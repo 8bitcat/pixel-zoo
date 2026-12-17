@@ -368,6 +368,9 @@ export default {
     "Byggd": "Gotowe",
     "Tryck på skräpet (+2), eller bygg en soptunna": "Dotknij śmieci (+2) albo zbuduj kosz",
     "Bygg {0}": "Buduj: {0}",
+    "Dagens spår: {0}": "Dzisiejszy trop: {0}",
+    "Dagens djurspår! Dubbel chans på Sällsynt.": "Dzisiejszy trop! Podwójna szansa na Rzadki.",
+    "Dagens djurspår: {0}. Dubbel chans på sällsynta djur i Ljudtornet!": "Dzisiejszy trop: {0}. Podwójna szansa na rzadkie zwierzęta w Wieży Dźwięku!",
   },
   dec: ",", tus: " ",
 };

@@ -368,6 +368,9 @@ export default {
     "Byggd": "Dibangun",
     "Tryck på skräpet (+2), eller bygg en soptunna": "Ketuk sampahnya (+2), atau bangun tong sampah",
     "Bygg {0}": "Bangun {0}",
+    "Dagens spår: {0}": "Jejak hari ini: {0}",
+    "Dagens djurspår! Dubbel chans på Sällsynt.": "Jejak hewan hari ini! Peluang Langka dua kali lipat.",
+    "Dagens djurspår: {0}. Dubbel chans på sällsynta djur i Ljudtornet!": "Jejak hewan hari ini: {0}. Peluang hewan langka dua kali lipat di Menara Suara!",
   },
   dec: ",", tus: ".",
 };
