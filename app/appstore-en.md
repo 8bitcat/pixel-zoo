@@ -99,4 +99,6 @@ https://8bitcat.github.io/pixel-zoo/
 9) No regional differences. 15 languages (device language, changeable in the settings). Not offered in China mainland.
 
 10) Third-party content: none. All art, animals, names, music and code are original (8bitcat).
+
+10) New in 1.1: Game Center (Menu > Game Center): 12 achievements for species and levels and 3 leaderboards (park rating, species, visitors). Signing in is optional and the game works the same without it. Friends > Visit shows a read-only snapshot of a friend's park (layout, animals and the made-up name only); "Like the zoo" gives both players 100 coins, once per friend and day. The In-App Event "Winter Zoo" presents the December event that is already in the game (snow, polar bear from level 6, three winter tasks that give a Christmas tree).
 ```
