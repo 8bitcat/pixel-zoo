@@ -358,6 +358,8 @@ export default {
     "Skräp på gångarna": "Basura en los caminos",
     "{0} trivs inte": "{0}: no están a gusto",
     "Två fingrar flyttar kartan.": "Dos dedos mueven el mapa.",
+    "Kläck nu": "Ya",
+    "Kläck nu kostar 1 lockropskort. Du har {0}.": "Eclosionar ya cuesta 1 carta de reclamo. Tienes {0}.",
   },
   dec: ",", tus: ".",
 };

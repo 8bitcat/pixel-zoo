@@ -358,6 +358,8 @@ export default {
     "Skräp på gångarna": "Roskia poluilla",
     "{0} trivs inte": "{0} ei viihdy",
     "Två fingrar flyttar kartan.": "Kaksi sormea siirtää karttaa.",
+    "Kläck nu": "Kuoriudu",
+    "Kläck nu kostar 1 lockropskort. Du har {0}.": "Kuoriutuminen heti maksaa 1 huutokortin. Sinulla on {0}.",
   },
   dec: ",", tus: " ",
 };

@@ -36,9 +36,11 @@ const PH = (max = 210) => Math.min(ui.H - 20, max);
 const center = (w, h) => [Math.round(ui.safeL + (ui.W - ui.safeL - ui.safeR - w) / 2), Math.round((ui.H - h) / 2 + 4)];
 const openUrl = (u) => { try { window.open(u, '_blank'); } catch { /* ok */ } };
 const RarBand = (g, r, x, y, w) => { const R = RAR[r]; g.fillStyle = R.farg; g.fillRect(x, y, w, 9); g.fillStyle = R.ljus; g.fillRect(x, y, w, 1); text(g, t(R.namn), x + w / 2, y + 2, { font: 'small', align: 'center', color: C.cream, outline: C.ink }); };
-// ett djur i en ruta (klippt, centrerat, fötterna mot nederkanten), skala heltal
-function djurRuta(g, art, x, y, w, h, z = 1, f = 0, dold = false) {
+// ett djur i en ruta (klippt, centrerat, fötterna mot nederkanten), skala heltal. z = 'auto' väljer den största
+// heltalsskalan som ryms (högst max), så att djuren syns ordentligt utan att pixlarna blir olika stora
+function djurRuta(g, art, x, y, w, h, z = 1, f = 0, dold = false, max = 3) {
   const s = spr('djur', art, f);
+  if (z === 'auto') z = Math.max(1, Math.min(max, Math.floor((w - 4) / s.w), Math.floor((h - 3) / s.h)));
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
   const sx = Math.round(x + w / 2 - (s.w * z) / 2), sy = Math.round(y + h - 2 - s.h * z);
   if (dold) g.filter = 'brightness(0.15) sepia(1) hue-rotate(300deg)';
@@ -139,7 +141,7 @@ const DRAW = {
     // djuret överst
     nine(g, 'bubbla', p.x, p.y, p.w, 52);
     if (a) {
-      djurRuta(g, e.art, p.x + 2, p.y + 2, 70, 48, 1, Math.floor(ui.t * 1.5) % 2);
+      djurRuta(g, e.art, p.x + 2, p.y + 2, 70, 48, 'auto', Math.floor(ui.t * 1.5) % 2, false, 2);
       RarBand(g, a.rar, p.x + 76, p.y + 4, p.w - 80);
       text(g, t('{0} av {1} djur', e.djur.length, kapacitet(e)), p.x + 76, p.y + 17, { font: 'small', color: C.ink });
       text(g, t('Trivsel'), p.x + 76, p.y + 29, { font: 'small', color: C.brown });
@@ -334,7 +336,7 @@ const DRAW = {
     g.restore(); g.globalAlpha = 1;
     const p = panel(g, x, y, w, h, ny ? t('Ny art!') : kalla === 'agg' ? t('Ägget kläcktes!') : t('Ett djur kom!'), null);
     RarBand(g, a.rar, p.x + 20, p.y, p.w - 40);
-    djurRuta(g, art, p.x, p.y + 10, p.w, 78, 1, Math.floor(ui.t * 2) % 2);
+    djurRuta(g, art, p.x, p.y + 10 - (Math.floor(ui.t * 4) % 2), p.w, 78, 'auto', 2 + (Math.floor(ui.t * 4) % 2), false, 3);
     text(g, t(a.namn), p.x + p.w / 2, p.y + 92, { font: 'big', align: 'center' });
     text(g, fit(t('Vill ha {0} • {1} rutor var • flock {2}–{3}', t(MARK[a.mark].namn), a.rum, a.flock[0], a.flock[1]), p.w, 'small'), p.x + p.w / 2, p.y + 108, { font: 'small', align: 'center', color: C.brown });
     const bw = (p.w - 4) >> 1, by = p.y + p.h - 22;
@@ -347,7 +349,7 @@ const DRAW = {
   klackeri(g) {
     // platserna i rader om de inte får plats bredvid varandra (nivå 15+ har fem)
     const n = klackPl(), cw = 54, perRad = Math.max(1, Math.min(n, Math.floor((PW(330) - 10 + 4) / (cw + 4)))), rader = Math.ceil(n / perRad);
-    const w = PW(330), h = PH(202 + (rader - 1) * 78), [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Kläckeriet'), close);
+    const RH = 88, w = PW(330), h = PH(212 + (rader - 1) * RH), [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Kläckeriet'), close);
     const k = klackeri();
     if (!k) {
       para(g, t('Fåglar och kräldjur kommer ur ägg. Bygg Kläckeriet för att ruva ägg från dina par och köpa vildägg.'), p.x, p.y + 4, p.w, { align: 'center' });
@@ -356,21 +358,32 @@ const DRAW = {
       return;
     }
     for (let i = 0; i < n; i++) {
-      const cx = p.x + (i % perRad) * (cw + 4), cy = p.y + Math.floor(i / perRad) * 78;
-      nine(g, 'bubbla', cx, cy, cw, 74);
+      const cx = p.x + (i % perRad) * (cw + 4), cy = p.y + Math.floor(i / perRad) * RH;
+      nine(g, 'bubbla', cx, cy, cw, RH - 4);
       const e = k.platser[i];
       if (!e) { text(g, t('Tom'), cx + cw / 2, cy + 30, { font: 'small', align: 'center', color: C.grey }); continue; }
       const kvar = (e.klar - Date.now()) / 1000, klar = kvar <= 0;
       const s = spr('agg', e.art, klar ? 1 : 0), skak = klar ? Math.round(Math.sin(ui.t * 20) * 1) : 0;
       blit(g, s, Math.round(cx + cw / 2 - s.w / 2 + skak), cy + 30 - s.h);
       RarBand(g, ART[e.art].rar, cx + 3, cy + 40, cw - 6);
-      if (klar) button(g, cx + 3, cy + 51, cw - 6, 20, t('Kläck!'), () => { const a = klack(i); if (a) { play('agg_klackt'); G.guideDone?.('klack'); } }, { color: 'gul', font: 'small' });
-      else { bar(g, cx + 4, cy + 53, cw - 8, 1 - kvar / (ART[e.art] ? RAR[ART[e.art].rar].klack * 60 * (owns('allt') ? 0.5 : 1) : 60), 6, C.sky); text(g, fmtTid(kvar), cx + cw / 2, cy + 62, { font: 'small', align: 'center', color: C.brown }); }
+      if (klar) button(g, cx + 3, cy + 54, cw - 6, 26, t('Kläck!'), () => { const a = klack(i); if (a) { play('agg_klackt'); G.guideDone?.('klack'); } }, { color: 'gul', font: 'small' });
+      else {
+        bar(g, cx + 4, cy + 51, cw - 8, 1 - kvar / (ART[e.art] ? RAR[ART[e.art].rar].klack * 60 * (owns('allt') ? 0.5 : 1) : 60), 4, C.sky);
+        text(g, fmtTid(kvar), cx + cw / 2, cy + 57, { font: 'small', align: 'center', color: C.brown });
+        // «Kläck nu» för ett lockropskort; utan kort leder knappen till butiken
+        button(g, cx + 3, cy + 66, cw - 6, 16, fit(t('Kläck nu'), cw - 10, 'small'), () => {
+          if (!save.rop.kort) { say(t('Inga kort kvar')); play('fel'); G.butikKalla = 'klack_nu'; M.oppen = 'butik'; return; }
+          save.rop.kort--; e.klar = Date.now(); G.st8?.('klack_nu');
+          if (klack(i)) play('agg_klackt'); persist();
+        }, { color: 'gul', font: 'small' });
+        if (i === 0) L.klackNu = [cx + 3, cy + 66, cw - 6, 16];
+      }
     }
-    const dy = (rader - 1) * 78;
-    if (save.korg.length) text(g, t('{0} ägg väntar på en plats', save.korg.length), p.x, p.y + 80 + dy, { font: 'small', color: C.brown });
+    const dy = (rader - 1) * RH;
+    if (save.korg.length) text(g, t('{0} ägg väntar på en plats', save.korg.length), p.x, p.y + 90 + dy, { font: 'small', color: C.brown });
+    else if (k.platser.some((e) => e.klar > Date.now())) text(g, fit(t('Kläck nu kostar 1 lockropskort. Du har {0}.', save.rop.kort), p.w, 'small'), p.x, p.y + 90 + dy, { font: 'small', color: C.brown });
     // vildägg
-    const oy = p.y + 92 + dy, kol = p.w >= 234 ? 3 : 2, kw = p.w >= 234 ? 78 : Math.floor(p.w / 2);
+    const oy = p.y + 102 + dy, kol = p.w >= 234 ? 3 : 2, kw = p.w >= 234 ? 78 : Math.floor(p.w / 2);
     text(g, t('Vildägg • chans'), p.x, oy, { font: 'small', color: C.brown });
     odds(null, 0).forEach((o, i) => { const ox = p.x + (i % kol) * kw, yy = oy + 11 + Math.floor(i / kol) * 11; g.fillStyle = RAR[o.rar].farg; g.fillRect(ox, yy, 6, 7); text(g, `${t(RAR[o.rar].namn)} ${(o.p * 100).toFixed(o.p < 0.1 ? 1 : 0).replace('.', DEC)} %`, ox + 9, yy, { font: 'small' }); });
     button(g, p.x + p.w - 120, p.y + p.h - 24, 120, 24, t('Köp vildägg • {0}', tal(aggPris())), () => {
@@ -387,7 +400,7 @@ const DRAW = {
       const a = ART[sel], kand = !!save.kand[sel];
       const p = panel(g, x, y, w, h, kand ? t(a.namn) : '???', () => { M.bokSel = null; });
       nine(g, 'bubbla', p.x, p.y, p.w, 78);
-      djurRuta(g, sel, p.x + 2, p.y + 2, p.w - 4, 74, 1, Math.floor(ui.t * 1.5) % 2, !kand);
+      djurRuta(g, sel, p.x + 2, p.y + 2, p.w - 4, 74, 'auto', kand ? 2 + (Math.floor(ui.t * 4) % 2) : 0, !kand, 3);
       RarBand(g, a.rar, p.x + 8, p.y + 82, p.w - 16);
       const rad = (i, k, v) => { text(g, k, p.x + 2, p.y + 96 + i * 12, { font: 'small', color: C.brown }); text(g, fit(v, p.w - 80, 'small'), p.x + p.w - 2, p.y + 96 + i * 12, { font: 'small', align: 'right' }); };
       rad(0, t('Mark'), t(MARK[a.mark].namn));
@@ -417,7 +430,7 @@ const DRAW = {
       if (cy > top + vh || cy + chh < top) return;
       const kand = !!save.kand[a.id];
       nine(g, 'bubbla', cx, cy, cw, chh);
-      djurRuta(g, a.id, cx + 2, cy + 2, cw - 4, 30, 1, 0, !kand);
+      djurRuta(g, a.id, cx + 2, cy + 2, cw - 4, 30, 'auto', 0, !kand, 2);
       g.fillStyle = RAR[a.rar].farg; g.fillRect(cx + 3, cy + 33, cw - 6, 2);
       text(g, fit(kand ? t(a.namn) : '???', cw - 4, 'small'), cx + cw / 2, cy + 37, { font: 'small', align: 'center', color: kand ? C.ink : C.grey });
       if (a.lvl > save.lvl) icon(g, 'las', cx + cw - 15, cy + 1);
@@ -436,7 +449,7 @@ const DRAW = {
       const cx = p.x + (i % per) * 50, cy = p.y + 26 + Math.floor(i / per) * 56, n = save.vantar.filter((d) => d.art === a).length;
       button(g, cx, cy, 48, 52, '', () => { valjVerktyg('satt', { satt: save.vantar.findIndex((d) => d.art === a) }); close(); }, { color: 'gradde' });
       if (i === 0) L.vantar0 = [cx, cy, 48, 52];
-      djurRuta(g, a, cx + 2, cy + 2, 44, 32, 1);
+      djurRuta(g, a, cx + 2, cy + 2, 44, 32, 'auto', 0, false, 2);
       text(g, fit(t(ART[a].namn), 44, 'small'), cx + 24, cy + 36, { font: 'small', align: 'center' });
       if (n > 1) text(g, '×' + n, cx + 44, cy + 3, { font: 'small', align: 'right', color: C.brown });
     });

@@ -358,6 +358,8 @@ export default {
     "Skräp på gångarna": "Śmieci na ścieżkach",
     "{0} trivs inte": "{0}: źle się czują",
     "Två fingrar flyttar kartan.": "Dwa palce przesuwają mapę.",
+    "Kläck nu": "Wykluj",
+    "Kläck nu kostar 1 lockropskort. Du har {0}.": "Wyklucie teraz kosztuje 1 kartę wabika. Masz {0}.",
   },
   dec: ",", tus: " ",
 };

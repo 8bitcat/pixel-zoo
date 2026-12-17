@@ -357,4 +357,6 @@ export const EN = {
   "Skräp på gångarna": "Litter on the paths",
   "{0} trivs inte": "{0} are unhappy",
   "Två fingrar flyttar kartan.": "Two fingers move the map.",
+  "Kläck nu": "Hatch now",
+  "Kläck nu kostar 1 lockropskort. Du har {0}.": "Hatch now costs 1 call card. You have {0}.",
 };

@@ -358,6 +358,8 @@ export default {
     "Skräp på gångarna": "Müll auf den Wegen",
     "{0} trivs inte": "{0} fühlen sich unwohl",
     "Två fingrar flyttar kartan.": "Zwei Finger verschieben die Karte.",
+    "Kläck nu": "Jetzt",
+    "Kläck nu kostar 1 lockropskort. Du har {0}.": "Sofort schlüpfen kostet 1 Lockruf-Karte. Du hast {0}.",
   },
   dec: ",", tus: ".",
 };
