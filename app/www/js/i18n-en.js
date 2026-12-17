@@ -406,4 +406,13 @@ export const EN = {
   "Delfin": "Dolphin",
   "Akvarium": "Aquarium",
   "Pingvinshow": "Penguin show",
+  "Lägg till en vän med vänkoden. Ni kan besöka varandras zoo, gilla dem och få mynt, och får en notis när vännen spelar.": "Add a friend with their friend code. You can visit each other's zoos, like them and earn coins, and you get a notification when your friend plays.",
+  "Besök": "Visit",
+  "Hem": "Home",
+  "Gilla zoot": "Like this zoo",
+  "Du har gillat zoot i dag": "You liked this zoo today",
+  "+{0} mynt till er båda": "+{0} coins for you both",
+  "Vännen har inte sparat sitt zoo än.": "Your friend hasn't saved their zoo yet.",
+  "Du gillade zoot! +{0} mynt": "You liked the zoo! +{0} coins",
+  "Vänner gillade ditt zoo! +{0} mynt": "Friends liked your zoo! +{0} coins",
 };

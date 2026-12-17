@@ -28,7 +28,9 @@ export const fresh = () => ({
 function read() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); return s && s.v === 1 ? { ...fresh(), ...s } : fresh(); } catch { return fresh(); } }
 export const save = read();
 export const isNew = (() => { try { return !localStorage.getItem(KEY); } catch { return true; } })();
-export function persist() { try { save.sist = Date.now(); localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* full eller privat */ } }
+// under ett besök hos en vän ligger vännens park i save (mark, inh, obj …); då sparas vår egen park från reserven
+export const vakt = { hemma: null };
+export function persist() { try { save.sist = Date.now(); localStorage.setItem(KEY, JSON.stringify(vakt.hemma ? { ...save, ...vakt.hemma } : save)); } catch { /* full eller privat */ } }
 export function resetSave() {
   const f = fresh(); for (const k of ['sent', 'sessions', 'days', 'firstAt', 'tut']) f[k] = save[k];
   for (const k of Object.keys(save)) delete save[k]; Object.assign(save, f); persist();

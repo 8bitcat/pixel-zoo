@@ -149,7 +149,7 @@ export function malText(u) {
   if (f.typ === 'bygg') return t(BYGG[f.id].namn);
   return t('Plats i kläckeriet');
 }
-function stjarnor(g, x, y, v, d = 11) {
+export function stjarnor(g, x, y, v, d = 11) {
   for (let i = 0; i < 5; i++) {
     const s = spr('ikon', 'stjarna'), sx = x + i * d;
     if (v >= i + 1) blit(g, s, sx, y);
