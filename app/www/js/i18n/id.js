@@ -403,6 +403,10 @@ export default {
     "Djungeln": "Hutan",
     "{0}: en halv stjärna extra i betyget": "{0}: setengah bintang ekstra di peringkat",
     "{0}: ett annat djur härifrån intill ger en halv stjärna extra": "{0}: hewan lain dari sini di sebelahnya memberi setengah bintang ekstra",
+    "Sjölejon": "Singa laut",
+    "Delfin": "Lumba-lumba",
+    "Akvarium": "Akuarium",
+    "Pingvinshow": "Pertunjukan penguin",
   },
   dec: ",", tus: ".",
 };

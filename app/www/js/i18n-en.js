@@ -402,4 +402,8 @@ export const EN = {
   "Djungeln": "Jungle",
   "{0}: en halv stjärna extra i betyget": "{0}: half a star extra in the rating",
   "{0}: ett annat djur härifrån intill ger en halv stjärna extra": "{0}: another animal from here next door gives half a star extra",
+  "Sjölejon": "Sea lion",
+  "Delfin": "Dolphin",
+  "Akvarium": "Aquarium",
+  "Pingvinshow": "Penguin show",
 };

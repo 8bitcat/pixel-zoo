@@ -403,6 +403,10 @@ export default {
     "Djungeln": "Jungle",
     "{0}: en halv stjärna extra i betyget": "{0}: een halve ster extra in de score",
     "{0}: ett annat djur härifrån intill ger en halv stjärna extra": "{0}: een ander dier van hier ernaast geeft een halve ster extra",
+    "Sjölejon": "Zeeleeuw",
+    "Delfin": "Dolfijn",
+    "Akvarium": "Aquarium",
+    "Pingvinshow": "Pinguïnshow",
   },
   dec: ",", tus: ".",
 };

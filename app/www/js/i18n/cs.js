@@ -403,6 +403,10 @@ export default {
     "Djungeln": "Džungle",
     "{0}: en halv stjärna extra i betyget": "{0}: půl hvězdičky navíc v hodnocení",
     "{0}: ett annat djur härifrån intill ger en halv stjärna extra": "{0}: jiné zvíře odsud vedle dá půl hvězdičky navíc",
+    "Sjölejon": "Lachtan",
+    "Delfin": "Delfín",
+    "Akvarium": "Akvárium",
+    "Pingvinshow": "Show tučňáků",
   },
   dec: ",", tus: " ",
 };

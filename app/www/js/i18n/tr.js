@@ -403,6 +403,10 @@ export default {
     "Djungeln": "Orman",
     "{0}: en halv stjärna extra i betyget": "{0}: puana yarım yıldız ekstra",
     "{0}: ett annat djur härifrån intill ger en halv stjärna extra": "{0}: yanına buradan başka bir hayvan yarım yıldız ekstra verir",
+    "Sjölejon": "Deniz aslanı",
+    "Delfin": "Yunus",
+    "Akvarium": "Akvaryum",
+    "Pingvinshow": "Penguen şovu",
   },
   dec: ",", tus: ".",
 };
