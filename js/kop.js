@@ -15,8 +15,10 @@ export const PRODUCTS = {
 };
 export const ORDER = ['allt', 'starter', 'guldbiljett', 'ropspaket', 'mynt1', 'mynt3'];
 // butikens ordning: ett aktivt erbjudande först, sedan det spelaren oftast vill ha, mynten sist och det köpta längst ner
-export function butiksOrdning(erbjudande) {
-  const bas = erbjudande ? ['starter', 'ropspaket', 'allt', 'guldbiljett', 'mynt1', 'mynt3'] : ['ropspaket', 'allt', 'guldbiljett', 'starter', 'mynt1', 'mynt3'];
+// brist = butiken öppnades från ett tomt Ljudtorn eller «Kläck nu» utan kort (p3): Lockropspaketet och Allt först
+export function butiksOrdning(erbjudande, brist = false) {
+  const bas = brist ? ['ropspaket', 'allt', ...(erbjudande ? ['starter', 'guldbiljett'] : ['guldbiljett', 'starter']), 'mynt1', 'mynt3']
+    : erbjudande ? ['starter', 'ropspaket', 'allt', 'guldbiljett', 'mynt1', 'mynt3'] : ['ropspaket', 'allt', 'guldbiljett', 'starter', 'mynt1', 'mynt3'];
   const agt = (k) => PRODUCTS[k].once && owns(k);
   return [...bas.filter((k) => !agt(k)), ...bas.filter(agt)];
 }

@@ -420,6 +420,8 @@ export default {
     "Klapphage": "Sevme Bahçesi",
     "Zootåget": "Hayvanat Treni",
     "Logga in i Game Center under Inställningar på telefonen": "Telefonun Ayarlar bölümünden Game Center'a giriş yap",
+    "Ladda nu": "Şimdi doldur",
+    "Ett lockropskort laddade tornet": "Bir çağrı kartı kuleyi doldurdu",
   },
   dec: ",", tus: ".",
 };

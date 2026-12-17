@@ -420,6 +420,8 @@ export default {
     "Klapphage": "Fattoria didattica",
     "Zootåget": "Trenino",
     "Logga in i Game Center under Inställningar på telefonen": "Accedi a Game Center nelle Impostazioni del telefono",
+    "Ladda nu": "Carica ora",
+    "Ett lockropskort laddade tornet": "Una carta richiamo ha caricato la torre",
   },
   dec: ",", tus: ".",
 };

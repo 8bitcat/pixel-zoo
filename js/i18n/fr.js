@@ -420,6 +420,8 @@ export default {
     "Klapphage": "Mini-ferme",
     "Zootåget": "Petit train",
     "Logga in i Game Center under Inställningar på telefonen": "Connecte-toi à Game Center dans les Réglages du téléphone",
+    "Ladda nu": "Charger",
+    "Ett lockropskort laddade tornet": "Une carte d'appel a chargé la tour",
   },
   dec: ",", tus: " ",
 };

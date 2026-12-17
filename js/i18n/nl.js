@@ -420,6 +420,8 @@ export default {
     "Klapphage": "Aaibare kinderboerderij",
     "Zootåget": "Dierentuintrein",
     "Logga in i Game Center under Inställningar på telefonen": "Log in bij Game Center via Instellingen op je telefoon",
+    "Ladda nu": "Nu laden",
+    "Ett lockropskort laddade tornet": "Een lokroepkaart laadde de toren",
   },
   dec: ",", tus: ".",
 };

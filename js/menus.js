@@ -422,7 +422,12 @@ const DRAW = {
       nyttDjur(res.art, 'rop');
     };
     const extra = (r.kort ? 1 : 0) + (r.guld ? 1 : 0), sw = p.w - extra * 46;
-    button(g, p.x, by, sw, 24, t('Skicka ropet'), () => sk('laddning'), { color: 'lila', icon: 'torn', font: 'small', disabled: r.laddning <= 0 });
+    // tomt torn (p3): «Ladda nu» – ett lockropskort ger en laddning, utan kort öppnas butiken med Lockropspaketet och Allt först
+    if (r.laddning <= 0) button(g, p.x, by, sw, 24, t('Ladda nu'), () => {
+      if (r.kort > 0) { r.kort--; r.laddning = 1; persist(); play('belonning'); say(t('Ett lockropskort laddade tornet')); G.st8?.('ladda_kort'); return; }
+      G.st8?.('ladda_nu'); G.menus.visa('butik', 'rop_tomt');
+    }, { color: 'gul', icon: 'torn', font: 'small' });
+    else button(g, p.x, by, sw, 24, t('Skicka ropet'), () => sk('laddning'), { color: 'lila', icon: 'torn', font: 'small' });
     L.skicka = [p.x, by, sw, 24];
     let ex = p.x + sw + 2;
     if (r.kort) { button(g, ex, by, 44, 24, '×' + r.kort, () => sk('kort'), { color: 'gul', icon: 'kort', font: 'small' }); ex += 46; }
@@ -753,7 +758,7 @@ const DRAW = {
   butik(g) {
     const w = PW(260), h = Math.min(ui.H - 16, 340), [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Butik'), close);
     // varje kort så högt som texten kräver (smala skärmar och långa språk bryter fler rader)
-    const erb = !!G.startAktiv?.(), list = butiksOrdning(erb), vh = p.h - 48, dw = p.w - 28, kbw = 50;
+    const erb = !!G.startAktiv?.(), list = butiksOrdning(erb, M.arg === 'rop_tomt' || M.arg === 'klack_nu'), vh = p.h - 48, dw = p.w - 28, kbw = 50;
     const besk = (k) => t(PRODUCTS[k].kortText || PRODUCTS[k].desc);
     // namn och köpknapp på första raden, beskrivningen under i hela bredden: alla sex ryms utan att man scrollar
     const hojd = list.map((k) => 25 + paraH(besk(k), k === 'starter' && erb ? dw - tw(t('{0} kvar', G.startKvar()), 'small') - 12 : dw, 'small', 9) + 3);

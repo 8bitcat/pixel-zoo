@@ -511,6 +511,24 @@ if (arg.includes('--matning')) {
   await sida.waitForTimeout(300); await tryck(...await mitt('klackNu')); await sida.waitForTimeout(300);
   console.log(torn, JSON.stringify(await sida.evaluate(() => [window.__h, window.__pz.G.menus.oppen])));
 }
+if (arg.includes('--ladda')) {
+  // del 32: tomt Ljudtorn → «Ladda nu»: med kort blir det en laddning, utan kort öppnas butiken med Lockropspaketet först
+  await sida.evaluate(async () => {
+    window.__h = []; window.stats8.h = (n) => window.__h.push(n);
+    const { save } = await import('/js/state.js');
+    save.tut = { skip: 1 }; save.lvl = 6; save.rop.laddning = 0; save.rop.t = Date.now(); save.rop.kort = 1;
+    if (!save.obj.some((o) => o.typ === 'ljudtorn')) save.obj.push({ typ: 'ljudtorn', x: 30, y: 30, id: 9999 });
+    window.__pz.G.menus.visa('ljudtorn');
+  });
+  await sida.waitForTimeout(300); await bild('ladda-kort');
+  await tryck(...await mitt('skicka')); await sida.waitForTimeout(300);
+  const efterKort = await sida.evaluate(async () => { const { save } = await import('/js/state.js'); return [save.rop.laddning, save.rop.kort]; });
+  await bild('ladda-efter-kort');
+  await sida.evaluate(async () => { const { save } = await import('/js/state.js'); save.rop.laddning = 0; });
+  await sida.waitForTimeout(300); await bild('ladda-tomt');
+  await tryck(...await mitt('skicka')); await sida.waitForTimeout(400); await bild('ladda-butik');
+  console.log(JSON.stringify({ efterKort, h: await sida.evaluate(() => window.__h), oppen: await sida.evaluate(() => window.__pz.G.menus.oppen) }));
+}
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×
   await sida.evaluate(async () => {

@@ -420,6 +420,8 @@ export default {
     "Klapphage": "Mini zoo",
     "Zootåget": "Kolejka",
     "Logga in i Game Center under Inställningar på telefonen": "Zaloguj się do Game Center w Ustawieniach telefonu",
+    "Ladda nu": "Naładuj",
+    "Ett lockropskort laddade tornet": "Karta wabika naładowała wieżę",
   },
   dec: ",", tus: " ",
 };

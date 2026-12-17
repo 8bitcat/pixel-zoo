@@ -420,6 +420,8 @@ export default {
     "Klapphage": "Granja de caricias",
     "Zootåget": "Tren del zoo",
     "Logga in i Game Center under Inställningar på telefonen": "Inicia sesión en Game Center en los Ajustes del teléfono",
+    "Ladda nu": "Cargar ya",
+    "Ett lockropskort laddade tornet": "Una carta de reclamo cargó la torre",
   },
   dec: ",", tus: ".",
 };
