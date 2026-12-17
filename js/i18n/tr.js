@@ -358,6 +358,8 @@ export default {
     "Skräp på gångarna": "Yollarda çöp var",
     "{0} trivs inte": "{0} mutsuz",
     "Två fingrar flyttar kartan.": "İki parmak haritayı kaydırır.",
+    "Kläck nu": "Şimdi",
+    "Kläck nu kostar 1 lockropskort. Du har {0}.": "Hemen çıkarmak 1 çağrı kartı. Sende {0} var.",
   },
   dec: ",", tus: ".",
 };

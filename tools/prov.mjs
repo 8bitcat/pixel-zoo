@@ -193,6 +193,23 @@ if (arg.includes('--hud')) {
   await bild('h2-bygg');
   await sida.evaluate(() => window.__pz.G.menus.visa('bygg', 'kiosk')); await sida.waitForTimeout(300); await bild('h3-palett');
 }
+if (arg.includes('--klack')) {
+  // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×
+  await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js');
+    save.tut = { skip: 1 }; save.lvl = 5; save.kr = 9000; save.rop.kort = 2;
+    for (let y = 25; y >= 12; y--) sim.laggGang(19, y);
+    for (const [x, y] of [[20, 16], [21, 20], [14, 18]]) if (sim.byggObj('klackeri', x, y)) break;
+    sim.laggAgg('flamingo', 'kop'); sim.laggAgg('pingvin', 'kop');
+    window.__pz.G.menus.stang(); window.__pz.G.menus.visa('klackeri');
+  });
+  await sida.waitForTimeout(400); await bild('k1-klackeri');
+  await tryck(...await mitt('klackNu')); await sida.waitForTimeout(500);
+  console.log('efter Kläck nu: ' + await sida.evaluate(() => window.__pz.G.menus.oppen + ', kort ' + window.__pz.save.rop.kort));
+  await bild('k2-nyart');
+  await sida.evaluate(() => { window.__pz.G.menus.stang(); window.__pz.G.menus.visa('djurbok'); }); await sida.waitForTimeout(300); await bild('k3-djurbok');
+  await sida.evaluate(() => { window.__pz.G.menus.M.bokSel = 'flamingo'; }); await sida.waitForTimeout(300); await bild('k4-bokdetalj');
+}
 if (arg.includes('--menyer')) {
   for (const m of ['gava', 'butik', 'meny', 'installningar', 'sprak', 'djurbok', 'uppdrag', 'nivaer', 'klackeri', 'personal', 'vanner', 'fler', 'grind']) {
     await sida.evaluate((m) => window.__pz.G.menus.visa(m), m); await sida.waitForTimeout(350); await bild('m-' + m);

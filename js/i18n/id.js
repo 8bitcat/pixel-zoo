@@ -358,6 +358,8 @@ export default {
     "Skräp på gångarna": "Sampah di jalan",
     "{0} trivs inte": "{0} tidak betah",
     "Två fingrar flyttar kartan.": "Dua jari menggeser peta.",
+    "Kläck nu": "Tetas",
+    "Kläck nu kostar 1 lockropskort. Du har {0}.": "Tetas sekarang butuh 1 kartu panggilan. Kamu punya {0}.",
   },
   dec: ",", tus: ".",
 };

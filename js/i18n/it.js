@@ -358,6 +358,8 @@ export default {
     "Skräp på gångarna": "Rifiuti sui vialetti",
     "{0} trivs inte": "{0}: non stanno bene",
     "Två fingrar flyttar kartan.": "Due dita spostano la mappa.",
+    "Kläck nu": "Schiudi",
+    "Kläck nu kostar 1 lockropskort. Du har {0}.": "Schiudere subito costa 1 carta richiamo. Ne hai {0}.",
   },
   dec: ",", tus: ".",
 };

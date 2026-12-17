@@ -358,6 +358,8 @@ export default {
     "Skräp på gångarna": "Odpadky na cestách",
     "{0} trivs inte": "{0}: není spokojený",
     "Två fingrar flyttar kartan.": "Dvěma prsty posuneš mapu.",
+    "Kläck nu": "Vylíhni",
+    "Kläck nu kostar 1 lockropskort. Du har {0}.": "Vylíhnutí hned stojí 1 kartu vábení. Máš {0}.",
   },
   dec: ",", tus: " ",
 };
