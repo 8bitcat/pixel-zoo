@@ -56,3 +56,4 @@
 - 2026-12-17 Del 12 (a1): ägget skakar, spricker i tre steg, toppen lyfter och djuret hoppar ut i Kläckeriet innan Ny art visas; äggen ritas i 2×. OTA 1.0.11.
 - 2026-12-17 Del 14 (a3): ett lyckat lockrop syns i parken när rutorna stängs – ljudvågor från tornet, och det nya djuret går in genom grinden och hoppar upp till «N djur väntar» (+1). Ny effektmodul js/fx.js. OTA 1.0.12.
 - 2026-12-17 Del 17 (a6): hus poppar upp ur marken med en studs och ett dammoln, staketet växer stolpe för stolpe från hörnet, och det som rivs skakar och sjunker ihop i damm (även gång och hela inhägnader). OTA 1.0.13.
+- 2026-12-17 Del 18 (a7): ett insatt djur kommer från gången bredvid hägnet, hoppar över staketet och springer till sin plats i stället för att dyka upp mitt i hägnet. OTA 1.0.14.

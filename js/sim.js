@@ -180,6 +180,7 @@ export function sattDjur(e, art, fodd = Date.now()) {
   const d = { art, fodd };
   e.djur.push(d);
   spawnDjur(e, d);
+  springIn(e, rt.djur[rt.djur.length - 1]);
   persist();
   return true;
 }
@@ -191,6 +192,15 @@ function friaRutor(e) {
 function spawnDjur(e, d) {
   const fr = friaRutor(e), r = fr[Math.floor(rnd() * fr.length)] || [e.x + 1, e.y + 1];
   rt.djur.push({ e, d, art: d.art, x: r[0] * T + 8, y: r[1] * T + 12, tx: null, ty: null, vila: rnd() * 3, anim: 0, flip: rnd() < 0.5, t: rnd() * 10, sover: false, ater: 0 });
+}
+// ett insatt djur kommer från gången bredvid hägnet, hoppar över staketet och springer till sin plats
+function springIn(e, a) {
+  const gang = (x, y) => inne(x, y) && save.mark[idx(x, y)] === 'gang';
+  let st = null;
+  for (let i = 0; i < e.w && !st; i++) { const x = e.x + i; if (gang(x, e.y + e.h)) st = [x * T + 8, (e.y + e.h) * T + 12]; else if (gang(x, e.y - 1)) st = [x * T + 8, (e.y - 1) * T + 12]; }
+  for (let j = 0; j < e.h && !st; j++) { const y = e.y + j; if (gang(e.x + e.w, y)) st = [(e.x + e.w) * T + 8, y * T + 12]; else if (gang(e.x - 1, y)) st = [(e.x - 1) * T + 8, y * T + 12]; }
+  if (!st) st = [(e.x + (e.w >> 1)) * T + 8, (e.y + e.h) * T + 12];
+  a.tx = a.x; a.ty = a.y; a.x = st[0]; a.y = st[1]; a.in = { x: st[0], y: st[1] }; a.vila = 0;
 }
 export function byggDjur() { rt.djur = []; for (const e of save.inh) for (const d of e.djur) spawnDjur(e, d); }
 
@@ -449,8 +459,10 @@ function djurTick(a, dt) {
     const x0 = (e.x + 1) * T + 4, x1 = (e.x + e.w - 1) * T - 4, y0 = (e.y + 1) * T + 8, y1 = (e.y + e.h - 1) * T - 2;
     a.tx = Math.max(x0, Math.min(x1, a.x + (rnd() - 0.5) * 70)); a.ty = Math.max(y0, Math.min(y1, a.y + (rnd() - 0.5) * 50));
   }
-  const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy), fart = 7 + (ART[a.art].rar === 0 ? 2 : 0);
-  if (d < 0.8) { a.tx = null; a.vila = 0.8 + rnd() * 2.5; return; }
+  const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy), fart = a.in ? 30 : 7 + (ART[a.art].rar === 0 ? 2 : 0);
+  if (d < 0.8) { a.tx = null; a.vila = 0.8 + rnd() * 2.5; a.in = null; a.hopp = 0; return; }
+  // på väg in: ett hopp över staketet under de första 22 bildpunkterna
+  if (a.in) { const ds = Math.hypot(a.x - a.in.x, a.y - a.in.y); a.hopp = ds < 22 ? Math.round(Math.sin((ds / 22) * Math.PI) * 9) : 0; }
   const s = Math.min(d, fart * dt); a.x += (dx / d) * s; a.y += (dy / d) * s;
   if (Math.abs(dx) > 0.3) a.flip = dx < 0;
   a.anim = 2 + (Math.floor(a.t * 6) % 2);

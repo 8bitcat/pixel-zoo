@@ -231,6 +231,23 @@ if (arg.includes('--bygganim')) {
   await sida.evaluate(() => { window.__pz.frys = false; }); await sida.waitForTimeout(1200);
   console.log('fx kvar ' + await sida.evaluate(() => window.__pz.fx.length) + ', pop ' + await sida.evaluate(() => window.__pz.rt.popObj.size + '/' + window.__pz.rt.popInh.size));
 }
+if (arg.includes('--springin')) {
+  // del 18: ett insatt djur kommer från gången, hoppar över staketet och springer in
+  await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'), { centrera } = await import('/js/game.js');
+    save.tut = { skip: 1 }; save.kr = 20000;
+    for (let y = 25; y >= 12; y--) sim.laggGang(19, y);
+    const e = sim.byggInh(14, 14, 5, 5, 'ang'); centrera(17, 17); window.__pz.G.menus.stang();
+    window.__pz.rt.fxT = 99;
+    window.__pz.frys = true;
+    sim.sattDjur(e, 'zebra');
+    const a = window.__pz.rt.djur[window.__pz.rt.djur.length - 1]; window.__pz.testDjur = a;
+  });
+  for (const n of ['a', 'b', 'c', 'd', 'e']) {
+    await sida.waitForTimeout(120); await bild('i1' + n);
+    console.log(n + ' ' + await sida.evaluate(async () => { const a = window.__pz.testDjur; const r = [Math.round(a.x), Math.round(a.y), a.hopp || 0, !!a.in].join(','); const sim = await import('/js/sim.js'); for (let i = 0; i < 4; i++) sim.tick(0.05); return r; }));
+  }
+}
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×
   await sida.evaluate(async () => {
