@@ -94,6 +94,14 @@ export const BYGG = {
   fontan: { namn: 'Fontän', typ: 'dekor', tw: 2, th: 2, pris: 900, lvl: 5, trivsel: 8 },
   staty: { namn: 'Djurstaty', typ: 'dekor', tw: 1, th: 1, pris: 400, lvl: 6, trivsel: 5 },
   blomsterbage: { namn: 'Rosenbåge', typ: 'dekor', tw: 1, th: 1, pris: 250, lvl: 9, trivsel: 4 },
+  // guldstatyerna: belöningen för en hel samling i Djurboken (samling.js), gratis och en av varje
+  guld_sma: { namn: 'Guldstaty', typ: 'dekor', tw: 2, th: 1, pris: 0, lvl: 1, trivsel: 8, unik: true, belo: 'sma' },
+  guld_hov: { namn: 'Guldstaty', typ: 'dekor', tw: 2, th: 1, pris: 0, lvl: 1, trivsel: 8, unik: true, belo: 'hov' },
+  guld_bjorn: { namn: 'Guldstaty', typ: 'dekor', tw: 2, th: 1, pris: 0, lvl: 1, trivsel: 8, unik: true, belo: 'bjorn' },
+  guld_rov: { namn: 'Guldstaty', typ: 'dekor', tw: 2, th: 1, pris: 0, lvl: 1, trivsel: 8, unik: true, belo: 'rov' },
+  guld_apa: { namn: 'Guldstaty', typ: 'dekor', tw: 2, th: 1, pris: 0, lvl: 1, trivsel: 8, unik: true, belo: 'apa' },
+  guld_hav: { namn: 'Guldstaty', typ: 'dekor', tw: 2, th: 1, pris: 0, lvl: 1, trivsel: 8, unik: true, belo: 'hav' },
+  guld_agg: { namn: 'Guldstaty', typ: 'dekor', tw: 2, th: 1, pris: 0, lvl: 1, trivsel: 8, unik: true, belo: 'agg' },
 };
 // vilken dekor som passar i vilken mark (djuren trivs bättre med den)
 export const PASSAR = {
@@ -107,7 +115,7 @@ export const PASSAR = {
 export const MENY_BYGG = {
   kiosk: ['glasskiosk', 'dryckkiosk', 'korvkiosk', 'popcornkiosk', 'souvenir'],
   tjanst: ['soptunna', 'bank', 'toalett', 'lampa', 'ljudtorn', 'klackeri'],
-  dekor: ['trad', 'buske', 'blommor', 'sten', 'stock', 'gran', 'bambu', 'termitstack', 'isflak', 'palm', 'fontan', 'staty', 'blomsterbage'],
+  dekor: ['trad', 'buske', 'blommor', 'sten', 'stock', 'gran', 'bambu', 'termitstack', 'isflak', 'palm', 'fontan', 'staty', 'blomsterbage', 'guld_sma', 'guld_hov', 'guld_bjorn', 'guld_rov', 'guld_apa', 'guld_hav', 'guld_agg'],
 };
 
 export const PRIS = { gang: 5, staket: 10, mark: 4, riv: 0.5 };

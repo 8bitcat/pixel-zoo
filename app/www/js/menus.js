@@ -12,6 +12,7 @@ import { play, setMuted, isMuted, setMusicOff, isMusicOff, tonSpela } from './so
 import { CARDS, gv, giftReady, claim, streakNow } from './gavor.js';
 import { PRODUCTS, ORDER, owns, butiksOrdning } from './kop.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
+import { GRUPPER, gruppArter, gruppNamn, antalKand, samlad, BONUS } from './samling.js';
 import { ladda, ladMax, nastaLaddning, prova, skicka, odds, familjOppen, familjLvl, inlart, facit, TONER, LANGD, aggPris, kopAgg, dagensSpar } from './rop.js';
 import { valjVerktyg, verktyg, centrera, malText, L } from './game.js';
 import { notisOn, setNotis, notisAvailable, askOnce, declineAsk } from './notify.js';
@@ -160,7 +161,8 @@ const DRAW = {
   // byggpaletten (nederkant): kategori kiosk/tjanst/dekor, eller marktyperna (inh)
   bygg(g) {
     const kat = M.arg;
-    const lista = kat === 'inh' ? MARKER : MENY_BYGG[kat] || [];
+    // guldstatyerna syns först när samlingen är klar
+    const lista = kat === 'inh' ? MARKER : (MENY_BYGG[kat] || []).filter((id) => !BYGG[id].belo || samlad(BYGG[id].belo));
     const cw = 42, ch = 60, w = PW(240), per = Math.max(1, Math.floor((w - 10 + 3) / (cw + 3)));
     const rows = Math.ceil(lista.length / per), vis = Math.min(rows, 2);
     const h = vis * (ch + 3) + 22, x = Math.round((ui.W - w) / 2), y = ui.H - 44 - h;
@@ -500,27 +502,56 @@ const DRAW = {
       return;
     }
     const p = panel(g, x, y, w, h, t('Djurboken'), close);
-    const cw = 40, chh = 46, per = Math.max(1, Math.floor((p.w + 3) / (cw + 3)));
-    const rows = Math.ceil(ARTER.length / per), ox = p.x + Math.floor((p.w - (per * (cw + 3) - 3)) / 2);
+    const cw = 40, chh = 46, per = Math.max(1, Math.floor((p.w + 3) / (cw + 3))), ox = p.x + Math.floor((p.w - (per * (cw + 3) - 3)) / 2);
     text(g, t('{0} av {1} arter', Object.keys(save.kand).length, ARTER.length), p.x, p.y, { font: 'small', color: C.brown });
-    const top = p.y + 11, vh = p.h - 11;
-    const sc = ui.scroll('djurbok', p.x, top, p.w, vh, rows * (chh + 3));
+    const top = p.y + 11, vh = p.h - 11, HH = 50;
+    // en del per samling: guldstatyn man samlar mot, hur många arter man har, och arterna
+    let yy = 0;
+    const sek = GRUPPER.map((gr) => { const arter = gruppArter(gr), o = { gr, arter, y: yy }; yy += HH + Math.ceil(arter.length / per) * (chh + 3) + 6; return o; });
+    const sc = ui.scroll('djurbok', p.x, top, p.w, vh, yy);
     ui.clip(g, p.x, top, p.w, vh);
-    ARTER.forEach((a, i) => {
-      const cx = ox + (i % per) * (cw + 3), cy = top + Math.floor(i / per) * (chh + 3) - Math.round(sc.y);
-      if (cy > top + vh || cy + chh < top) return;
-      const kand = !!save.kand[a.id];
-      nine(g, 'bubbla', cx, cy, cw, chh);
-      djurRuta(g, a.id, cx + 2, cy + 2, cw - 4, 30, 'auto', 0, !kand, 2);
-      g.fillStyle = RAR[a.rar].farg; g.fillRect(cx + 3, cy + 33, cw - 6, 2);
-      text(g, fit(kand ? t(a.namn) : '???', cw - 4, 'small'), cx + cw / 2, cy + 37, { font: 'small', align: 'center', color: kand ? C.ink : C.grey });
-      if (a.lvl > save.lvl) icon(g, 'las', cx + cw - 15, cy + 1);
-      ui.hit(cx, cy, cw, chh, () => { M.bokSel = a.id; });
-    });
+    for (const sk of sek) {
+      const sy = top + sk.y - Math.round(sc.y), klar = samlad(sk.gr), n = antalKand(sk.gr);
+      if (sy < top + vh && sy + HH > top) {
+        nine(g, klar ? 'bubbla' : 'lapp', p.x, sy, p.w, HH - 4);
+        const st = spr('bygg', 'guld_' + sk.gr, 0);
+        if (!klar) g.globalAlpha = 0.4;
+        blit(g, st, p.x + 2, sy + HH - 5 - st.h);
+        g.globalAlpha = 1;
+        text(g, fit(t(gruppNamn(sk.gr)), p.w - 80, 'med'), p.x + 36, sy + 5, { font: 'med', color: C.ink });
+        text(g, n + '/' + sk.arter.length, p.x + p.w - 6, sy + 5, { font: 'small', align: 'right', color: klar ? C.green2 : C.brown });
+        bar(g, p.x + 36, sy + 17, p.w - 42, n / sk.arter.length, 4, klar ? C.green2 : C.gold);
+        const s2 = klar ? t('Klart! Guldstatyn finns under Dekor • +{0} % intäkter', BONUS * 100) : t('Alla arter ger en guldstaty och +{0} % intäkter', BONUS * 100);
+        para(g, s2, p.x + 36, sy + 25, p.w - 42, { font: 'small', color: klar ? C.green2 : C.brown, lh: 9 });
+      }
+      sk.arter.forEach((a, i) => {
+        const cx = ox + (i % per) * (cw + 3), cy = sy + HH + Math.floor(i / per) * (chh + 3);
+        if (cy > top + vh || cy + chh < top) return;
+        const kand = !!save.kand[a.id];
+        nine(g, 'bubbla', cx, cy, cw, chh);
+        djurRuta(g, a.id, cx + 2, cy + 2, cw - 4, 30, 'auto', 0, !kand, 2);
+        g.fillStyle = RAR[a.rar].farg; g.fillRect(cx + 3, cy + 33, cw - 6, 2);
+        text(g, fit(kand ? t(a.namn) : '???', cw - 4, 'small'), cx + cw / 2, cy + 37, { font: 'small', align: 'center', color: kand ? C.ink : C.grey });
+        if (a.lvl > save.lvl) icon(g, 'las', cx + cw - 15, cy + 1);
+        ui.hit(cx, cy, cw, chh, () => { M.bokSel = a.id; });
+      });
+    }
     ui.unclip(g);
     merMarke(g, sc);
   },
 
+  // en samling i Djurboken blev klar: guldstatyn och bonusen
+  samlad(g) {
+    const gr = M.arg, w = PW(240), h = 176, [x, y] = center(w, h), p = panel(g, x, y, w, h, t('{0} klart!', t(gruppNamn(gr))), close);
+    konfetti(g, ui.t - (M.oppnadT || 0));
+    const st = spr('bygg', 'guld_' + gr, 0), hopp = Math.round(Math.abs(Math.sin(ui.t * 3)) * 3);
+    g.drawImage(st.c, Math.round(p.x + p.w / 2 - st.w), p.y + 4 - hopp, st.w * 2, st.h * 2);
+    para(g, t('Du har alla arter i {0}. Guldstatyn är din, och parken tjänar {1} % mer.', t(gruppNamn(gr)), BONUS * 100), p.x, p.y + 82, p.w, { font: 'small', align: 'center' });
+    const bw = (p.w - 4) >> 1, by = p.y + p.h - 22;
+    button(g, p.x, by, bw, 22, t('Senare'), close, { color: 'gradde', font: 'small' });
+    button(g, p.x + bw + 4, by, bw, 22, t('Placera'), () => { stangAlla(); valjVerktyg('obj', { obj: 'guld_' + gr }); }, { color: 'gul', font: 'small' });
+    L.placera = [p.x + bw + 4, by, bw, 22];
+  },
   vantar(g) {
     const arter = [...new Set(save.vantar.map((d) => d.art))];
     if (!arter.length) return close();

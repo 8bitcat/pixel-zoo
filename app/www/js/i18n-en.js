@@ -370,4 +370,12 @@ export const EN = {
   "Dagens spår: {0}": "Today's track: {0}",
   "Dagens djurspår! Dubbel chans på Sällsynt.": "Today's animal track! Double chance of Rare.",
   "Dagens djurspår: {0}. Dubbel chans på sällsynta djur i Ljudtornet!": "Today's animal track: {0}. Double chance of rare animals in the Sound Tower!",
+  "Äggdjuren": "Egg animals",
+  "Guldstaty": "Gold statue",
+  "Alla arter ger en guldstaty och +{0} % intäkter": "All species give a gold statue and +{0}% income",
+  "Klart! Guldstatyn finns under Dekor • +{0} % intäkter": "Done! The gold statue is under Decor • +{0}% income",
+  "Samla alla arter i familjen först": "Collect every species in the family first",
+  "{0} klart!": "{0} complete!",
+  "Du har alla arter i {0}. Guldstatyn är din, och parken tjänar {1} % mer.": "You have every species in {0}. The gold statue is yours, and the park earns {1}% more.",
+  "Placera": "Place",
 };
