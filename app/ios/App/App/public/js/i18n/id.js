@@ -420,6 +420,8 @@ export default {
     "Klapphage": "Kebun Elus",
     "Zootåget": "Kereta Zoo",
     "Logga in i Game Center under Inställningar på telefonen": "Masuk ke Game Center di Pengaturan ponsel",
+    "Ladda nu": "Isi sekarang",
+    "Ett lockropskort laddade tornet": "Kartu panggilan mengisi menara",
   },
   dec: ",", tus: ".",
 };

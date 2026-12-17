@@ -420,6 +420,8 @@ export default {
     "Klapphage": "Streichelzoo",
     "Zootåget": "Zoobahn",
     "Logga in i Game Center under Inställningar på telefonen": "Melde dich in den Einstellungen des Telefons bei Game Center an",
+    "Ladda nu": "Jetzt laden",
+    "Ett lockropskort laddade tornet": "Eine Lockruf-Karte hat den Turm geladen",
   },
   dec: ",", tus: ".",
 };

@@ -420,6 +420,8 @@ export default {
     "Klapphage": "Silityseläintarha",
     "Zootåget": "Eläintarhajuna",
     "Logga in i Game Center under Inställningar på telefonen": "Kirjaudu Game Centeriin puhelimen Asetuksissa",
+    "Ladda nu": "Lataa nyt",
+    "Ett lockropskort laddade tornet": "Huutokortti latasi tornin",
   },
   dec: ",", tus: " ",
 };

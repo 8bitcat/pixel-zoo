@@ -146,6 +146,7 @@ const G = {
     else if (o === 'vanner') G.menus.visa('vanner');
     else if (o === 'agg') G.menus.visa('klackeri');
     else if (o === 'rop') G.menus.visa('ljudtorn');
+    else if (o === 'vinter' && vinterAktiv()) G.menus.visa('vinter');   // In-App Event «Vinterzoo» (p7)
   },
   // besök en väns zoo: vännens park ersätter vår egen tills man trycker Hem
   async besok(kod) {
@@ -276,7 +277,8 @@ function ritaRuta(now) {
   ui.ctx = ctx; ui.begin(); ui.markScrolls();
   const paus = G.menus.oppen === 'meny';
   if (!paus) { if (G.scen === 'besok') visningTick(dt); else tick(dt); }
-  if (G.scen === 'start') { ritaStart(ctx, dt); G.menus.draw(ctx, dt); } else if (G.scen === 'besok') {
+  if (window.__pz.bild) { klamp(); ritaVarld(ctx, cam, cam.z, {}); ritaFx(ctx, cam, dt, 'park', false, L); }   // bara parken (händelse- och butiksbilder)
+  else if (G.scen === 'start') { ritaStart(ctx, dt); G.menus.draw(ctx, dt); } else if (G.scen === 'besok') {
     klamp();
     ritaVarld(ctx, cam, cam.z, {});
     ritaFx(ctx, cam, dt, 'park', paus, L);
@@ -418,6 +420,8 @@ try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); }
 startStyr();
 startNotify(G);
 startGameCenter(G);
+// ?open=vinter (In-App Event i App Store) och andra djuplänkar från webben
+try { const o = new URLSearchParams(location.search).get('open'); if (o) setTimeout(() => G.deepLink(o), 800); } catch { /* ingen URL */ }
 startShop((k) => { if (k) G.efterKop(k); });
 
 Promise.all([laddaTypsnitt(), laddaGrafik()]).then(() => {

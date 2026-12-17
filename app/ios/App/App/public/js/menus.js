@@ -416,12 +416,18 @@ const DRAW = {
       const res = skicka(R.fam, R.toner, med);
       if (!res) { say(med === 'laddning' ? t('Ljudtornet laddar. Vänta eller använd ett lockropskort.') : t('Inga kort kvar')); play('fel'); return; }
       play('rop'); R.toner = inlart(R.fam) ? facit(R.fam) : []; R.forsok = [];
+      if (med === 'laddning' && save.rop.laddning <= 0) G.st8?.('rop_tomt');   // tornet tomt (p1)
       if (G.guideSista?.()) close();          // guidens rop: tornet stängs så att det nya djuret syns direkt
       G.guideDone?.('skicka');
       nyttDjur(res.art, 'rop');
     };
     const extra = (r.kort ? 1 : 0) + (r.guld ? 1 : 0), sw = p.w - extra * 46;
-    button(g, p.x, by, sw, 24, t('Skicka ropet'), () => sk('laddning'), { color: 'lila', icon: 'torn', font: 'small', disabled: r.laddning <= 0 });
+    // tomt torn (p3): «Ladda nu» – ett lockropskort ger en laddning, utan kort öppnas butiken med Lockropspaketet och Allt först
+    if (r.laddning <= 0) button(g, p.x, by, sw, 24, t('Ladda nu'), () => {
+      if (r.kort > 0) { r.kort--; r.laddning = 1; persist(); play('belonning'); say(t('Ett lockropskort laddade tornet')); G.st8?.('ladda_kort'); return; }
+      G.st8?.('ladda_nu'); G.menus.visa('butik', 'rop_tomt');
+    }, { color: 'gul', icon: 'torn', font: 'small' });
+    else button(g, p.x, by, sw, 24, t('Skicka ropet'), () => sk('laddning'), { color: 'lila', icon: 'torn', font: 'small' });
     L.skicka = [p.x, by, sw, 24];
     let ex = p.x + sw + 2;
     if (r.kort) { button(g, ex, by, 44, 24, '×' + r.kort, () => sk('kort'), { color: 'gul', icon: 'kort', font: 'small' }); ex += 46; }
@@ -472,7 +478,7 @@ const DRAW = {
       if (an >= 0) {
         RarBand(g, ART[e.art].rar, cx + 3, cy + 40, cw - 6);
         aggKlacks(g, e.art, cx + cw / 2, cy + 38, an);
-        if (an >= 1.3 && !M.klAnim.klar) { M.klAnim.klar = true; const a = klack(k.platser.indexOf(e)); M.klAnim = null; if (a) { play('agg_klackt'); G.guideDone?.('klack'); } persist(); }
+        if (an >= 1.3 && !M.klAnim.klar) { M.klAnim.klar = true; const a = klack(k.platser.indexOf(e)); M.klAnim = null; if (a) { play('agg_klackt'); G.guideDone?.('klack'); G.st8?.('klack'); } persist(); }
         ui.block(cx, cy, cw, RH - 4);
         continue;
       }
@@ -486,7 +492,7 @@ const DRAW = {
         text(g, fmtTid(kvar), cx + cw / 2, cy + 57, { font: 'small', align: 'center', color: C.brown });
         // «Kläck nu» för ett lockropskort; utan kort leder knappen till butiken
         button(g, cx + 3, cy + 66, cw - 6, 16, fit(t('Kläck nu'), cw - 10, 'small'), () => {
-          if (!save.rop.kort) { say(t('Inga kort kvar')); play('fel'); G.butikKalla = 'klack_nu'; M.oppen = 'butik'; return; }
+          if (!save.rop.kort) { say(t('Inga kort kvar')); play('fel'); G.menus.visa('butik', 'klack_nu'); return; }
           save.rop.kort--; e.klar = Date.now(); G.st8?.('klack_nu'); persist(); borja();
         }, { color: 'gul', font: 'small' });
         if (i === 0) L.klackNu = [cx + 3, cy + 66, cw - 6, 16];
@@ -752,7 +758,7 @@ const DRAW = {
   butik(g) {
     const w = PW(260), h = Math.min(ui.H - 16, 340), [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Butik'), close);
     // varje kort så högt som texten kräver (smala skärmar och långa språk bryter fler rader)
-    const erb = !!G.startAktiv?.(), list = butiksOrdning(erb), vh = p.h - 48, dw = p.w - 28, kbw = 50;
+    const erb = !!G.startAktiv?.(), list = butiksOrdning(erb, M.arg === 'rop_tomt' || M.arg === 'klack_nu'), vh = p.h - 48, dw = p.w - 28, kbw = 50;
     const besk = (k) => t(PRODUCTS[k].kortText || PRODUCTS[k].desc);
     // namn och köpknapp på första raden, beskrivningen under i hela bredden: alla sex ryms utan att man scrollar
     const hojd = list.map((k) => 25 + paraH(besk(k), k === 'starter' && erb ? dw - tw(t('{0} kvar', G.startKvar()), 'small') - 12 : dw, 'small', 9) + 3);
@@ -983,12 +989,16 @@ export function makeMenus(g0) {
     get open() { return !!M.oppen; },
     visa(namn, arg = null) {
       if (namn === 'bygg' && M.oppen === 'bygg' && M.arg === arg) { close(); return; }
+      // butiken: varifrån den öppnades (p1) – källan som arg, annars rutan som var öppen, annars knappen i parken
+      if (namn === 'butik') {
+        const kalla = String((typeof arg === 'string' && arg) || M.oppen || (G.scen === 'start' ? 'start' : 'hud')).replace(/[^a-z0-9_]/g, '').slice(0, 20);
+        G.st8Once?.('butik_oppnad'); G.st8?.('butik_oppnad:' + kalla); arg = kalla;
+      }
       if (namn === 'nytt' && OVANPA.has(M.oppen)) M.stack.push({ oppen: M.oppen, arg: M.arg });
       else M.stack.length = 0;
       M.oppnadT = ui.t;
       M.oppen = namn; M.arg = arg; M.bokSel = M.bokSel || null; M.nivaScrollad = false; M.kodIn = undefined;
       if (namn !== 'bygg' && verktyg.typ !== 'titta' && namn !== 'nytt' && namn !== 'niva') valjVerktyg('titta');
-      if (namn === 'butik') G.st8Once?.('butik_oppnad');
       if (namn === 'erbjudande') G.st8Once?.('erbjudande_visat');
       play(namn === 'bygg' ? 'click' : 'oppna');
       G.guideDone?.('meny:' + namn);

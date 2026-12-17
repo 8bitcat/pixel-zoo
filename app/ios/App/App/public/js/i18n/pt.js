@@ -420,6 +420,8 @@ export default {
     "Klapphage": "Quinta pedagógica",
     "Zootåget": "Comboio do zoo",
     "Logga in i Game Center under Inställningar på telefonen": "Inicia sessão no Game Center nas Definições do telefone",
+    "Ladda nu": "Carregar",
+    "Ett lockropskort laddade tornet": "Um cartão de chamado carregou a torre",
   },
   dec: ",", tus: ".",
 };
