@@ -366,6 +366,7 @@ export default {
     "Dubbelt inträde, för alltid": "Entrada doble, para siempre",
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 cartas de reclamo y 1 carta dorada. Las probabilidades están en la Torre sonora.",
     "Byggd": "Hecho",
+    "Tryck på skräpet (+2), eller bygg en soptunna": "Toca la basura (+2) o construye una papelera",
   },
   dec: ",", tus: ".",
 };

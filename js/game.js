@@ -120,7 +120,9 @@ function ritaSpoke(g) {
     g.fillStyle = ok ? '#4c8a36' : '#c23e3a'; g.fillRect(x * T, y * T, w * T, 1); g.fillRect(x * T, (y + h) * T - 1, w * T, 1); g.fillRect(x * T, y * T, 1, h * T); g.fillRect((x + w) * T - 1, y * T, 1, h * T);
     const s = `${w}×${h} • ${tal(inhPris(w, h, v.mark))}`;
     text(g, s, (x + w / 2) * T, y * T - 9, { font: 'small', align: 'center', color: C.cream, outline: C.ink });
-    if (fel && w * h > 1) text(g, t(fel), (x + w / 2) * T, (y + h) * T + 3, { font: 'small', align: 'center', color: '#ffc0b0', outline: C.ink });
+    // felet visas i verktygsraden ovanför byggraden (ritaByggrad), där högerspalten inte klipper det, och står kvar en stund efter släppet
+    const f = fel && w * h > 1 ? t(fel) : !fel && save.kr < inhPris(w, h, v.mark) ? t('Inte tillräckligt med mynt') : null;
+    if (f) { v.fel = f; v.felTid = performance.now(); } else v.fel = null;
   }
   if (v.typ === 'satt') {
     const d = save.vantar[v.satt];
@@ -156,6 +158,10 @@ function stjarnor(g, x, y, v, d = 11) {
 export const L = {};       // knapparnas lägen (guiden pekar på dem)
 // den viktigaste orsaken till att betyget är under 4,5 stjärnor, och vad knappen gör åt den
 function betygOrsak() {
+  // första gången skräp ligger: ett tips som försvinner när man plockat skräp eller har en soptunna (oavsett betyg)
+  const tips = (save.tips ||= {});
+  if (!tips.skrap && (save.stat.skrap > 0 || save.obj.some((o) => o.typ === 'soptunna'))) tips.skrap = 1;
+  if (!tips.skrap && save.skrap.length >= 3) return { s: t('Tryck på skräpet (+2), eller bygg en soptunna'), knapp: t('Bygg'), gor: () => { valjVerktyg('obj', { obj: 'soptunna' }); } };
   if (!rt.grindKopplad || rt.betyg >= 4.5 || !save.inh.some((e) => e.djur.length)) return null;
   const har = (f) => save.obj.some((o) => f(o) && G.nåbar(o));
   const bygg = (id, s) => BYGG[id].lvl > save.lvl ? null : { s: s || t('Besökarna saknar {0}', t(BYGG[id].namn)), knapp: t('Bygg'), gor: () => { valjVerktyg('obj', { obj: id }); } };
@@ -190,7 +196,10 @@ export function ritaHud(g) {
   stjarnor(g, x0 + 26, 4, rt.betyg, Math.min(11, Math.floor((pw - 30) / 5)));
   bar(g, x0 + 26, 20, pw - 31, xpDel(), 5, C.gold);
   const nm = nastaMal();
-  text(g, fit(nm ? t('Nästa: {0} (nivå {1})', malText(nm.u), nm.n) : t('Alla nivåer klara!'), pw - 8, 'small'), x0 + 4, 31, { font: 'small', color: C.ink });
+  // «Nästa: Flamingo (nivå 2)», eller kortare «Nivå 2: Flamingo» när det inte ryms bredvid myntrutan
+  const lang = nm ? t('Nästa: {0} (nivå {1})', malText(nm.u), nm.n) : t('Alla nivåer klara!');
+  const nt = nm && tw(lang, 'small') > pw - 8 ? t('Nivå {0}', nm.n) + ': ' + malText(nm.u) : lang;
+  text(g, fit(nt, pw - 8, 'small'), x0 + 4, 31, { font: 'small', color: C.ink });
   L.nivaer = [x0, 3, pw, 42];
   // högerspalten: Lockrop, Ägg, Djur, Uppdrag, Gåva, Butik
   ladda();
@@ -264,13 +273,15 @@ function ritaByggrad(g, x0, x1) {
     let s = '';
     if (v.typ === 'gang') s = t('Dra med fingret för att lägga gång • {0} per ruta', PRIS.gang) + ' ' + t('Två fingrar flyttar kartan.');
     else if (v.typ === 'inh') s = t('Dra en rektangel för en inhägnad med {0}', t(MARK[v.mark].namn)) + ' ' + t('Två fingrar flyttar kartan.');
+    const felNu = v.typ === 'inh' && v.fel && performance.now() - (v.felTid || 0) < 2500;
+    if (felNu) s = v.fel;
     else if (v.typ === 'obj') s = t('Tryck där {0} ska stå • {1}', t(BYGG[v.obj].namn), tal(BYGG[v.obj].pris));
     else if (v.typ === 'riv') s = t('Tryck på det som ska rivas • halva priset tillbaka');
     else if (v.typ === 'satt') { const d = save.vantar[v.satt]; s = d ? t('Tryck på en inhägnad för {0}', t(ART[d.art].namn)) : ''; }
     const kw = 40, w = Math.min(ui.W - 10 - kw - 3, tw(s, 'small') + 12), hx = Math.round((ui.W - w - kw - 3) / 2), y = by - 22;
     const rader = paraH(s, w - 8, 'small'), hh = Math.max(16, rader + 7), yy = by - 6 - hh;
     nine(g, 'lapp', hx, yy, w, hh);
-    para(g, s, hx + 4, yy + 4, w - 8, { font: 'small', align: 'center' });
+    para(g, s, hx + 4, yy + 4, w - 8, { font: 'small', align: 'center', color: felNu ? C.red : C.ink });
     button(g, hx + w + 3, yy + hh - 18, kw, 18, t('Klar'), () => valjVerktyg('titta'), { color: 'gron', font: 'small' });
     L.klar = [hx + w + 3, yy + hh - 18, kw, 18];
     if (v.typ === 'satt') {

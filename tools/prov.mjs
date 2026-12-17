@@ -223,6 +223,22 @@ if (arg.includes('--sma')) {
   console.log('tangent ' + JSON.stringify(await sida.evaluate(() => window.__pz.L.tangentA)));
   await sida.evaluate(() => window.__pz.G.menus.visa('djurbok')); await sida.waitForTimeout(250); await bild('p-djurbok');
 }
+if (arg.includes('--ritfel')) {
+  // del 8: för liten inhägnad → felet syns helt ovanför byggraden
+  await sida.evaluate(async () => { const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'); save.tut = { skip: 1 }; for (let y = 25; y >= 12; y--) sim.laggGang(19, y); const { valjVerktyg } = await import('/js/game.js'); valjVerktyg('inh', { mark: 'ang' }); });
+  await sida.waitForTimeout(200);
+  await dra([21, 16], [22, 17]);
+  console.log('fel: ' + await sida.evaluate(() => window.__pz.verktyg.fel));
+  await bild('r1-fel');
+}
+if (arg.includes('--skrap')) {
+  // del 10: första skräpet ger ett tips; tips försvinner efter första plockningen
+  await sida.evaluate(async () => { const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'); save.tut = { skip: 1 }; for (let y = 25; y >= 12; y--) sim.laggGang(19, y); save.skrap.push(sim.idx(19, 20), sim.idx(19, 21), sim.idx(19, 22)); });
+  await sida.waitForTimeout(300);
+  console.log('tips: ' + JSON.stringify(await sida.evaluate(() => window.__pz.L.orsak))); await bild('s1-tips');
+  const q = await ruta(19, 20); await sida.mouse.click(q[0], q[1]); await sida.waitForTimeout(300);
+  console.log('efter plock: ' + JSON.stringify(await sida.evaluate(() => [window.__pz.L.orsak, window.__pz.save.tips])));
+}
 if (arg.includes('--menyer')) {
   for (const m of ['gava', 'butik', 'meny', 'installningar', 'sprak', 'djurbok', 'uppdrag', 'nivaer', 'klackeri', 'personal', 'vanner', 'fler', 'grind']) {
     await sida.evaluate((m) => window.__pz.G.menus.visa(m), m); await sida.waitForTimeout(350); await bild('m-' + m);

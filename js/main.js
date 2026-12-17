@@ -143,7 +143,7 @@ bindGame(G);
 
 // spelets händelser från simuleringen
 rt.hand.ljud = (n) => play(n);
-rt.hand.toast = (s) => G.toast(t(s));
+rt.hand.toast = (s) => { if (verktyg.typ === 'inh' && verktyg.fel === t(s)) return; G.toast(t(s)); };   // ritfelet står redan i verktygsraden
 rt.hand.onArt = (art, kalla, ny) => {
   save.stat.djur = (save.stat.djur || 0) + 1;
   if (kalla === 'rop') { save.stat.rop = (save.stat.rop || 0) + 1; if (save.stat.rop === 1) st8('forsta_vinst'); }
