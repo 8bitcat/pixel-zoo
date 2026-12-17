@@ -22,6 +22,8 @@ export const rt = {
   tid: 0, markAndrad: true, kantAndrad: true,
   grindKopplad: false, dragning: 0, betyg: 3, inkomstMin: 0,
   hand: { onSale: null, onArt: null, onAgg: null, onNiva: null, onKlack: null, ljud: null, toast: null },
+  // animationer (fx.js räknar fxT och tömmer fxNy): när ett hus byggdes, när en inhägnads staket restes
+  fxT: 0, fxNy: [], popObj: new Map(), popInh: new Map(),
 };
 const ljud = (n) => rt.hand.ljud?.(n);
 const toast = (s) => rt.hand.toast?.(s);
@@ -100,6 +102,7 @@ export function byggInh(x, y, w, h, mark) {
   save.obj = save.obj.filter((o) => !(o.vild && o.x >= x && o.y >= y && o.x < x + w && o.y < y + h));
   const e = { id: nyId(), x, y, w, h, mark, art: null, djur: [], avel: 0 };
   save.inh.push(e);
+  rt.popInh.set(e, rt.fxT);
   byggOcc(); raknaBygg(); geXp(2); persist();
   return e;
 }
@@ -126,6 +129,7 @@ export function byggObj(typ, x, y) {
   const o = { id: nyId(), typ, x, y };
   if (typ === 'klackeri') o.platser = [];
   save.obj.push(o);
+  rt.popObj.set(o, rt.fxT); rt.fxNy.push({ typ: 'damm', x, y, w: BYGG[typ].tw, h: BYGG[typ].th });
   byggOcc(); raknaBygg(); geXp(1); persist();
   ljud('bygg');
   return o;
@@ -138,6 +142,7 @@ export function riv(x, y) {
     if (b.rivbar === false) { toast('Entrén kan inte rivas'); ljud('fel'); return false; }
     if (o.typ === 'klackeri' && (o.platser || []).length) { toast('Kläckeriet har ägg i sig'); ljud('fel'); return false; }
     save.obj = save.obj.filter((q) => q !== o);
+    rt.fxNy.push({ typ: 'riv', o: { typ: o.typ, x: o.x, y: o.y } }, { typ: 'damm', x: o.x, y: o.y, w: b.tw, h: b.th });
     save.kr += o.vild ? 0 : Math.floor(b.pris * PRIS.riv);
     if (o.vild) save.kr -= 0;
     byggOcc(); persist(); ljud('riv'); return true;
@@ -146,6 +151,7 @@ export function riv(x, y) {
     const e = c.e;
     for (const d of e.djur) save.vantar.push({ art: d.art, fodd: d.fodd });
     save.inh = save.inh.filter((q) => q !== e);
+    rt.fxNy.push({ typ: 'damm', x: e.x, y: e.y, w: e.w, h: e.h, kant: true });
     save.obj = save.obj.filter((o) => !(o.x >= e.x && o.y >= e.y && o.x < e.x + e.w && o.y < e.y + e.h));
     save.kr += Math.floor(inhPris(e.w, e.h, e.mark) * PRIS.riv);
     rt.djur = rt.djur.filter((d) => d.e !== e);
@@ -153,6 +159,7 @@ export function riv(x, y) {
   }
   if (inne(x, y) && save.mark[idx(x, y)] === 'gang') {
     save.mark[idx(x, y)] = 'gras'; save.kr += Math.floor(PRIS.gang * PRIS.riv);
+    rt.fxNy.push({ typ: 'damm', x, y, w: 1, h: 1, liten: true });
     rt.markAndrad = true; rt.kantAndrad = true; rt.grindKopplad = arGang(GRIND.x + 1, GRIND.y - 1);
     persist(); ljud('riv'); return true;
   }
