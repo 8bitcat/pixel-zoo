@@ -49,6 +49,8 @@ function guldStatyer() {
   }
 }
 export const finns = (grupp, id) => !!KALLOR[grupp]?.[id];
+// ett motiv som ritas i kod utanför art/-filerna (händelser): lagg('bygg', 'julgran', { w, h, rita })
+export function lagg(grupp, id, d) { (KALLOR[grupp] ||= {})[id] = d; }
 export const motiv = (grupp, id) => KALLOR[grupp]?.[id] || null;
 
 function rita(d, f) {

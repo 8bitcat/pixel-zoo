@@ -7,6 +7,7 @@ import { save } from './state.js';
 import { rt, W, H, T, occAt, idx, inne } from './sim.js';
 import { BYGG, ART } from './data.js';
 import { text } from './ui.js';
+import { vinterAktiv } from './vinter.js';
 
 const PAL = A.PAL;
 let markC = null, markG = null;
@@ -27,6 +28,17 @@ function ritaMark() {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const typ = typer[idx(x, y)], v = Math.floor(A.hash(x, y, 5) * 4);
     g.drawImage(rutaBild(typ, v).c, x * T, y * T);
+  }
+  // Vinterzoo: snöfläckar på gräs, äng och skog (fasta, ur rutans hash)
+  if (vinterAktiv()) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const typ = typer[idx(x, y)];
+    if (typ !== 'gras' && typ !== 'ang' && typ !== 'skog') continue;
+    for (let k = 0; k < 2; k++) {
+      if (A.hash(x, y, 20 + k) > 0.3) continue;
+      const px = x * T + Math.floor(A.hash(x, y, 30 + k) * 13), py = y * T + Math.floor(A.hash(x, y, 40 + k) * 14), w = 2 + Math.floor(A.hash(x, y, 50 + k) * 3);
+      g.fillStyle = '#d8e0e4'; g.fillRect(px, py + 1, w + 1, 1);
+      g.fillStyle = '#fff8ec'; g.fillRect(px, py, w, 1); g.fillRect(px + 1, py - 1, Math.max(1, w - 2), 1);
+    }
   }
   // kanter: en mörk rad innanför rutan där grannen är annan mark (gången mot gräset, marktyp mot marktyp)
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {

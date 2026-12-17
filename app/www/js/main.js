@@ -23,6 +23,7 @@ import { hello, sendDaily, V } from './vanner.js';
 import { giftReady } from './gavor.js';
 import { fx, nyFx } from './fx.js';
 import { gruppAv, samlad } from './samling.js';
+import { vinterAktiv, vinter } from './vinter.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
 
@@ -75,7 +76,12 @@ const G = {
   st8,
   st8Once(h) { const f = (save.sent ||= {}); if (f[h]) return; f[h] = 1; persist(); st8(h); },
   toast(s) { G.flash = { s, life: 2.4 }; },
-  goto(n) { G.scen = n; if (n === 'start') { valjVerktyg('titta'); music('meny'); } else music('park'); },
+  goto(n) {
+    G.scen = n;
+    if (n === 'start') { valjVerktyg('titta'); music('meny'); } else music('park');
+    // Vinterzoo: rutan visas en gång per år, när guiden är klar
+    if (n === 'spel' && vinterAktiv() && !G.guideAktiv?.() && !vinter().sett) { vinter().sett = true; persist(); G.visaSnart('vinter'); }
+  },
   // ett nytt djur visas direkt ovanpå Ljudtornet och Kläckeriet (menus.js lägger rutan ovanpå), annat väntar på sin tur
   visaSnart(namn, arg) { const o = G.menus.oppen; if (!o || o.startsWith('bygg') || LOS.has(o) || (namn === 'nytt' && (o === 'ljudtorn' || o === 'klackeri'))) G.menus.visa(namn, arg); else ko.push([namn, arg]); },
   // spelets signaler

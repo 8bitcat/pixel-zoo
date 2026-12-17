@@ -116,6 +116,7 @@ export function kanObj(typ, x, y) {
   if (b.lvl > save.lvl) return t('Låses upp på nivå {0}', b.lvl);
   if (b.unik && save.obj.some((o) => o.typ === typ)) return 'Det finns redan ett';
   if (b.belo && !samlad(b.belo)) return 'Samla alla arter i familjen först';
+  if (b.vinst && !save.vinter?.gran) return 'Klara vinteruppdragen först';
   let iInh = null;
   for (let j = y; j < y + b.th; j++) for (let i = x; i < x + b.tw; i++) {
     if (!inne(i, j)) return 'Utanför parken';
