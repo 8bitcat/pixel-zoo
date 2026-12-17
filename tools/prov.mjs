@@ -239,6 +239,17 @@ if (arg.includes('--skrap')) {
   const q = await ruta(19, 20); await sida.mouse.click(q[0], q[1]); await sida.waitForTimeout(300);
   console.log('efter plock: ' + JSON.stringify(await sida.evaluate(() => [window.__pz.L.orsak, window.__pz.save.tips])));
 }
+if (arg.includes('--niva')) {
+  // del 11+16: nivå upp med konfetti, studs och knapp till det nya
+  await sida.evaluate(() => { window.__pz.save.tut = { skip: 1 }; window.__pz.save.lvl = 3; window.__pz.G.menus.visa('niva', 3); });
+  await sida.waitForTimeout(150); await bild('n1-studs');
+  await sida.waitForTimeout(1500); await bild('n2-klar');
+  const r = await sida.evaluate(() => window.__pz.L.nivaVidare); console.log('vidare ' + JSON.stringify(r));
+  if (r) await tryck(r[0] + r[2] / 2, r[1] + r[3] / 2);
+  await sida.waitForTimeout(300);
+  console.log('efter: ' + await sida.evaluate(() => (window.__pz.G.menus.oppen || '-') + ' ' + window.__pz.verktyg.typ + ' ' + window.__pz.verktyg.mark));
+  await bild('n3-efter');
+}
 if (arg.includes('--menyer')) {
   for (const m of ['gava', 'butik', 'meny', 'installningar', 'sprak', 'djurbok', 'uppdrag', 'nivaer', 'klackeri', 'personal', 'vanner', 'fler', 'grind']) {
     await sida.evaluate((m) => window.__pz.G.menus.visa(m), m); await sida.waitForTimeout(350); await bild('m-' + m);

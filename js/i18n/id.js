@@ -367,6 +367,7 @@ export default {
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 kartu panggilan dan 1 kartu emas. Peluangnya ada di Menara Suara.",
     "Byggd": "Dibangun",
     "Tryck på skräpet (+2), eller bygg en soptunna": "Ketuk sampahnya (+2), atau bangun tong sampah",
+    "Bygg {0}": "Bangun {0}",
   },
   dec: ",", tus: ".",
 };
