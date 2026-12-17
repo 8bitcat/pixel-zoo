@@ -365,6 +365,7 @@ export default {
     "8 000 mynt, 3 lockropskort, 1 guldkort": "8 000 kolikkoa, 3 huutokorttia, 1 kultakortti",
     "Dubbelt inträde, för alltid": "Tupla pääsymaksu, ikuisesti",
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 huutokorttia ja 1 kultakortti. Todennäköisyydet näkyvät Äänitornissa.",
+    "Byggd": "Rakennettu",
   },
   dec: ",", tus: " ",
 };

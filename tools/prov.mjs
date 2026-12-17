@@ -215,6 +215,14 @@ if (arg.includes('--butik')) {
   await sida.evaluate(() => { window.__pz.save.tut = { skip: 1 }; window.__pz.G.menus.visa('butik'); }); await sida.waitForTimeout(300); await bild('b1-utan');
   await sida.evaluate(() => { window.__pz.save.offered.starter = Date.now() - 5 * 3600e3; }); await sida.waitForTimeout(300); await bild('b2-erbjudande');
 }
+if (arg.includes('--sma')) {
+  // del 7: paletten (två rader, Byggd), vänkoden, listor som fortsätter
+  await sida.evaluate(async () => { const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'); save.tut = { skip: 1 }; save.lvl = 6; save.kr = 9000; for (let y = 25; y >= 12; y--) sim.laggGang(19, y); sim.byggObj('ljudtorn', 16, 10); window.__pz.G.menus.stang(); });
+  for (const k of ['tjanst', 'kiosk', 'dekor', 'inh']) { await sida.evaluate((k) => window.__pz.G.menus.visa('bygg', k), k); await sida.waitForTimeout(250); await bild('p-' + k); }
+  await sida.evaluate(() => { window.__pz.G.menus.visa('vanner'); window.__pz.G.menus.M.kodIn = 'AB'; }); await sida.waitForTimeout(250); await bild('p-vankod');
+  console.log('tangent ' + JSON.stringify(await sida.evaluate(() => window.__pz.L.tangentA)));
+  await sida.evaluate(() => window.__pz.G.menus.visa('djurbok')); await sida.waitForTimeout(250); await bild('p-djurbok');
+}
 if (arg.includes('--menyer')) {
   for (const m of ['gava', 'butik', 'meny', 'installningar', 'sprak', 'djurbok', 'uppdrag', 'nivaer', 'klackeri', 'personal', 'vanner', 'fler', 'grind']) {
     await sida.evaluate((m) => window.__pz.G.menus.visa(m), m); await sida.waitForTimeout(350); await bild('m-' + m);

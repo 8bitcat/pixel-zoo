@@ -365,6 +365,7 @@ export default {
     "8 000 mynt, 3 lockropskort, 1 guldkort": "8 000 mincí, 3 karty vábení, 1 zlatá karta",
     "Dubbelt inträde, för alltid": "Dvojité vstupné, navždy",
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 karet vábení a 1 zlatá karta. Šance jsou ve Zvukové věži.",
+    "Byggd": "Postaveno",
   },
   dec: ",", tus: " ",
 };

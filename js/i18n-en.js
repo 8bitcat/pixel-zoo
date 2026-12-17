@@ -364,4 +364,5 @@ export const EN = {
   "8 000 mynt, 3 lockropskort, 1 guldkort": "8,000 coins, 3 call cards, 1 golden card",
   "Dubbelt inträde, för alltid": "Double entry fees, forever",
   "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 call cards and 1 golden card. Odds are in the Sound Tower.",
+  "Byggd": "Built",
 };

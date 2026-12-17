@@ -365,6 +365,7 @@ export default {
     "8 000 mynt, 3 lockropskort, 1 guldkort": "8.000 Münzen, 3 Lockruf-Karten, 1 Goldkarte",
     "Dubbelt inträde, för alltid": "Doppelter Eintritt, für immer",
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 Lockruf-Karten und 1 Goldkarte. Die Chancen stehen im Klangturm.",
+    "Byggd": "Gebaut",
   },
   dec: ",", tus: ".",
 };

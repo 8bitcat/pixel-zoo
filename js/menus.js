@@ -55,6 +55,28 @@ function byggRuta(g, id, x, y, w, h) {
   g.restore();
 }
 const dagNr = () => Math.floor((Date.now() - Date.UTC(2026, 11, 1)) / 864e5);
+// ett namn på högst två rader: ord bryts vid mellanslag, ett långt sammansatt ord vid en känd efterled (kiosk, bod …)
+const EFTERLED = ['kiosk', 'rabatt', 'bod', 'tunna', 'båge', 'stack', 'träd', 'flak', 'torn', 'eri', 'et'];
+function tvaRader(s, w) {
+  if (tw(s, 'small') <= w) return [s];
+  const ord = s.split(' ');
+  if (ord.length > 1) {
+    let a = ord[0], i = 1;
+    while (i < ord.length && tw(a + ' ' + ord[i], 'small') <= w) a += ' ' + ord[i++];
+    return [fit(a, w, 'small'), fit(ord.slice(i).join(' '), w, 'small')];
+  }
+  const low = s.toLowerCase();
+  for (const e of EFTERLED) if (low.endsWith(e) && s.length - e.length >= 3 && tw(s.slice(0, -e.length) + '-', 'small') <= w) return [s.slice(0, -e.length) + '-', s.slice(-e.length)];
+  let k = s.length - 3; while (k > 2 && tw(s.slice(0, k) + '-', 'small') > w) k--;   // minst tre bokstäver på andra raden
+  return [s.slice(0, k) + '-', fit(s.slice(k), w, 'small')];
+}
+// en lista som fortsätter visar en liten pil nedtill (och upptill när man scrollat ner)
+function merMarke(g, s) {
+  const cx = Math.round(s.x + s.w / 2), b = Math.round(Math.abs(Math.sin(ui.t * 3)) * 2);
+  const pilen = (y, ner) => { g.fillStyle = C.ink; for (let i = 0; i < 5; i++) g.fillRect(cx - 5 + i, ner ? y + i : y + 4 - i, 11 - 2 * i, 1); g.fillStyle = C.gold; for (let i = 0; i < 3; i++) g.fillRect(cx - 3 + i, ner ? y + i : y + 4 - i, 7 - 2 * i, 1); };
+  if (s.y < s.max - 2) { g.fillStyle = 'rgba(255,248,236,.85)'; g.fillRect(s.x, s.y0 + s.h - 8, s.w, 8); pilen(s.y0 + s.h - 7 + b, true); }
+  if (s.y > 2) pilen(s.y0 + 1 - b, false);
+}
 // Ljudtornets svar: grön = rätt ton på rätt plats, gul = tonen finns på en annan plats, grå = finns inte
 const SVAR = { g: '#4c8a36', y: '#d8a030', '-': '#8a8278' };
 const PIX = { g: ['....#', '...#.', '#.#..', '.#...'], y: ['.#...', '#.#.#', '...#.'], '-': ['#.#', '.#.', '#.#'] };
@@ -95,7 +117,7 @@ const DRAW = {
   bygg(g) {
     const kat = M.arg;
     const lista = kat === 'inh' ? MARKER : MENY_BYGG[kat] || [];
-    const cw = 42, ch = 54, w = PW(240), per = Math.max(1, Math.floor((w - 10 + 3) / (cw + 3)));
+    const cw = 42, ch = 60, w = PW(240), per = Math.max(1, Math.floor((w - 10 + 3) / (cw + 3)));
     const rows = Math.ceil(lista.length / per), vis = Math.min(rows, 2);
     const h = vis * (ch + 3) + 22, x = Math.round((ui.W - w) / 2), y = ui.H - 44 - h;
     const p = panel(g, x, y, w, h, t(kat === 'inh' ? 'Inhägnad' : kat === 'kiosk' ? 'Kiosker' : kat === 'tjanst' ? 'Service' : 'Dekor'), close);
@@ -112,15 +134,16 @@ const DRAW = {
       nine(g, las ? 'lapp' : 'bubbla', cx, cy, cw, ch);
       if (kat === 'inh') {
         icon(g, MARK[id].ikon, cx + cw / 2 - 8, cy + 8);
-        text(g, fit(t(MARK[id].namn), cw - 4, 'small'), cx + cw / 2, cy + 30, { font: 'small', align: 'center' });
-        text(g, t('{0}/ruta', PRIS.mark + PRIS.staket), cx + cw / 2, cy + 41, { font: 'small', align: 'center', color: C.brown });
+        tvaRader(t(MARK[id].namn), cw - 4).forEach((r, j) => text(g, r, cx + cw / 2, cy + 29 + j * 8, { font: 'small', align: 'center' }));
+        text(g, t('{0}/ruta', PRIS.mark + PRIS.staket), cx + cw / 2, cy + 48, { font: 'small', align: 'center', color: C.brown });
       } else {
         byggRuta(g, id, cx + 2, cy + 2, cw - 4, 32);
-        text(g, fit(t(BYGG[id].namn), cw - 4, 'small'), cx + cw / 2, cy + 36, { font: 'small', align: 'center' });
-        text(g, tal(BYGG[id].pris), cx + cw / 2, cy + 45, { font: 'small', align: 'center', color: save.kr >= BYGG[id].pris ? C.brown : C.red });
+        tvaRader(t(BYGG[id].namn), cw - 4).forEach((r, j) => text(g, r, cx + cw / 2, cy + 35 + j * 8, { font: 'small', align: 'center' }));
+        if (!unik) text(g, tal(BYGG[id].pris), cx + cw / 2, cy + 51, { font: 'small', align: 'center', color: save.kr >= BYGG[id].pris ? C.brown : C.red });
       }
       if (las || unik) { g.fillStyle = 'rgba(255,244,220,.6)'; g.fillRect(cx + 1, cy + 1, cw - 2, ch - 2); }
-      if (las) { icon(g, 'las', cx + cw / 2 - 8, cy + 10); text(g, t('Nivå {0}', kat === 'inh' ? MARK[id].lvl : BYGG[id].lvl), cx + cw / 2, cy + 45, { font: 'small', align: 'center', color: C.red }); }
+      if (las) { icon(g, 'las', cx + cw / 2 - 8, cy + 10); text(g, t('Nivå {0}', kat === 'inh' ? MARK[id].lvl : BYGG[id].lvl), cx + cw / 2, cy + 51, { font: 'small', align: 'center', color: C.red }); }
+      if (unik) { icon(g, 'bock', cx + cw / 2 - 8, cy + 10); text(g, t('Byggd'), cx + cw / 2, cy + 51, { font: 'small', align: 'center', color: C.green2 }); }
       ui.hit(cx, cy, cw, ch, () => {
         if (las) { play('fel'); say(t('Låses upp på nivå {0}', kat === 'inh' ? MARK[id].lvl : BYGG[id].lvl)); return; }
         if (unik) { play('fel'); say(t('Det finns redan ett')); return; }
@@ -130,6 +153,7 @@ const DRAW = {
       });
     });
     ui.unclip(g);
+    merMarke(g, sc);
   },
 
   inh(g) {
@@ -437,6 +461,7 @@ const DRAW = {
       ui.hit(cx, cy, cw, chh, () => { M.bokSel = a.id; });
     });
     ui.unclip(g);
+    merMarke(g, sc);
   },
 
   vantar(g) {
@@ -498,6 +523,7 @@ const DRAW = {
       if (n > save.lvl) { g.fillStyle = 'rgba(255,244,220,.35)'; g.fillRect(p.x + 1, yy + 1, p.w - 2, 26); icon(g, 'las', p.x + p.w - 18, yy + 6); }
     }
     ui.unclip(g);
+    merMarke(g, sc);
   },
 
   // ---------- dagens gåva ----------
@@ -564,6 +590,7 @@ const DRAW = {
       L['kop_' + k] = [p.x + p.w - kbw - 4, yy + 3, kbw, 18];
     });
     ui.unclip(g);
+    merMarke(g, sc);
     para(g, t('Engångsköp och påfyllningar – inga prenumerationer.'), p.x, p.y + p.h - 44, p.w, { font: 'small', color: C.grey, align: 'center' });
     button(g, p.x, p.y + p.h - 20, p.w, 20, t('Återställ köp'), async () => { const r = await restore(); say(r === 'web' ? t('Köp finns i appen') : r === 'error' ? t('Kunde inte återställa') : t('Köpen är återställda')); }, { color: 'gradde', font: 'small' });
   },
@@ -616,7 +643,7 @@ const DRAW = {
 
   // ---------- vänner ----------
   vanner(g) {
-    const w = PW(320), h = PH(200), [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Vänner'), () => { M.oppen = 'meny'; });
+    const w = PW(320), h = PH(M.kodIn !== undefined ? 262 : 200), [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Vänner'), () => { M.oppen = 'meny'; });
     if (M.kodIn !== undefined) return DRAW.vankod(g, p);
     nine(g, 'mork', p.x, p.y, p.w, 28);
     text(g, V.namn ? nameText(V.namn) : t('Du'), p.x + 6, p.y + 5, { color: C.cream });
@@ -641,8 +668,10 @@ const DRAW = {
     text(g, t('Skriv din väns kod'), p.x + p.w / 2, p.y, { align: 'center' });
     nine(g, 'bubbla', p.x + p.w / 2 - 50, p.y + 11, 100, 18);
     text(g, (M.kodIn + '______').slice(0, 6).split('').join(' '), p.x + p.w / 2, p.y + 16, { align: 'center', color: C.brown });
-    const tecken = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', kw = Math.floor((p.w - 4) / 11);
-    [...tecken].forEach((c, i) => button(g, p.x + (i % 11) * kw, p.y + 34 + Math.floor(i / 11) * 22, kw - 2, 20, c, () => { if (M.kodIn.length < 6) M.kodIn += c; }, { color: 'gradde', font: 'small' }));
+    // sex tangenter i bredd, minst 22 punkter höga (44 pt på telefonen)
+    const tecken = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', per = 6, kw = Math.floor((p.w + 2) / per), kh = Math.max(22, Math.min(26, Math.floor((p.h - 34 - 26) / Math.ceil(tecken.length / per)) - 2));
+    [...tecken].forEach((c, i) => button(g, p.x + (i % per) * kw, p.y + 34 + Math.floor(i / per) * (kh + 2), kw - 2, kh, c, () => { if (M.kodIn.length < 6) M.kodIn += c; }, { color: 'gradde', font: 'med' }));
+    L.tangentA = [p.x, p.y + 34, kw - 2, kh];
     const by = p.y + p.h - 22, bw = Math.floor((p.w - 8) / 3);
     button(g, p.x, by, bw, 22, t('Tillbaka'), () => { M.kodIn = undefined; }, { color: 'gradde', font: 'small' });
     button(g, p.x + bw + 4, by, bw, 22, '⌫', () => { M.kodIn = M.kodIn.slice(0, -1); }, { color: 'gradde', font: 'small' });
@@ -671,6 +700,7 @@ const DRAW = {
       ui.hit(p.x, yy, p.w, rowH, () => { G.st8Once?.('flerspel_tryck'); openUrl(m.url); });
     });
     ui.unclip(g);
+    merMarke(g, sc);
   },
 
   personal(g) {

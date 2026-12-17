@@ -365,6 +365,7 @@ export default {
     "8 000 mynt, 3 lockropskort, 1 guldkort": "8000 munten, 3 lokroepkaarten, 1 gouden kaart",
     "Dubbelt inträde, för alltid": "Dubbele entree, voor altijd",
     "10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.": "10 lokroepkaarten en 1 gouden kaart. De kansen staan in de Geluidstoren.",
+    "Byggd": "Gebouwd",
   },
   dec: ",", tus: ".",
 };
