@@ -1,91 +1,67 @@
-# Pixel Zoo – överlämning (15 dec 2026)
+# Pixel Zoo – överlämning (17 dec 2026)
 
 Pixel Zoo är en djurpark i pixelstil. Spelaren bygger gångar och inhägnader och lockar djur med ljudrop från
 Ljudtornet. Fåglar och kräldjur kläcks i Kläckeriet. App: io.eightbitcat.pixelzoo, ASC-id 6847596953.
-Repot är D:\GamesProjects\pixel-zoo och på GitHub 8bitcat/pixel-zoo (Pages: 8bitcat.github.io/pixel-zoo).
+Repot är D:\GamesProjects\pixel-zoo (junction till C:\GamesProjects\pixel-zoo) och på GitHub 8bitcat/pixel-zoo
+(Pages: 8bitcat.github.io/pixel-zoo).
 
 ## Läget
 
-- **1.0 bygge 1 är inskickad till App Review** (reviewSubmission d4eaa11e). Den släpps automatiskt efter godkännande
-  (AFTER_APPROVAL). Alla sex köpen ligger i samma inskick: allt $9.99, starter $1.99, guldbiljett $3.99, ropspaket $4.99,
-  mynt1 $0.99 och mynt3 $19.99.
-- **App Store Connect:** 15 språk med texter och 270 skärmbilder (iPhone 6,9", 6,5" och iPad 13"). App Privacy har fyra
-  rader, inga kopplade till användaren. Åldersgränsen är 4+ och frågan om slumplådor är besvarad med ja. Kina är av.
-- **Servern** pixelzoo.8bitcat.io: vänner, dagens besökare, push, `/konfig` (G4) och `/asn` (App Store-aviseringar V2,
-  G6). `node server/test.mjs` är godkänt.
-- **Beslut och avbockning** mot grundreglerna och APPLE-FEL finns i BESLUT.md.
+- **App Store:** 1.0 är ute. **1.1 bygge 1 är inskickad** (reviewSubmission 6e717387, AFTER_APPROVAL) med Game Center
+  (12 prestationer, 3 topplistor) och In-App Event «Vinterzoo 2026» (19–31 dec). Bygget är VALID, IN_BETA_TESTING och
+  Carl står som INSTALLED i TestFlight.
+- **Självuppdateringar (OTA):** löpande numrerade, senast **1.0.29 «Dekorpaketet»**. Nästa blir 1.0.30. Manifestet
+  version.json gäller alla byggen; en ändring som kräver nytt bygge ska få en egen manifestfil (version-1.1.json o.s.v.).
+- **Rapporten:** Carls 37 valda förslag är byggda (framsteg 37/37). En rad per del står i BESLUT.md. Rapporten:
+  https://kingensdator.taildec823.ts.net/rapport/pixel-zoo/
+- **App Store Connect:** 15 språk, texter och skärmbilder (iPhone 6,9", 6,5" och iPad 13"). Kina är av.
+- **Servern** pixelzoo.8bitcat.io: vänner, dagens besökare, push, `/konfig` och `/asn`. `node server/test.mjs` är godkänt.
 
 ## Att göra
 
-1. **TestFlight.** Det räknas som klart först när bygget står som `IN_BETA_TESTING` och Carl som `ACCEPTED` eller `INSTALLED`.
-   Kontrollera med `node app/tools/asc-testflight.mjs --bundle io.eightbitcat.pixelzoo`. Verktyget skickar inbjudan igen och
-   försöker lägga bygget i gruppen «Intern». Det gav 422 den 15 dec, eftersom gruppen har tillgång till alla byggen. Stod
-   bygget kvar som READY_FOR_BETA_TESTING: vänta och kör igen. Läget vid överlämningen står längst ner.
-2. **OTA 1.0.2 med ljudet: PAUSAD (16 dec).** Ändra inget i musiken eller ljuden förrän App Store-läget ger besked: Carl väljer
-   på en sida om spelet ska få djurparksljud i stället. Planen nedan gäller bara om han väljer den. (1.0.1 är redan släppt med
-   ljudrättningen, se nedan.), när GPU-jobbet job-000139 är klart (`ai-ljud/pz_kedja.sh`, `pz_valj.py auto`):
-   - Kontrollera att `audio/music/musik_meny.m4a`, `musik_park.m4a`, `audio/sfx/djur_*.m4a` och `zoo_dag.m4a` finns och
-     låter rätt. sound.js läser exakt de namnen. Saknas en djur_-fil spelas ett reservljud.
-   - Provkör med `node tools/prov.mjs --steg` och `--spela`.
-   - Släpp med `node tools/slapp.mjs 1.0.2 "Djurläten och ny musik"`. Det skriver version.json och paketet
-     app-paket/pixelzoo-1.0.2.zip, committar och pushar. Appen hämtar paketet och byter vid nästa start. Inget nytt
-     App Store-bygge behövs.
-   - Rapportera: `node D:/GamesProjects/kontrolltorn/app/tools/klart.mjs --app 'Pixel Zoo' --typ ljud --text '…'`.
-3. **Efter godkännandet:** bonuspunkterna 11–15 i grundreglerna (händelse och In-App Event, Game Center, PPO, säsongspass,
-   «vi saknar dig») och expansionen E1–E6 inför 1.1. Ett paket som kräver ett nytt bygge ska få en egen
-   manifestfil (version-1.1.json), så att det aldrig når en 1.0-app.
+1. **Apples besked om 1.1:** `node app/tools/asc-app.mjs inskick`. Vid avslag: läs mejlet och APPLE-FEL.md och rätta.
+2. **PPO-testet «Parken full av djur först»** (50 %, variant «Full park först») är inskickat för sig (074bdd8a). När det är
+   godkänt: `node app/tools/asc-ppo.mjs starta`.
+3. **Dekorpaketet** (IAP `dekorpaket`, $1.99) står READY_TO_SUBMIT. Det följer med nästa appversion (1.2), eftersom
+   `asc-app.mjs skicka` tar med köp som är READY_TO_SUBMIT. Spelet visar paketet först när App Store ger ett pris.
+4. **p9 Zoopasset** väntar på dag 7-data (runt 30 dec), se BESLUT.md.
+5. **Apple Search Ads** bara med Carls ja (ny kostnad).
+6. Efter varje nytt bygge: `node app/tools/asc-testflight.mjs --bundle io.eightbitcat.pixelzoo` tills bygget står som
+   IN_BETA_TESTING och Carl som ACCEPTED/INSTALLED.
 
 ## Verktyg
 
 | Vad | Kommando |
 |---|---|
-| Bygge (via byggkön) | `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs ny --ko bygg …`, sedan `kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/pixel-zoo/ios-linux/bygg.sh pixelzoo <version> [--bygge N]` |
-| ASC: läget och inskick | `node app/tools/asc-app.mjs koll\|info\|version\|bilder [--om] [--sprak …]\|granskning\|pris\|asn\|bygge\|skicka` |
+| Självuppdatering | `timeout 110 node tools/slapp.mjs <ver> "<titel>"`, sedan push med 8bitcats token (nedan) och `curl https://8bitcat.github.io/pixel-zoo/version.json?x=$RANDOM` |
+| Klart-notis | `node D:/GamesProjects/kontrolltorn/app/tools/klart.mjs --app 'Pixel Zoo' --typ fix --session <namn> --text '…'` |
+| Provkörning | `node tools/prov.mjs --steg` (ska ge «efter Skicka: null, meny nytt, väntar get») och `--matning`, `--ladda`, `--dekor`, `--spela` |
+| Bygge (via byggkön) | `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs ny --ko bygg …`, sedan `MSYS_NO_PATHCONV=1 node jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/pixel-zoo/ios-linux/bygg.sh pixelzoo <version> --bygge N` |
+| ASC: läget och inskick | `node app/tools/asc-app.mjs koll\|info\|version\|bilder [--om] [--sprak …]\|granskning\|pris\|asn\|bygge\|skicka\|inskick` |
 | Köpen | `node app/tools/asc-iap.mjs lista\|allt\|bild <fil>` |
-| Butiksbilder | `node tools/storebilder.mjs [--sprak en,sv] [--bara iphone69,iphone65,ipad] [--iap]` |
-| Servern | `node tools/cf-deploy.mjs [--secrets]` (direkt mot Cloudflares API, eftersom wrangler hängde på den överbelastade disken) |
-| Översättningar | `node tools/i18n-nycklar.mjs [--saknas <id>]` |
-
-## Pausad 15 dec ca 22:30 (Carl flyttar mapparna)
-
-Status vid pausen:
-- **Apple:** reviewSubmission d4eaa11e står som `WAITING_FOR_REVIEW`. Det gäller både appversion 1.0 och de sex köpen.
-- **TestFlight:** inte klart. Senaste kollen stoppades av 429, och bygget stod då som READY_FOR_BETA_TESTING. Carl fick ny
-  inbjudan 15 dec, men bygget stod fortfarande som READY_FOR_BETA_TESTING, så han kunde inte installera det.
-- **GPU-jobbet** job-000139 (ljudet) står kvar i kön. Det är inte startat.
-- **Ingen egen bakgrundsprocess** körs.
-
-Nästa steg när sessionen väcks:
-1. Kör `asc-testflight.mjs --bundle io.eightbitcat.pixelzoo` tills bygget står som IN_BETA_TESTING och Carl som
-   ACCEPTED/INSTALLED. Svara sedan appstore-oversikt-4e med «KLAR».
-2. Kör `node app/tools/asc-app.mjs inskick` för att se Apples besked. Vid avslag: läs mejlet och APPLE-FEL.md och rätta.
-3. OTA 1.0.2 med ljudet först när App Store-läget har gett besked om Carls val (djurparksljud eller job-000139), enligt punkt 2 i «Att göra».
+| Game Center | `node app/tools/asc-gamecenter.mjs … koppla <version>\|bild <vendorId> <locale>`; bilder med `node tools/gc-bilder.mjs` |
+| In-App Event | `node app/tools/asc-event.mjs … lagg <id>` (lägger händelsen i versionens utkast); bilder med `node tools/event-bilder.mjs` |
+| PPO | `node app/tools/asc-ppo.mjs skapa [--om]\|starta`; bilder med `node tools/storebilder.mjs --ppo` |
+| Butiksbilder | `node tools/storebilder.mjs [--sprak en,sv] [--bara iphone69,iphone65,ipad] [--iap] [--ppo]` (parken byggs i `tools/park.mjs`) |
+| Servern | `node tools/cf-deploy.mjs [--secrets]` |
+| Översättningar | `node tools/i18n-ny.mjs <fil.json>` (en fil, inte JSON i kommandot) och `node tools/i18n-nycklar.mjs` (415 nycklar, 15 språk) |
 
 ## Fällor vi gick i
 
-- **ASC-nyckeln delas av många sessioner** och svarar ofta 429 eller 5xx. Verktygen väntar och försöker om upp till 25 gånger.
-  `--bygge N` till bygg.sh hoppar över API-anropet för byggnummer.
-- **Frostline-mallen hade tre rester som stoppade bygget:**
-  - CRLF i ios-linux/*.sh. `.gitattributes` har nu eol=lf.
-  - app/package-lock.json saknades.
-  - GameCenterPlugin låg kvar i ios-linux/mall/XtoolPluginer.swift.
-- **Datorns DNS-cache mindes «finns inte» för pixelzoo.8bitcat.io** efter första driftsättningen. Tester från den här
-  datorn kan behöva en uppslagning via 1.1.1.1.
+- **Push:** gh står ofta på carlpalsson (403 mot 8bitcat/pixel-zoo), och slapp.mjs stannar då efter commit och tagg.
+  Pusha med 8bitcats token för just kommandot:
+  `git -c credential.helper= -c credential.helper='!f(){ echo username=8bitcat; echo password=$(gh auth token --user 8bitcat); }; f' push` (och samma för taggen `origin vX.Y.Z`).
+- **Git Bash skriver om /mnt/d-sökvägen** till bygg.sh. Sätt `MSYS_NO_PATHCONV=1` före `jobb.mjs kor`.
+- **Byggköns vakt stoppar ett jobb efter 10 minuter utan utskrift.** Uppladdningens `tr` buffrade utskriften, så vakten
+  dödade en uppladdning som redan hade lyckats. Rättat med `stdbuf -oL` i bygg.sh. En ny uppladdning av samma bygge ger
+  90189 «Redundant Binary Upload», och då är det första bygget redan uppe. Planerad paus: `jobb.mjs puls <jobb> --vila <min>`.
+- **PPO:** när en variants språk skapas kopierar Apple in produktsidans bilder. Kör `asc-ppo.mjs skapa --om` för att byta dem.
+  Ett PPO-test skickas in för sig, aldrig tillsammans med en appversion.
+- **`storebilder --iap`** skriver också om de engelska iphone65-bilderna. Återställ dem med `git checkout` efteråt.
+- **ASC-nyckeln delas av många sessioner** och svarar ofta 429 eller 5xx. Verktygen väntar och försöker igen.
+  Tornet kan pausa ASC-anropen («ASC-paus från tornet»).
+- **Ljudet på iPhone:** Capacitors filserver svarar med status 0. sound.js godtar det sedan 1.0.1. 404 på djur_*.m4a
+  och zoo_dag.m4a i provkörningen är väntat (reservljud spelas).
+- **DNS-cachen** mindes «finns inte» för pixelzoo.8bitcat.io efter första driftsättningen. Slå upp via 1.1.1.1 vid behov.
 
-## 16 dec: ljudet på iPhone (superprio)
-
-- Capacitors filserver svarar ljudfiler med status 0, så sound.js kastade bort dem (tyst på iPhone). Rättat i 8fbbcec och
-  41cab91 (godtar status 0, kastar tomma svar). `node tools/prov-status0.mjs` låtsas vara filservern: 17/17 avkodade, 0/17 före.
-- **OTA 1.0.1 «Ljudet spelas nu på iPhone» är släppt** (72434ef, tagg v1.0.1). Pages visar version.json 1.0.1, och zipens
-  sha256 f293e60e… stämmer med filen. Bygget 1.0 (1) i granskning har felet kvar; när det är godkänt hämtar appen 1.0.1
-  vid första start och spelar ljudet från andra start. Inget nytt bygge behövs och inskicket dras inte tillbaka.
-- Kvar: lyssna i appen på telefonen när 1.0 är ute (eller i TestFlight, efter två starter).
-- **Push:** gh står ofta på carlpalsson (403 mot 8bitcat/pixel-zoo). Pusha med 8bitcats token för just kommandot:
-  `git -c credential.helper= -c credential.helper='!f(){ echo username=8bitcat; echo password=$(gh auth token --user 8bitcat); }; f' push`.
-  tools/slapp.mjs stannar annars efter commit och tagg.
-
-## Avslutad 16 dec
-
-App Store-läget har loggat 1.0.1. Nästa session väntar på besked om musiken (se «Att göra» 2) och kollar Apples granskning
-(`node app/tools/asc-app.mjs inskick`) och TestFlight (`asc-testflight.mjs --bundle io.eightbitcat.pixelzoo`).
-Ingen egen bakgrundsprocess körs.
+Ingen egen bakgrundsprocess körs. Byggjobbet för 1.1 står som FAILED i kön (vakten, se ovan), men bygget är VALID och inskickat.
