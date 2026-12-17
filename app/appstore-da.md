@@ -14,7 +14,7 @@ Byg en hyggelig dyrepark
 
 **Promotional Text**
 ```
-Læg stier, indheg enge og damme og lok nye dyr til med lyd. 28 arter, fra kaniner og pingviner til tigre og guldpåfugle.
+Læg stier, indheg enge og damme og lok nye dyr til med lyd. 30 arter, fra kaniner og pingviner til tigre og guldpåfugle.
 ```
 
 **Description**
@@ -27,7 +27,7 @@ Pattedyr klækkes ikke af æg. Byg Lydtårnet og spil et lokkekald med fire tone
 ÆG TIL FUGLE OG KRYBDYR
 Ænder, flamingoer, pingviner, ugler, papegøjer, skildpadder, krokodiller og guldpåfuglen kommer fra æg. Glade par lægger æg, og Rugeriet holder dem varme, til de klækker.
 
-28 ARTER I FEM SJÆLDENHEDER
+30 ARTER I FEM SJÆLDENHEDER
 Almindelige kaniner og geder, ualmindelige zebraer og røde pandaer, sjældne giraffer og løver, episke elefanter og pandaer, og legendariske sneleoparder, okapier, komodovaraner og guldpåfugle. Hver ny art havner i Dyrebogen.
 
 GLADE DYR, GLADE GÆSTER
@@ -49,7 +49,13 @@ Lavet af 8bitcat.
 
 **What's New**
 ```
-Velkommen til Pixel Zoo!
+Nyt i 1.1:
+• Game Center: præstationer for arter og niveauer, og ranglister for parkens bedømmelse, arter og gæster.
+• Besøg dine venners zoo og synes godt om dem – I får begge mønter.
+• Forlystelser: karrusel, klappegård og et zootog, der kører på dine stier.
+• Havet: søløve, delfin, akvarium og pingvinshow.
+• Zoner: savanne-, arktis- og jungledyr side om side giver ekstra stjerner.
+• Fodringsshow, dagens dyrespor, vinterzoo og guldstatuer for hele familier.
 ```
 
 **Keywords**

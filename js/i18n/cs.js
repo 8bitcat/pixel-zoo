@@ -419,6 +419,7 @@ export default {
     "Karusell": "Kolotoč",
     "Klapphage": "Dětský koutek",
     "Zootåget": "Vláček",
+    "Logga in i Game Center under Inställningar på telefonen": "Přihlas se do Game Center v Nastavení telefonu",
   },
   dec: ",", tus: " ",
 };

@@ -14,7 +14,7 @@ Bangun taman satwa yang nyaman
 
 **Promotional Text**
 ```
-Buat jalan, pagari padang dan kolam, lalu panggil hewan baru dengan suara. 28 spesies, dari kelinci dan penguin sampai harimau dan merak emas.
+Buat jalan, pagari padang dan kolam, lalu panggil hewan baru dengan suara. 30 spesies, dari kelinci dan penguin sampai harimau dan merak emas.
 ```
 
 **Description**
@@ -27,7 +27,7 @@ Mamalia tidak menetas dari telur. Bangun Menara Suara dan mainkan panggilan empa
 TELUR UNTUK BURUNG DAN REPTIL
 Bebek, flamingo, penguin, burung hantu, nuri, kura-kura, buaya, dan merak emas berasal dari telur. Pasangan yang bahagia bertelur, dan Rumah Tetas menghangatkannya sampai menetas.
 
-28 SPESIES DALAM LIMA TINGKAT KELANGKAAN
+30 SPESIES DALAM LIMA TINGKAT KELANGKAAN
 Kelinci dan kambing yang biasa, zebra dan panda merah yang tak biasa, jerapah dan singa yang langka, gajah dan panda yang epik, serta macan tutul salju, okapi, komodo, dan merak emas yang legendaris. Setiap spesies baru masuk ke Buku Satwa-mu.
 
 HEWAN SENANG, PENGUNJUNG SENANG
@@ -49,7 +49,13 @@ Dibuat oleh 8bitcat.
 
 **What's New**
 ```
-Selamat datang di Pixel Zoo!
+Baru di 1.1:
+• Game Center: pencapaian untuk spesies dan level, serta papan peringkat untuk nilai taman, spesies, dan pengunjung.
+• Kunjungi kebun binatang temanmu dan sukai – kalian berdua dapat koin.
+• Wahana: komidi putar, kebun elus, dan kereta zoo yang melaju di jalurmu.
+• Laut: singa laut, lumba-lumba, akuarium, dan pertunjukan penguin.
+• Zona: hewan sabana, kutub, dan hutan berdampingan memberi bintang ekstra.
+• Pertunjukan makan, jejak hewan harian, zoo musim dingin, dan patung emas untuk keluarga lengkap.
 ```
 
 **Keywords**

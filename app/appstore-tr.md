@@ -14,7 +14,7 @@ Pixel Zoo: Wild Park
 
 **Promotional Text**
 ```
-Yollar döşe, çayırları ve göletleri çitle, yeni hayvanları sesle çağır. Tavşanlardan penguenlere, kaplanlardan altın tavuslara 28 tür.
+Yollar döşe, çayırları ve göletleri çitle, yeni hayvanları sesle çağır. Tavşanlardan penguenlere, kaplanlardan altın tavuslara 30 tür.
 ```
 
 **Description**
@@ -27,7 +27,7 @@ Memeliler yumurtadan çıkmaz. Ses Kulesi'ni kur ve her aile için dört notalı
 KUŞLAR VE SÜRÜNGENLER İÇİN YUMURTALAR
 Ördekler, flamingolar, penguenler, baykuşlar, papağanlar, kaplumbağalar, timsahlar ve altın tavus yumurtadan çıkar. Mutlu çiftler yumurtlar, Kuluçkahane de yumurtaları çatlayana kadar sıcak tutar.
 
-BEŞ NADİRLİKTE 28 TÜR
+BEŞ NADİRLİKTE 30 TÜR
 Yaygın tavşanlar ve keçiler, seyrek zebralar ve kızıl pandalar, nadir zürafalar ve aslanlar, destansı filler ve pandalar, efsanevi kar leoparları, okapiler, Komodo ejderleri ve altın tavuslar. Her yeni tür Hayvan Kitabı'na girer.
 
 MUTLU HAYVANLAR, MUTLU ZİYARETÇİLER
@@ -49,7 +49,13 @@ Hesap gerekmez. 15 dilde oynanabilir.
 
 **What's New**
 ```
-Pixel Zoo'ya hoş geldin!
+1.1'de yeni:
+• Game Center: türler ve seviyeler için başarımlar; park puanı, türler ve ziyaretçiler için sıralamalar.
+• Arkadaşlarının hayvanat bahçelerini ziyaret et ve beğen – ikiniz de jeton kazanırsınız.
+• Eğlenceler: atlıkarınca, sevme bahçesi ve yollarında giden bir hayvanat treni.
+• Deniz: deniz aslanı, yunus, akvaryum ve penguen gösterisi.
+• Bölgeler: savan, kutup ve orman hayvanları yan yana ekstra yıldız verir.
+• Besleme gösterisi, günün hayvan izi, kış hayvanat bahçesi ve tam aileler için altın heykeller.
 ```
 
 **Keywords**

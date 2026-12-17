@@ -419,6 +419,7 @@ export default {
     "Karusell": "Karussell",
     "Klapphage": "Streichelzoo",
     "Zootåget": "Zoobahn",
+    "Logga in i Game Center under Inställningar på telefonen": "Melde dich in den Einstellungen des Telefons bei Game Center an",
   },
   dec: ",", tus: ".",
 };

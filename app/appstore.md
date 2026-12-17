@@ -14,7 +14,7 @@ Bygg en mysig pixeldjurpark
 
 **Promotional Text**
 ```
-Lägg gångar, stängsla in ängar och dammar och locka nya djur med ljud. 28 arter, från kaniner och pingviner till tigrar och guldpåfåglar.
+Lägg gångar, stängsla in ängar och dammar och locka nya djur med ljud. 30 arter, från kaniner och pingviner till tigrar och guldpåfåglar.
 ```
 
 **Description**
@@ -27,7 +27,7 @@ Däggdjur kläcks inte ur ägg. Bygg Ljudtornet och spela ett lockrop med fyra t
 ÄGG FÖR FÅGLAR OCH KRÄLDJUR
 Ankor, flamingor, pingviner, ugglor, papegojor, sköldpaddor, krokodiler och guldpåfågeln kommer ur ägg. Glada par lägger ägg, och Kläckeriet håller dem varma tills de kläcks.
 
-28 ARTER I FEM SÄLLSYNTHETER
+30 ARTER I FEM SÄLLSYNTHETER
 Vanliga kaniner och getter, ovanliga zebror och röda pandor, sällsynta giraffer och lejon, episka elefanter och pandor, och legendariska snöleoparder, okapier, komodovaraner och guldpåfåglar. Varje ny art hamnar i Djurboken.
 
 GLADA DJUR, GLADA BESÖKARE
@@ -49,7 +49,13 @@ Gjort av 8bitcat.
 
 **What's New**
 ```
-Välkommen till Pixel Zoo!
+Nytt i 1.1:
+• Game Center: prestationer för arter och nivåer, och topplistor för parkens betyg, arter och besökare.
+• Besök dina vänners zoo och gilla dem – ni får mynt båda två.
+• Attraktioner: karusell, klapphage och ett zootåg som kör på dina gångar.
+• Havet: sjölejon, delfin, akvarium och pingvinshow.
+• Zoner: savann-, arktis- och djungeldjur bredvid varandra ger extra stjärnor.
+• Matningsshow, dagens djurspår, vinterzoo och guldstatyer för hela familjer.
 ```
 
 **Keywords**

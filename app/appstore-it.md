@@ -14,7 +14,7 @@ Il tuo parco animali in pixel
 
 **Promotional Text**
 ```
-Traccia sentieri, recinta prati e stagni e attira nuovi animali col suono. 28 specie, dai conigli e pinguini fino a tigri e pavoni dorati.
+Traccia sentieri, recinta prati e stagni e attira nuovi animali col suono. 30 specie, dai conigli e pinguini fino a tigri e pavoni dorati.
 ```
 
 **Description**
@@ -27,7 +27,7 @@ I mammiferi non nascono dalle uova. Costruisci la Torre sonora e suona un richia
 UOVA PER UCCELLI E RETTILI
 Anatre, fenicotteri, pinguini, gufi, pappagalli, tartarughe, coccodrilli e il pavone dorato nascono dalle uova. Le coppie felici depongono le uova e l'Incubatoio le tiene al caldo finché si schiudono.
 
-28 SPECIE IN CINQUE RARITÀ
+30 SPECIE IN CINQUE RARITÀ
 Conigli e capre comuni, zebre e panda rossi non comuni, giraffe e leoni rari, elefanti e panda epici, e leopardi delle nevi, okapi, draghi di Komodo e pavoni dorati leggendari. Ogni nuova specie finisce nel tuo Libro animali.
 
 ANIMALI FELICI, VISITATORI FELICI
@@ -49,7 +49,13 @@ Creato da 8bitcat.
 
 **What's New**
 ```
-Benvenuto in Pixel Zoo!
+Novità della 1.1:
+• Game Center: obiettivi per specie e livelli e classifiche per voto del parco, specie e visitatori.
+• Visita gli zoo dei tuoi amici e metti mi piace: guadagnate monete entrambi.
+• Attrazioni: giostra, fattoria didattica e un trenino che percorre i tuoi sentieri.
+• Il mare: leone marino, delfino, acquario e spettacolo dei pinguini.
+• Zone: animali di savana, artico e giungla vicini danno stelle extra.
+• Spettacolo del pasto, pista animale del giorno, zoo d'inverno e statue d'oro per le famiglie complete.
 ```
 
 **Keywords**

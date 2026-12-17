@@ -794,7 +794,6 @@ const DRAW = {
 
   // ---------- menyn (paus) ----------
   meny(g) {
-    const w = PW(220), h = 176, [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Meny'), close);
     const knappar = [
       [t('Fortsätt'), 'spela', () => close(), 'gron'],
       [t('Inställningar'), 'kugghjul', () => { M.oppen = 'installningar'; }, 'gradde'],
@@ -803,6 +802,9 @@ const DRAW = {
       [t('Tipsa en vän'), 'dela', () => G.dela(), 'gradde'],
       [t('Till start'), 'hem', () => { close(); G.goto('start'); }, 'tra'],
     ];
+    // Game Center finns bara i appen från 1.1 (pluginet), annars syns knappen inte
+    if (G.gc?.native) knappar.splice(5, 0, ['Game Center', 'pokal', async () => { const r = await G.gc.show(); if (r === 'login') say(t('Logga in i Game Center under Inställningar på telefonen')); }, 'gradde']);
+    const w = PW(220), h = 24 + Math.ceil(knappar.length / 2) * 30, [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Meny'), close);
     knappar.forEach(([l, ik, f, c], i) => button(g, p.x + (i % 2) * ((p.w + 4) >> 1), p.y + Math.floor(i / 2) * 30, (p.w - 4) >> 1, 26, fit(l, ((p.w - 4) >> 1) - 22, 'small'), f, { color: c, icon: ik, font: 'small' }));
     G.pausad = true;
   },

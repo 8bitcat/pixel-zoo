@@ -13,6 +13,8 @@ const br = await chromium.launch();
 const vp = bred ? { width: 1280, height: 800 } : { width: 390, height: 844 };
 const ctx = await br.newContext({ viewport: vp, deviceScaleFactor: bred ? 1 : 3, hasTouch: !bred, locale: lang || 'sv-SE' });
 const sida = await ctx.newPage();
+// --gc: en låtsasplugin för Game Center (samma metoder som GameCenterPlugin.swift) som loggar vad spelet skickar
+if (arg.includes('--gc')) await sida.addInitScript(() => { window.__gcLogg = []; const ok = (x) => { window.__gcLogg.push(x); return Promise.resolve({ ok: true }); }; window.__gcTest = { signIn: () => Promise.resolve({ inloggad: true }), show: () => ok('show'), submitScore: (o) => ok('lb ' + o.leaderboardId + '=' + o.score), reportAchievement: (o) => ok('ach ' + o.id) }; });
 const fel = [];
 sida.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') fel.push(m.type() + ': ' + m.text()); });
 sida.on('pageerror', (e) => fel.push('pageerror: ' + e.message));
@@ -459,6 +461,18 @@ if (arg.includes('--noje')) {
   await sida.screenshot({ path: `shots/${namn}-n3.png`, clip: { x: 0, y: 200, width: 390, height: 450 } });
   await sida.evaluate(() => { window.__pz.frys = 0; window.__pz.G.menus.visa('bygg', 'kiosk'); }); await sida.waitForTimeout(400); await bild('n4-meny');
   await sida.mouse.move(195, 600); await sida.mouse.wheel(0, 900); await sida.waitForTimeout(400); await bild('n5-meny');
+}
+if (arg.includes('--gc')) {
+  // del 30: Game Center – prestationerna och topplistorna som vakten skickar, och knappen i Meny
+  await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js');
+    save.tut = { skip: 1 }; save.lvl = 11; save.stat.besok = 1234;
+    for (const a of ['kanin', 'get', 'zebra', 'pingvin', 'flamingo', 'lejon']) save.kand[a] = 1;
+    sim.rt.betyg = 4.5;
+  });
+  await sida.waitForTimeout(7500);
+  console.log(JSON.stringify(await sida.evaluate(() => window.__gcLogg)));
+  await sida.evaluate(() => window.__pz.G.menus.visa('meny')); await sida.waitForTimeout(300); await bild('gc-meny');
 }
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×

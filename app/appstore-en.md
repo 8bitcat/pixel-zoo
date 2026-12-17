@@ -14,7 +14,7 @@ Build a cozy pixel animal park
 
 **Promotional Text**
 ```
-Lay paths, fence meadows and ponds, and call new animals with sound. 28 species, from rabbits and penguins to tigers and golden peacocks.
+Lay paths, fence meadows and ponds, and call new animals with sound. 30 species, from rabbits and penguins to tigers and golden peacocks.
 ```
 
 **Description**
@@ -27,7 +27,7 @@ Mammals do not hatch from eggs. Build the Sound Tower and play a call of four no
 EGGS FOR BIRDS AND REPTILES
 Ducks, flamingos, penguins, owls, parrots, tortoises, crocodiles and the golden peacock come from eggs. Happy pairs lay eggs, and the Hatchery keeps them warm until they hatch.
 
-28 SPECIES IN FIVE RARITIES
+30 SPECIES IN FIVE RARITIES
 Common rabbits and goats, uncommon zebras and red pandas, rare giraffes and lions, epic elephants and pandas, and legendary snow leopards, okapis, Komodo dragons and golden peacocks. Every new species goes into your Animal Book.
 
 HAPPY ANIMALS, HAPPY GUESTS
@@ -49,7 +49,13 @@ Made by 8bitcat.
 
 **What's New**
 ```
-Welcome to Pixel Zoo!
+New in 1.1:
+• Game Center: achievements for species and levels, and leaderboards for park rating, species and visitors.
+• Visit your friends' zoos and like them – you both get coins.
+• Attractions: carousel, petting zoo and a zoo train that drives along your paths.
+• The Sea: sea lion, dolphin, aquarium and a penguin show.
+• Zones: savanna, arctic and jungle animals side by side give extra stars.
+• Feeding show, daily animal trail, winter zoo and golden statues for full families.
 ```
 
 **Keywords**

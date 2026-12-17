@@ -419,6 +419,7 @@ export default {
     "Karusell": "Draaimolen",
     "Klapphage": "Aaibare kinderboerderij",
     "Zootåget": "Dierentuintrein",
+    "Logga in i Game Center under Inställningar på telefonen": "Log in bij Game Center via Instellingen op je telefoon",
   },
   dec: ",", tus: ".",
 };

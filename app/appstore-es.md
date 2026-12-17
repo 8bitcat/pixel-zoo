@@ -14,7 +14,7 @@ Crea tu acogedor parque animal
 
 **Promotional Text**
 ```
-Traza caminos, cerca prados y estanques y atrae animales nuevos con sonido. 28 especies, desde conejos y pingüinos hasta tigres y pavos reales dorados.
+Traza caminos, cerca prados y estanques y atrae animales nuevos con sonido. 30 especies, desde conejos y pingüinos hasta tigres y pavos reales dorados.
 ```
 
 **Description**
@@ -27,7 +27,7 @@ Los mamíferos no nacen de huevos. Construye la Torre sonora y toca un reclamo d
 HUEVOS PARA AVES Y REPTILES
 Patos, flamencos, pingüinos, búhos, loros, tortugas, cocodrilos y el pavo real dorado nacen de huevos. Las parejas felices ponen huevos y la Incubadora los mantiene calentitos hasta que eclosionan.
 
-28 ESPECIES EN CINCO RAREZAS
+30 ESPECIES EN CINCO RAREZAS
 Conejos y cabras comunes, cebras y pandas rojos poco comunes, jirafas y leones raros, elefantes y pandas épicos, y leopardos de las nieves, okapis, dragones de Komodo y pavos reales dorados legendarios. Cada especie nueva entra en tu Libro de animales.
 
 ANIMALES FELICES, VISITANTES FELICES
@@ -49,7 +49,13 @@ Creado por 8bitcat.
 
 **What's New**
 ```
-¡Bienvenido a Pixel Zoo!
+Novedades en 1.1:
+• Game Center: logros por especies y niveles, y clasificaciones de valoración del parque, especies y visitantes.
+• Visita los zoos de tus amigos y dales me gusta: los dos ganáis monedas.
+• Atracciones: tiovivo, granja de caricias y un tren del zoo que recorre tus caminos.
+• El mar: león marino, delfín, acuario y espectáculo de pingüinos.
+• Zonas: animales de sabana, ártico y selva juntos dan estrellas extra.
+• Espectáculo de comida, rastro animal del día, zoo de invierno y estatuas doradas para familias completas.
 ```
 
 **Keywords**

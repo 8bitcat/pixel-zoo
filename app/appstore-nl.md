@@ -14,7 +14,7 @@ Bouw een knus dierenpark
 
 **Promotional Text**
 ```
-Leg paden aan, omhein weides en vijvers en lok nieuwe dieren met geluid. 28 soorten, van konijnen en pinguïns tot tijgers en gouden pauwen.
+Leg paden aan, omhein weides en vijvers en lok nieuwe dieren met geluid. 30 soorten, van konijnen en pinguïns tot tijgers en gouden pauwen.
 ```
 
 **Description**
@@ -27,7 +27,7 @@ Zoogdieren komen niet uit eieren. Bouw de Geluidstoren en speel een lokroep van 
 EIEREN VOOR VOGELS EN REPTIELEN
 Eenden, flamingo's, pinguïns, uilen, papegaaien, schildpadden, krokodillen en de gouden pauw komen uit eieren. Blije paartjes leggen eieren, en de Broederij houdt ze warm tot ze uitkomen.
 
-28 SOORTEN IN VIJF ZELDZAAMHEDEN
+30 SOORTEN IN VIJF ZELDZAAMHEDEN
 Gewone konijnen en geiten, ongewone zebra's en rode panda's, zeldzame giraffen en leeuwen, epische olifanten en panda's, en legendarische sneeuwpanters, okapi's, komodovaranen en gouden pauwen. Elke nieuwe soort komt in je Dierenboek.
 
 BLIJE DIEREN, BLIJE BEZOEKERS
@@ -49,7 +49,13 @@ Gemaakt door 8bitcat.
 
 **What's New**
 ```
-Welkom in Pixel Zoo!
+Nieuw in 1.1:
+• Game Center: prestaties voor soorten en niveaus, en ranglijsten voor parkbeoordeling, soorten en bezoekers.
+• Bezoek de dierentuinen van je vrienden en like ze – jullie krijgen allebei munten.
+• Attracties: draaimolen, kinderboerderij en een dierentuintrein die over je paden rijdt.
+• De zee: zeeleeuw, dolfijn, aquarium en een pinguïnshow.
+• Zones: savanne-, poolgebied- en jungledieren naast elkaar geven extra sterren.
+• Voedershow, dagelijks dierenspoor, winterdierentuin en gouden beelden voor complete families.
 ```
 
 **Keywords**

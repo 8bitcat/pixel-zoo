@@ -14,7 +14,7 @@ Rakenna söpö eläintarha
 
 **Promotional Text**
 ```
-Tee polkuja, aitaa niittyjä ja lampia ja houkuttele uusia eläimiä äänellä. 28 lajia kaneista ja pingviineistä tiikereihin ja kultariikinkukkoihin.
+Tee polkuja, aitaa niittyjä ja lampia ja houkuttele uusia eläimiä äänellä. 30 lajia kaneista ja pingviineistä tiikereihin ja kultariikinkukkoihin.
 ```
 
 **Description**
@@ -27,7 +27,7 @@ Nisäkkäät eivät kuoriudu munista. Rakenna Äänitorni ja soita neljän säve
 MUNIA LINNUILLE JA MATELIJOILLE
 Sorsat, flamingot, pingviinit, pöllöt, papukaijat, kilpikonnat, krokotiilit ja kultariikinkukko tulevat munista. Iloiset parit munivat, ja Hautomo pitää munat lämpiminä, kunnes ne kuoriutuvat.
 
-28 LAJIA, VIISI HARVINAISUUTTA
+30 LAJIA, VIISI HARVINAISUUTTA
 Tavallisia kaneja ja vuohia, epätavallisia seeproja ja punapandoja, harvinaisia kirahveja ja leijonia, eeppisiä norsuja ja pandoja sekä legendaarisia lumileopardeja, okapeja, komodonvaraaneja ja kultariikinkukkoja. Jokainen uusi laji päätyy Eläinkirjaasi.
 
 ILOISET ELÄIMET, ILOISET KÄVIJÄT
@@ -49,7 +49,13 @@ Tekijä: 8bitcat.
 
 **What's New**
 ```
-Tervetuloa Pixel Zoohon!
+Uutta versiossa 1.1:
+• Game Center: saavutuksia lajeista ja tasoista sekä tulostaulut puiston arvosanasta, lajeista ja kävijöistä.
+• Vieraile kavereiden eläintarhoissa ja tykkää – saatte molemmat kolikoita.
+• Huvitukset: karuselli, silityseläintarha ja eläintarhajuna, joka ajaa polkujasi pitkin.
+• Meri: merileijona, delfiini, akvaario ja pingviinishow.
+• Alueet: savannin, arktisen ja viidakon eläimet vierekkäin antavat lisätähtiä.
+• Ruokintashow, päivän eläinjälki, talvieläintarha ja kultapatsaat kokonaisille perheille.
 ```
 
 **Keywords**

@@ -14,7 +14,7 @@ Baue deinen eigenen Tierpark
 
 **Promotional Text**
 ```
-Lege Wege an, umzäune Wiesen und Teiche und locke neue Tiere mit Klang an. 28 Arten, von Kaninchen und Pinguinen bis zu Tigern und Goldpfauen.
+Lege Wege an, umzäune Wiesen und Teiche und locke neue Tiere mit Klang an. 30 Arten, von Kaninchen und Pinguinen bis zu Tigern und Goldpfauen.
 ```
 
 **Description**
@@ -27,7 +27,7 @@ Säugetiere schlüpfen nicht aus Eiern. Bau den Klangturm und spiel für jede Fa
 EIER FÜR VÖGEL UND REPTILIEN
 Enten, Flamingos, Pinguine, Eulen, Papageien, Schildkröten, Krokodile und der Goldpfau kommen aus Eiern. Glückliche Paare legen Eier, und die Brüterei hält sie warm, bis sie schlüpfen.
 
-28 ARTEN IN FÜNF SELTENHEITEN
+30 ARTEN IN FÜNF SELTENHEITEN
 Gewöhnliche Kaninchen und Ziegen, ungewöhnliche Zebras und Rote Pandas, seltene Giraffen und Löwen, epische Elefanten und Pandas und legendäre Schneeleoparden, Okapis, Komodowarane und Goldpfauen. Jede neue Art kommt in dein Tierbuch.
 
 FROHE TIERE, FROHE GÄSTE
@@ -49,7 +49,13 @@ Von 8bitcat.
 
 **What's New**
 ```
-Willkommen bei Pixel Zoo!
+Neu in 1.1:
+• Game Center: Erfolge für Arten und Stufen sowie Bestenlisten für Parkbewertung, Arten und Besucher.
+• Besuche die Zoos deiner Freunde und like sie – ihr bekommt beide Münzen.
+• Attraktionen: Karussell, Streichelzoo und eine Zoobahn, die über deine Wege fährt.
+• Das Meer: Seelöwe, Delfin, Aquarium und eine Pinguinshow.
+• Zonen: Savannen-, Arktis- und Dschungeltiere nebeneinander bringen Extrasterne.
+• Fütterungsshow, tägliche Tierspur, Winterzoo und goldene Statuen für ganze Familien.
 ```
 
 **Keywords**

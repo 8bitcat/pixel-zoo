@@ -419,6 +419,7 @@ export default {
     "Karusell": "Manège",
     "Klapphage": "Mini-ferme",
     "Zootåget": "Petit train",
+    "Logga in i Game Center under Inställningar på telefonen": "Connecte-toi à Game Center dans les Réglages du téléphone",
   },
   dec: ",", tus: " ",
 };

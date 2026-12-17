@@ -14,7 +14,7 @@ Monte um zoo fofinho em pixels
 
 **Promotional Text**
 ```
-Faça caminhos, cerque prados e lagoas e atraia novos animais com sons. 28 espécies, de coelhos e pinguins a tigres e pavões-dourados.
+Faça caminhos, cerque prados e lagoas e atraia novos animais com sons. 30 espécies, de coelhos e pinguins a tigres e pavões-dourados.
 ```
 
 **Description**
@@ -27,7 +27,7 @@ Mamíferos não nascem de ovos. Construa a Torre do Som e toque um chamado de qu
 OVOS PARA AVES E RÉPTEIS
 Patos, flamingos, pinguins, corujas, papagaios, tartarugas, crocodilos e o pavão-dourado nascem de ovos. Casais felizes botam ovos, e a Chocadeira os mantém quentinhos até chocarem.
 
-28 ESPÉCIES EM CINCO RARIDADES
+30 ESPÉCIES EM CINCO RARIDADES
 Coelhos e cabras comuns, zebras e pandas-vermelhos incomuns, girafas e leões raros, elefantes e pandas épicos, e leopardos-das-neves, ocapis, dragões-de-komodo e pavões-dourados lendários. Cada espécie nova entra no seu Livro dos Animais.
 
 ANIMAIS FELIZES, VISITANTES FELIZES
@@ -49,7 +49,13 @@ Feito por 8bitcat.
 
 **What's New**
 ```
-Bem-vindo ao Pixel Zoo!
+Novidades na 1.1:
+• Game Center: conquistas por espécies e níveis, e placares de nota do parque, espécies e visitantes.
+• Visite os zoos dos seus amigos e curta: vocês dois ganham moedas.
+• Atrações: carrossel, fazendinha e um trenzinho que percorre seus caminhos.
+• O mar: leão-marinho, golfinho, aquário e show de pinguins.
+• Zonas: animais da savana, do Ártico e da selva lado a lado dão estrelas extras.
+• Show de alimentação, trilha animal do dia, zoo de inverno e estátuas douradas para famílias completas.
 ```
 
 **Keywords**

@@ -419,6 +419,7 @@ export default {
     "Karusell": "Tiovivo",
     "Klapphage": "Granja de caricias",
     "Zootåget": "Tren del zoo",
+    "Logga in i Game Center under Inställningar på telefonen": "Inicia sesión en Game Center en los Ajustes del teléfono",
   },
   dec: ",", tus: ".",
 };

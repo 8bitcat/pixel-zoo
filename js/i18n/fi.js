@@ -419,6 +419,7 @@ export default {
     "Karusell": "Karuselli",
     "Klapphage": "Silityseläintarha",
     "Zootåget": "Eläintarhajuna",
+    "Logga in i Game Center under Inställningar på telefonen": "Kirjaudu Game Centeriin puhelimen Asetuksissa",
   },
   dec: ",", tus: " ",
 };

@@ -26,6 +26,7 @@ import { giftReady } from './gavor.js';
 import { fx, nyFx } from './fx.js';
 import { gruppAv, samlad } from './samling.js';
 import { vinterAktiv, vinter } from './vinter.js';
+import { startGameCenter } from './gamecenter.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
 
@@ -416,6 +417,7 @@ if (!save.firstAt) { save.firstAt = Date.now(); persist(); }
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
 startStyr();
 startNotify(G);
+startGameCenter(G);
 startShop((k) => { if (k) G.efterKop(k); });
 
 Promise.all([laddaTypsnitt(), laddaGrafik()]).then(() => {

@@ -14,7 +14,7 @@ Ton parc animalier tout doux
 
 **Promotional Text**
 ```
-Trace des chemins, clôture prairies et étangs, et attire de nouveaux animaux par le son. 28 espèces, des lapins et manchots aux tigres et paons dorés.
+Trace des chemins, clôture prairies et étangs, et attire de nouveaux animaux par le son. 30 espèces, des lapins et manchots aux tigres et paons dorés.
 ```
 
 **Description**
@@ -27,7 +27,7 @@ Les mammifères ne sortent pas d'œufs. Construis la Tour sonore et joue un appe
 DES ŒUFS POUR LES OISEAUX ET LES REPTILES
 Canards, flamants roses, manchots, chouettes, perroquets, tortues, crocodiles et le paon doré sortent d'œufs. Les couples heureux pondent, et le Couvoir garde les œufs au chaud jusqu'à l'éclosion.
 
-28 ESPÈCES EN CINQ RARETÉS
+30 ESPÈCES EN CINQ RARETÉS
 Lapins et chèvres communs, zèbres et pandas roux peu communs, girafes et lions rares, éléphants et pandas épiques, et panthères des neiges, okapis, dragons de Komodo et paons dorés légendaires. Chaque nouvelle espèce rejoint ton Bestiaire.
 
 ANIMAUX HEUREUX, VISITEURS HEUREUX
@@ -49,7 +49,13 @@ Créé par 8bitcat.
 
 **What's New**
 ```
-Bienvenue dans Pixel Zoo !
+Nouveau dans la 1.1 :
+• Game Center : succès pour les espèces et les niveaux, et classements pour la note du parc, les espèces et les visiteurs.
+• Visite les zoos de tes amis et aime-les : vous gagnez tous les deux des pièces.
+• Attractions : manège, mini-ferme et un petit train qui roule sur tes allées.
+• La mer : otarie, dauphin, aquarium et spectacle de manchots.
+• Zones : animaux de savane, de l'Arctique et de la jungle côte à côte donnent des étoiles en plus.
+• Spectacle de repas, piste animale du jour, zoo d'hiver et statues dorées pour les familles complètes.
 ```
 
 **Keywords**

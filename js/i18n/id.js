@@ -419,6 +419,7 @@ export default {
     "Karusell": "Komidi Putar",
     "Klapphage": "Kebun Elus",
     "Zootåget": "Kereta Zoo",
+    "Logga in i Game Center under Inställningar på telefonen": "Masuk ke Game Center di Pengaturan ponsel",
   },
   dec: ",", tus: ".",
 };

@@ -419,6 +419,7 @@ export default {
     "Karusell": "Carrossel",
     "Klapphage": "Quinta pedagógica",
     "Zootåget": "Comboio do zoo",
+    "Logga in i Game Center under Inställningar på telefonen": "Inicia sessão no Game Center nas Definições do telefone",
   },
   dec: ",", tus: ".",
 };
