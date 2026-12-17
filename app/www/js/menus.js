@@ -13,6 +13,8 @@ import { play, setMuted, isMuted, setMusicOff, isMusicOff, tonSpela } from './so
 import { CARDS, gv, giftReady, claim, streakNow } from './gavor.js';
 import { PRODUCTS, ORDER, owns, butiksOrdning } from './kop.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
+// Dekorpaketet (p8) syns först när App Store har svarat med priset (köpet godkänt), eller när det redan är köpt
+const dekorSyns = () => owns('dekorpaket') || !!priceText('dekorpaket');
 import { vinterAktiv, vinter, VUPP, vuppN, vuppKlar, dagarKvar, isbjornLvl } from './vinter.js';
 import { GRUPPER, gruppArter, gruppNamn, antalKand, samlad, BONUS } from './samling.js';
 import { ladda, ladMax, nastaLaddning, prova, skicka, odds, familjOppen, familjLvl, inlart, facit, TONER, LANGD, aggPris, kopAgg, dagensSpar } from './rop.js';
@@ -175,7 +177,7 @@ const DRAW = {
   bygg(g) {
     const kat = M.arg;
     // guldstatyerna syns först när samlingen är klar
-    const lista = kat === 'inh' ? MARKER : (MENY_BYGG[kat] || []).filter((id) => (!BYGG[id].belo || samlad(BYGG[id].belo)) && (!BYGG[id].vinst || save.vinter?.gran));
+    const lista = kat === 'inh' ? MARKER : (MENY_BYGG[kat] || []).filter((id) => (!BYGG[id].belo || samlad(BYGG[id].belo)) && (!BYGG[id].vinst || save.vinter?.gran) && (!BYGG[id].kop || dekorSyns()));
     const cw = 42, ch = 60, w = PW(240), per = Math.max(1, Math.floor((w - 10 + 3) / (cw + 3)));
     const rows = Math.ceil(lista.length / per), vis = Math.min(rows, 2);
     const h = vis * (ch + 3) + 22, x = Math.round((ui.W - w) / 2), y = ui.H - 44 - h;
@@ -189,6 +191,7 @@ const DRAW = {
       if (cy > p.y + vh || cy + ch < p.y) return;
       const las = kat === 'inh' ? MARK[id].lvl > save.lvl : BYGG[id].lvl > save.lvl;
       const unik = kat !== 'inh' && BYGG[id].unik && save.obj.some((o) => o.typ === id);
+      const kopLas = kat !== 'inh' && !las && BYGG[id].kop && !owns(BYGG[id].kop);
       if (i === 0) L.palett0 = [cx, cy, cw, ch];
       nine(g, las ? 'lapp' : 'bubbla', cx, cy, cw, ch);
       if (kat === 'inh') {
@@ -200,12 +203,14 @@ const DRAW = {
         tvaRader(t(BYGG[id].namn), cw - 4).forEach((r, j) => text(g, r, cx + cw / 2, cy + 35 + j * 8, { font: 'small', align: 'center' }));
         if (!unik) text(g, tal(BYGG[id].pris), cx + cw / 2, cy + 51, { font: 'small', align: 'center', color: save.kr >= BYGG[id].pris ? C.brown : C.red });
       }
+      if (kopLas) { icon(g, 'butik', cx + cw - 15, cy + 1); }
       if (las || unik) { g.fillStyle = 'rgba(255,244,220,.6)'; g.fillRect(cx + 1, cy + 1, cw - 2, ch - 2); }
       if (las) { icon(g, 'las', cx + cw / 2 - 8, cy + 10); text(g, t('Nivå {0}', kat === 'inh' ? MARK[id].lvl : BYGG[id].lvl), cx + cw / 2, cy + 51, { font: 'small', align: 'center', color: C.red }); }
       if (unik) { icon(g, 'bock', cx + cw / 2 - 8, cy + 10); text(g, t('Byggd'), cx + cw / 2, cy + 51, { font: 'small', align: 'center', color: C.green2 }); }
       ui.hit(cx, cy, cw, ch, () => {
         if (las) { play('fel'); say(t('Låses upp på nivå {0}', kat === 'inh' ? MARK[id].lvl : BYGG[id].lvl)); return; }
         if (unik) { play('fel'); say(t('Det finns redan ett')); return; }
+        if (kopLas) { say(t('Finns i Dekorpaketet')); G.menus.visa('butik', 'dekor'); return; }
         if (kat === 'inh') valjVerktyg('inh', { mark: id }); else valjVerktyg('obj', { obj: id });
         G.guideDone?.(kat === 'inh' ? 'mark' : 'obj:' + id);
         close();
@@ -758,7 +763,7 @@ const DRAW = {
   butik(g) {
     const w = PW(260), h = Math.min(ui.H - 16, 340), [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Butik'), close);
     // varje kort så högt som texten kräver (smala skärmar och långa språk bryter fler rader)
-    const erb = !!G.startAktiv?.(), list = butiksOrdning(erb, M.arg === 'rop_tomt' || M.arg === 'klack_nu'), vh = p.h - 48, dw = p.w - 28, kbw = 50;
+    const erb = !!G.startAktiv?.(), list = butiksOrdning(erb, M.arg === 'rop_tomt' || M.arg === 'klack_nu').filter((k) => k !== 'dekorpaket' || dekorSyns()), vh = p.h - 48, dw = p.w - 28, kbw = 50;
     const besk = (k) => t(PRODUCTS[k].kortText || PRODUCTS[k].desc);
     // namn och köpknapp på första raden, beskrivningen under i hela bredden: alla sex ryms utan att man scrollar
     const hojd = list.map((k) => 25 + paraH(besk(k), k === 'starter' && erb ? dw - tw(t('{0} kvar', G.startKvar()), 'small') - 12 : dw, 'small', 9) + 3);

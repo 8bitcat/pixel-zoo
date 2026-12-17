@@ -10,15 +10,16 @@ export const PRODUCTS = {
   starter: { once: true, usd: '1.99 USD', coins: 8000, kort: 3, guld: 1, name: 'Startpaketet', desc: '8 000 mynt, 3 lockropskort och ett guldkort (minst Sällsynt)', kortText: '8 000 mynt, 3 lockropskort, 1 guldkort', icon: 'gava', badge: 'Populärast' },
   guldbiljett: { once: true, usd: '3.99 USD', name: 'Guldbiljetten', desc: 'Dubbelt inträde från varje besökare, för alltid', kortText: 'Dubbelt inträde, för alltid', icon: 'guldbiljett' },
   ropspaket: { usd: '4.99 USD', kort: 10, guld: 1, name: 'Lockropspaketet', desc: '10 lockropskort och ett guldkort (minst Sällsynt). Oddsen visas i Ljudtornet.', kortText: '10 lockropskort och 1 guldkort. Oddsen står i Ljudtornet.', icon: 'kort' },
+  dekorpaket: { once: true, usd: '1.99 USD', name: 'Dekorpaketet', desc: 'Sex dekorer som bara finns här: ljusslinga, karusellhäst, ballongbåge, isskulptur, solros och vindsnurra', kortText: 'Sex unika dekorer till parken', icon: 'dekor' },
   mynt1: { usd: '0.99 USD', coins: 3000, name: 'Myntpung', desc: '3 000 mynt', icon: 'mynt' },
   mynt3: { usd: '19.99 USD', coins: 90000, name: 'Myntvalvet', desc: '90 000 mynt', icon: 'mynt' },
 };
-export const ORDER = ['allt', 'starter', 'guldbiljett', 'ropspaket', 'mynt1', 'mynt3'];
+export const ORDER = ['allt', 'starter', 'guldbiljett', 'ropspaket', 'dekorpaket', 'mynt1', 'mynt3'];
 // butikens ordning: ett aktivt erbjudande först, sedan det spelaren oftast vill ha, mynten sist och det köpta längst ner
 // brist = butiken öppnades från ett tomt Ljudtorn eller «Kläck nu» utan kort (p3): Lockropspaketet och Allt först
 export function butiksOrdning(erbjudande, brist = false) {
-  const bas = brist ? ['ropspaket', 'allt', ...(erbjudande ? ['starter', 'guldbiljett'] : ['guldbiljett', 'starter']), 'mynt1', 'mynt3']
-    : erbjudande ? ['starter', 'ropspaket', 'allt', 'guldbiljett', 'mynt1', 'mynt3'] : ['ropspaket', 'allt', 'guldbiljett', 'starter', 'mynt1', 'mynt3'];
+  const bas = brist ? ['ropspaket', 'allt', ...(erbjudande ? ['starter', 'guldbiljett'] : ['guldbiljett', 'starter']), 'dekorpaket', 'mynt1', 'mynt3']
+    : erbjudande ? ['starter', 'ropspaket', 'allt', 'guldbiljett', 'dekorpaket', 'mynt1', 'mynt3'] : ['ropspaket', 'allt', 'guldbiljett', 'starter', 'dekorpaket', 'mynt1', 'mynt3'];
   const agt = (k) => PRODUCTS[k].once && owns(k);
   return [...bas.filter((k) => !agt(k)), ...bas.filter(agt)];
 }
