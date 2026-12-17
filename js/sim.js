@@ -223,7 +223,8 @@ export function trivsel(e) {
   for (const o of save.obj) if (o.x > e.x && o.y > e.y && o.x < e.x + e.w - 1 && o.y < e.y + e.h - 1 && passar.includes(o.typ)) dekorN++;
   const dekor = Math.min(1, dekorN / 2);
   const mat = matNiva();
-  const v = Math.max(0, Math.min(1, (mark * 0.4 + rum * 0.2 + flock * 0.15 + dekor * 0.1 + 0.15) * (0.4 + 0.6 * mat)));
+  const show = Date.now() - (e.matad || 0) < 600e3 ? 0.15 : 0;   // matningsshowen: gladare djur i tio minuter
+  const v = Math.max(0, Math.min(1, (mark * 0.4 + rum * 0.2 + flock * 0.15 + dekor * 0.1 + 0.15) * (0.4 + 0.6 * mat) + show));
   return { v, mark, rum, flock, dekor, mat, dekorN };
 }
 export const skotareBehov = () => Math.max(1, Math.ceil(save.inh.filter((e) => e.djur.length).length / 4));

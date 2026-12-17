@@ -344,6 +344,25 @@ if (arg.includes('--vinter')) {
   await sida.evaluate(async () => { const { save } = await import('/js/state.js'); window.__pz.G.menus.stang(); window.__pz.G.menus.visa('ljudtorn'); window.__pz.G.menus.M.rop = { fam: 'bjorn', toner: [], forsok: [], spelar: 0 }; });
   await sida.waitForTimeout(300); await bild('w4-torn');
 }
+if (arg.includes('--show')) {
+  // del 25: matningsshowen – knappen i hägnet, under showen, resultatet
+  await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js');
+    save.tut = { skip: 1 }; save.kr = 5000; save.lvl = 4;
+    const e = sim.byggInh(14, 14, 6, 6, 'savann'); sim.sattDjur(e, 'zebra'); sim.sattDjur(e, 'zebra');
+    window.__pz.G.menus.stang(); window.__pz.G.menus.visa('inh', e); window.__pz.testE = e;
+  });
+  await sida.waitForTimeout(400); await bild('f1-hagn');
+  await tryck(...await mitt('showKnapp')); await sida.waitForTimeout(300);
+  console.log('meny ' + await sida.evaluate(() => window.__pz.G.menus.oppen));
+  // två träffar (sätt t0 så att strecket står mitt i zonen), en miss
+  const traffa = (ok) => sida.evaluate((ok) => { window.__pz.frys = true; const { ui, G } = window.__pz, S = G.menus.M.show; const mitt = 0.5 + Math.sin(S.n * 2.1) * 0.25, v = ok ? mitt : (mitt > 0.5 ? 0.05 : 0.95); S.t0 = ui.t - v / (0.75 + S.n * 0.12); }, ok);
+  await traffa(true); await tryck(...await mitt('mata')); await sida.evaluate(() => { const { ui, G } = window.__pz; G.menus.M.show.mums = ui.t - 0.1; }); await sida.waitForTimeout(150); await bild('f2-traff'); await sida.evaluate(() => { const { ui, G } = window.__pz; G.menus.M.show.mums = ui.t - 0.35; }); await sida.waitForTimeout(150); await bild('f2b-hjarta');
+  for (const ok of [true, false, true, true]) { await traffa(ok); await tryck(...await mitt('mata')); await sida.waitForTimeout(120); }
+  await sida.evaluate(() => { window.__pz.frys = false; }); await sida.waitForTimeout(500); await bild('f3-slut');
+  console.log(await sida.evaluate(() => { const S = window.__pz.G.menus.M.show; return 'träff ' + S.traff + ', kr ' + S.kr + ', matad ' + !!window.__pz.testE.matad; }));
+  await tryck(...await mitt('showKlar')); await sida.evaluate(() => window.__pz.G.menus.visa('inh', window.__pz.testE)); await sida.waitForTimeout(300); await bild('f4-vila');
+}
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×
   await sida.evaluate(async () => {

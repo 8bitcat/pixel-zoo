@@ -30,6 +30,16 @@ const close = () => {
   if (under) { M.oppen = under.oppen; M.arg = under.arg; return; }
   M.oppen = null; M.arg = null; G.guideDone?.('stang');
 };
+// en matbit i 2×: grönt blad (växtätare), köttbit eller fisk, med kontur
+function matbit(g, mat, x, y) {
+  const F = mat === 'kott' ? ['#8c2636', '#c23e3a', '#ff9a84'] : mat === 'fisk' ? ['#284a88', '#5a90dc', '#b8d8ff'] : ['#386c2e', '#67a63e', '#a8d65a'];
+  const R = mat === 'fisk' ? [[1, 1, 5, 2], [6, 0, 2, 4], [0, 1, 1, 2]] : mat === 'kott' ? [[1, 0, 5, 4], [0, 1, 7, 2]] : [[2, 0, 3, 1], [1, 1, 5, 2], [2, 3, 3, 1], [3, 4, 1, 1]];
+  g.fillStyle = '#2a1c1e'; for (const [a, b, c, d] of R) g.fillRect(x + a * 2 - 1, y + b * 2 - 1, c * 2 + 2, d * 2 + 2);
+  g.fillStyle = F[1]; for (const [a, b, c, d] of R) g.fillRect(x + a * 2, y + b * 2, c * 2, d * 2);
+  g.fillStyle = F[2]; g.fillRect(x + R[1][0] * 2, y + R[1][1] * 2, 4, 2);
+  g.fillStyle = F[0]; g.fillRect(x + R[1][0] * 2 + R[1][2] * 2 - 4, y + (R[1][1] + R[1][3]) * 2 - 2, 4, 2);
+}
+const SHOW_VILA = 15 * 60000;   // matningsshowen: en gång per kvart och hägn
 const stangAlla = () => { M.stack.length = 0; close(); };
 const OVANPA = new Set(['ljudtorn', 'klackeri']);   // rutor där resultatet (nytt djur) visas direkt ovanpå
 const say = (s) => { M.msg = s; M.msgT = 2.6; };
@@ -207,7 +217,7 @@ const DRAW = {
     const e = M.arg;
     if (!save.inh.includes(e)) return close();
     const w = PW(240), a = e.art ? ART[e.art] : null, tv = trivsel(e);
-    const h = a ? 236 : 170, [x, y] = center(w, h);
+    const h = a ? 236 : 170, [x, y] = center(w, h);   // knappraden överst delas med Matningsshow när det finns djur
     const p = panel(g, x, y, w, h, a ? t(a.namn) : t('Tom inhägnad'), close);
     // djuret överst
     nine(g, 'bubbla', p.x, p.y, p.w, 52);
@@ -251,7 +261,17 @@ const DRAW = {
     }
     // knappar: två rader
     const by = p.y + p.h - 46, vantar = save.vantar.findIndex((d) => !kanSatta(e, d.art)), bw = (p.w - 4) >> 1;
-    button(g, p.x, by, p.w, 22, t('Sätt in djur'), () => { if (vantar < 0) { say(save.vantar.length ? t('Inget väntande djur passar här') : t('Inga djur väntar. Spela ett lockrop!')); play('fel'); return; } valjVerktyg('satt', { satt: vantar }); close(); }, { color: vantar >= 0 ? 'gul' : 'gradde', icon: 'djur', font: 'small' });
+    const show = a && e.djur.length, sw = show ? bw : p.w;
+    button(g, p.x, by, sw, 22, fit(t('Sätt in djur'), sw - 22, 'small'), () => { if (vantar < 0) { say(save.vantar.length ? t('Inget väntande djur passar här') : t('Inga djur väntar. Spela ett lockrop!')); play('fel'); return; } valjVerktyg('satt', { satt: vantar }); close(); }, { color: vantar >= 0 ? 'gul' : 'gradde', icon: 'djur', font: 'small' });
+    if (show) {
+      // matningsshowen: en gång per kvart och hägn
+      const kvar = (e.show || 0) + SHOW_VILA - Date.now();
+      button(g, p.x + bw + 4, by, bw, 22, fit(kvar > 0 ? fmtTid(kvar / 1000) : t('Matningsshow'), bw - 6, 'small'), () => {
+        if (kvar > 0) { say(t('Djuren är mätta. Ny show om {0}.', fmtTid(kvar / 1000))); play('fel'); return; }
+        M.show = { e, n: 0, traff: 0, t0: ui.t, res: [], slut: false, mums: -9 }; M.oppen = 'show'; M.arg = e;
+      }, { color: kvar > 0 ? 'gradde' : 'orange', font: 'small' });
+      L.showKnapp = [p.x + bw + 4, by, bw, 22];
+    }
     const kanKopa = a && save.kand[e.art];
     button(g, p.x, by + 24, bw, 22, fit(kanKopa ? t('Köp • {0}', kort(artPris(a))) : t('Djurboken'), bw - 6, 'small'), () => {
       if (!kanKopa) { M.oppen = 'djurbok'; M.arg = null; return; }
@@ -542,6 +562,56 @@ const DRAW = {
     merMarke(g, sc);
   },
 
+  // Matningsshowen: markören glider fram och tillbaka, tryck Mata! när den är i det gröna. Fem omgångar, och zonen
+  // krymper. Besökare samlas för varje träff. Belöning: mynt per träff och gladare djur en stund (trivsel +15 % i 10 min).
+  show(g) {
+    const S = M.show, e = S?.e;
+    if (!S || !save.inh.includes(e) || !e.art) return close();
+    const a = ART[e.art], w = PW(250), h = 300, [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Matningsshow'), close);
+    // scenen: djuret i 3× som hoppar när det äter, maten som flyger, publiken
+    nine(g, 'bubbla', p.x, p.y, p.w, 120);
+    const sedan = ui.t - S.mums, ater = sedan < 0.6;
+    djurRuta(g, e.art, p.x + 2, p.y + 2, p.w - 4, 92, 3, ater ? 4 : 2 + (Math.floor(ui.t * 4) % 2), false, 3);
+    if (ater) {
+      const u = sedan / 0.6;
+      if (u < 0.4) matbit(g, a.mat, Math.round(p.x + 10 + (p.w / 2 - 18) * (u / 0.4)), Math.round(p.y + 96 - Math.sin((u / 0.4) * Math.PI) * 50));
+      else { g.globalAlpha = 1 - (u - 0.4) / 0.6; blit(g, spr('ikon', 'hjarta'), p.x + p.w / 2 - 8, p.y + 20 - Math.round(u * 14)); g.globalAlpha = 1; }
+    }
+    const folk = Math.min(10, 1 + S.traff * 2);
+    for (let i = 0; i < folk; i++) { const f = spr('folk', 'vuxen_' + (i % 6), 4); blit(g, f, p.x + 6 + ((i * 23) % (p.w - 20)), p.y + 120 - f.h + (i % 2) * 3); }
+    // markören
+    const by = p.y + 128, bw2 = p.w, zon = Math.max(0.1, 0.26 - S.n * 0.035), mitt = 0.5 + Math.sin(S.n * 2.1) * 0.25;
+    const pos = (q) => { const v = ((q - S.t0) * (0.75 + S.n * 0.12)) % 2; return v < 1 ? v : 2 - v; };
+    const nu = S.slut ? S.stopp : pos(ui.t);
+    nine(g, 'lapp', p.x, by, bw2, 20);
+    g.fillStyle = '#86c04a'; g.fillRect(Math.round(p.x + 3 + (mitt - zon / 2) * (bw2 - 6)), by + 3, Math.round(zon * (bw2 - 6)), 14);
+    g.fillStyle = '#a8d65a'; g.fillRect(Math.round(p.x + 3 + (mitt - zon / 2) * (bw2 - 6)), by + 3, Math.round(zon * (bw2 - 6)), 2);
+    const mx = Math.round(p.x + 3 + nu * (bw2 - 6));
+    g.fillStyle = C.ink; g.fillRect(mx - 1, by + 1, 3, 18); g.fillStyle = C.cream; g.fillRect(mx, by + 2, 1, 16);
+    // omgångarna
+    for (let i = 0; i < 5; i++) { const r = S.res[i], cx = p.x + p.w / 2 - 34 + i * 15; g.fillStyle = C.brown2; g.fillRect(cx, by + 25, 11, 11); g.fillStyle = r === undefined ? C.paper2 : r ? '#86c04a' : '#b0a898'; g.fillRect(cx + 1, by + 26, 9, 9); if (r !== undefined) merke(g, cx + 2, by + 27, r ? 'g' : '-'); }
+    if (!S.slut) {
+      para(g, t('Tryck Mata! när strecket är i det gröna.'), p.x, by + 42, p.w, { font: 'small', align: 'center', color: C.ink });
+      button(g, p.x, p.y + p.h - 34, p.w, 32, t('Mata!'), () => {
+        const v = pos(ui.t), ok = Math.abs(v - mitt) <= zon / 2;
+        S.res.push(ok); S.n++; S.t0 = ui.t - Math.random();
+        if (ok) { S.traff++; S.mums = ui.t; play('djur_' + e.art, { reserv: 'belonning' }); } else play('fel');
+        if (S.n >= 5) {
+          S.slut = true; S.stopp = v;
+          S.kr = S.traff * (10 + save.lvl * 4) + (S.traff === 5 ? 25 + save.lvl * 5 : 0);
+          save.kr += S.kr; e.show = Date.now(); if (S.traff >= 3) e.matad = Date.now();
+          save.stat.show = (save.stat.show || 0) + 1; persist(); G.st8Once('show_forsta'); if (S.kr) play('kop');
+        }
+      }, { color: 'orange', font: 'big' });
+      L.mata = [p.x, p.y + p.h - 34, p.w, 32];
+    } else {
+      text(g, S.traff === 5 ? t('Perfekt show!') : S.traff >= 3 ? t('Bra show!') : t('Publiken vill se mer!'), p.x + p.w / 2, by + 44, { font: 'big', align: 'center', color: C.ink });
+      text(g, t('{0} av 5 i takt • +{1} mynt', S.traff, S.kr), p.x + p.w / 2, by + 62, { font: 'small', align: 'center', color: C.brown });
+      if (S.traff >= 3) text(g, t('Djuren är extra glada en stund'), p.x + p.w / 2, by + 74, { font: 'small', align: 'center', color: C.green2 });
+      button(g, p.x, p.y + p.h - 26, p.w, 24, t('Klar'), () => { M.show = null; close(); }, { color: 'gron', font: 'small' });
+      L.showKlar = [p.x, p.y + p.h - 26, p.w, 24];
+    }
+  },
   // Vinterzoo (december): tre uppdrag med mynt, och alla tre ger Julgranen; isbjörnsveckan
   vinter(g) {
     const v = vinter(), w = PW(260), rh = 40, h = 3 * (rh + 3) + 140, [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Vinterzoo'), close);
