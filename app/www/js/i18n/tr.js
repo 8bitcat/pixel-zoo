@@ -416,6 +416,9 @@ export default {
     "Vännen har inte sparat sitt zoo än.": "Arkadaşın henüz hayvanat bahçesini kaydetmedi.",
     "Du gillade zoot! +{0} mynt": "Beğendin! +{0} jeton",
     "Vänner gillade ditt zoo! +{0} mynt": "Arkadaşların bahçeni beğendi! +{0} jeton",
+    "Karusell": "Atlıkarınca",
+    "Klapphage": "Sevme Bahçesi",
+    "Zootåget": "Hayvanat Treni",
   },
   dec: ",", tus: ".",
 };

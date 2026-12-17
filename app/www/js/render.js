@@ -1,10 +1,10 @@
 // Renderaren: parken i bildpunkter. Marken ritas en gång till en stor bild (W×16 × H×16) och ritas om när något
 // ändras; allt som står på marken (staket, byggnader, träd, djur, besökare, personal) sorteras efter fotpunkten och
 // ritas med markskugga under. Kameran förstorar med heltal och utan utjämning.
-import { spr, egen, blit, A, ramar } from './gfx.js';
+import { spr, egen, blit, A, ramar, motiv } from './gfx.js';
 import { MARKTYP, KANT, STRAND, staket } from './art/mark.js';
 import { save } from './state.js';
-import { rt, W, H, T, occAt, idx, inne } from './sim.js';
+import { rt, W, H, T, occAt, idx, inne, tagDelar } from './sim.js';
 import { BYGG, ART } from './data.js';
 import { text } from './ui.js';
 import { vinterAktiv } from './vinter.js';
@@ -112,7 +112,7 @@ export function ritaVarld(g, cam, Z, extra) {
   for (const o of save.obj) {
     const b = BYGG[o.typ];
     if (o.x + b.tw < x0 || o.x > x1 || o.y > y1 || o.y + b.th < y0 - 3) continue;
-    const n = ramar('bygg', o.typ), s = spr('bygg', o.typ, n > 1 ? Math.floor(rt.tid * 2 + o.id) % n : 0);
+    const n = ramar('bygg', o.typ), s = spr('bygg', o.typ, n > 1 ? Math.floor(rt.tid * (motiv('bygg', o.typ)?.fps || 2) + Math.abs(o.id)) % n : 0);
     const bot = (o.y + b.th) * T;
     // ett nytt hus poppar upp från marken med en liten studs
     const t0 = rt.popObj.get(o), u = t0 === undefined ? 1 : (rt.fxT - t0) / 0.45;
@@ -144,6 +144,9 @@ export function ritaVarld(g, cam, Z, extra) {
   const folk = (p, id) => { const s = spr('folk', id, folkRuta(p)), bob = 0; lista.push({ k: p.y, f: () => { skugga(g, p.x, p.y - 1, 4); blit(g, s, p.x - 7, p.y - s.h + 2 - bob, p.dir === 3); } }); };
   for (const v of rt.besok) { if (v.x < cam.x - 20 || v.x > cam.x + cam.vw + 20 || v.y < cam.y - 30 || v.y > cam.y + cam.vh + 30) continue; folk(v, v.typ); }
   for (const p of rt.personal) folk(p, p.typ);
+  // zootåget
+  const hjul = rt.tag?.gar ? Math.floor(rt.tid * 8) % 2 : 0;
+  for (const d of tagDelar()) { const s = spr('bygg', d.typ, hjul); lista.push({ k: d.y, f: () => { skugga(g, d.x, d.y - 1, 6); blit(g, s, Math.round(d.x - s.w / 2), Math.round(d.y - s.h + 3), d.flip); } }); }
   lista.sort((a, b) => a.k - b.k);
   for (const o of lista) o.f();
   // bubblor och mynt ovanpå allt

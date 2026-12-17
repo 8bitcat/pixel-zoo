@@ -416,6 +416,9 @@ export default {
     "Vännen har inte sparat sitt zoo än.": "O teu amigo ainda não guardou o zoo.",
     "Du gillade zoot! +{0} mynt": "Gostaste do zoo! +{0} moedas",
     "Vänner gillade ditt zoo! +{0} mynt": "Os amigos gostaram do teu zoo! +{0} moedas",
+    "Karusell": "Carrossel",
+    "Klapphage": "Quinta pedagógica",
+    "Zootåget": "Comboio do zoo",
   },
   dec: ",", tus: ".",
 };

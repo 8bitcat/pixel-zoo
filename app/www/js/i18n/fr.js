@@ -416,6 +416,9 @@ export default {
     "Vännen har inte sparat sitt zoo än.": "Ton ami n'a pas encore enregistré son zoo.",
     "Du gillade zoot! +{0} mynt": "Tu aimes ce zoo ! +{0} pièces",
     "Vänner gillade ditt zoo! +{0} mynt": "Des amis aiment ton zoo ! +{0} pièces",
+    "Karusell": "Manège",
+    "Klapphage": "Mini-ferme",
+    "Zootåget": "Petit train",
   },
   dec: ",", tus: " ",
 };

@@ -416,6 +416,9 @@ export default {
     "Vännen har inte sparat sitt zoo än.": "Kaverisi ei ole vielä tallentanut eläintarhaansa.",
     "Du gillade zoot! +{0} mynt": "Tykkäsit! +{0} kolikkoa",
     "Vänner gillade ditt zoo! +{0} mynt": "Kaverit tykkäsivät eläintarhastasi! +{0} kolikkoa",
+    "Karusell": "Karuselli",
+    "Klapphage": "Silityseläintarha",
+    "Zootåget": "Eläintarhajuna",
   },
   dec: ",", tus: " ",
 };
