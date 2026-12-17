@@ -64,4 +64,18 @@ Repot är D:\GamesProjects\pixel-zoo (junction till C:\GamesProjects\pixel-zoo) 
   och zoo_dag.m4a i provkörningen är väntat (reservljud spelas).
 - **DNS-cachen** mindes «finns inte» för pixelzoo.8bitcat.io efter första driftsättningen. Slå upp via 1.1.1.1 vid behov.
 
-Ingen egen bakgrundsprocess körs. Byggjobbet för 1.1 står som FAILED i kön (vakten, se ovan), men bygget är VALID och inskickat.
+## När sessionen väcks
+
+- **1.1 godkänd:** kolla att Game Center och Vinterzoo-händelsen syns i App Store. Starta PPO om den också är godkänd.
+- **1.1 avvisad:** läs Apples besked (`asc-app.mjs inskick`) och APPLE-FEL.md, rätta och skicka in igen.
+- **PPO 074bdd8a godkänd:** `node app/tools/asc-ppo.mjs starta`.
+- **Nästa appversion 1.2:** dekorpaketet följer med automatiskt i `asc-app.mjs skicka`.
+- **Runt 30 dec:** läs dag 7-siffrorna och ta beslut om p9 Zoopasset.
+- Öppna frågor: inga till Carl. Apple Search Ads kräver hans ja om det blir aktuellt.
+
+## Bevis
+
+En rad per del (30–37) med commit, OTA-version och inskicks-id står i BESLUT.md. Taggarna v1.0.25–v1.0.29 finns i repot.
+Rapporten och framstegen (37/37) finns i tornet: https://kingensdator.taildec823.ts.net/rapport/pixel-zoo/
+
+Ingen egen bakgrundsprocess, vakt eller loop körs, och inget köjobb väntar i den här sessionen. Byggjobbet för 1.1 står som FAILED i kön (vakten, se ovan), men bygget är VALID och inskickat.
