@@ -229,7 +229,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 function ritaRuta(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const dt = window.__pz.frys ? 0 : Math.min(0.1, (now - last) / 1000); last = now;   // frys: testerna stoppar klockan för stillbilder
   ui.t += dt;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#4c8a36'; ctx.fillRect(0, 0, canvas.width, canvas.height);
