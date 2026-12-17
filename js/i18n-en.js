@@ -341,4 +341,9 @@ export const EN = {
   "Välj Hovdjuren. Där väntar en djurart du inte har än.": "Pick Hoofed Animals. A species you don't have yet is waiting there.",
   "Tryck på fyra toner. Varje familj lyssnar efter sitt eget rop.": "Tap four notes. Each family listens for its own call.",
   "Bra! Tryck på Skicka ropet och se vem som kommer.": "Great! Tap Send the call and see who comes.",
+  "Inlärt! Ropet är redan rätt. Skicka det.": "Learned! The call is already right. Send it.",
+  "Gissa familjens rop med fyra toner. Prova visar svaret:": "Guess the family's call with four notes. Try shows the answer:",
+  "Rätt plats": "Right spot",
+  "Annan plats": "Wrong spot",
+  "Finns inte": "Not in it",
 };

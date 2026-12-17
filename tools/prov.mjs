@@ -112,6 +112,50 @@ if (arg.includes('--spela')) {
   console.log(r);
   await sida.waitForTimeout(500); await bild('spel');
 }
+if (arg.includes('--torn')) {
+  // Ljudtornet: två försök (svaret i färgade rutor), skicka ropet → resultatet ovanpå tornet, Senare → tillbaka i tornet
+  await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js');
+    save.tut = { skip: 1 }; save.kr = 5000;
+    for (let y = 25; y >= 12; y--) sim.laggGang(19, y);
+    sim.byggObj('ljudtorn', 16, 10);
+    window.__pz.G.menus.visa('ljudtorn');
+  });
+  await sida.waitForTimeout(300);
+  await tryck(...await mitt('fam_sma'));
+  const t0 = await mitt('tangent0'), tw0 = await sida.evaluate(() => window.__pz.L.tangent0[2]);
+  const knapp = (i) => tryck(t0[0] + i * (tw0 + 3), t0[1]);
+  for (const f of [[0, 1, 2, 3], [4, 3, 2, 1]]) {
+    for (const i of f) await knapp(i);
+    const pr = await sida.evaluate(() => { const L = window.__pz.L; return L.skicka; });
+    await tryck(pr[0] + pr[2] / 4, pr[1] - 15); await sida.waitForTimeout(200);
+  }
+  console.log('rop ' + JSON.stringify(await sida.evaluate(() => window.__pz.G.menus.M.rop)));
+  await knapp(0); await knapp(1); await bild('t1-svar');
+  for (const i of [2, 3]) await knapp(i);
+  await tryck(...await mitt('skicka')); await sida.waitForTimeout(500);
+  console.log('efter Skicka: meny ' + await sida.evaluate(() => window.__pz.G.menus.oppen + ' stack ' + window.__pz.G.menus.M.stack.map((s) => s.oppen)));
+  await bild('t2-resultat');
+  const r = await mitt('senare');
+  await tryck(r[0], r[1]); await sida.waitForTimeout(300);
+  console.log('efter Senare: meny ' + await sida.evaluate(() => window.__pz.G.menus.oppen));
+  await bild('t3-tillbaka');
+  // Kläckeriet: ett färdigt ägg kläcks medan rutan är öppen → resultatet ovanpå
+  await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js');
+    window.__pz.G.menus.stang();
+    const { save } = await import('/js/state.js'); save.lvl = Math.max(save.lvl, 5); save.kr += 5000;
+    for (const [x, y] of [[20, 16], [21, 20], [14, 18], [22, 10]]) if (sim.byggObj('klackeri', x, y)) break;
+    sim.laggAgg('flamingo', 'kop');
+    const k = sim.klackeri(); k.platser[0].klar = Date.now() - 1;
+    window.__pz.G.menus.visa('klackeri');
+  });
+  await sida.waitForTimeout(300); await bild('t4-klackeri');
+  await sida.evaluate(async () => { const sim = await import('/js/sim.js'); sim.klack(0); });
+  await sida.waitForTimeout(400);
+  console.log('efter kläckning: meny ' + await sida.evaluate(() => window.__pz.G.menus.oppen + ' stack ' + window.__pz.G.menus.M.stack.map((s) => s.oppen)));
+  await bild('t5-klackt');
+}
 if (arg.includes('--menyer')) {
   for (const m of ['gava', 'butik', 'meny', 'installningar', 'sprak', 'djurbok', 'uppdrag', 'nivaer', 'klackeri', 'personal', 'vanner', 'fler', 'grind']) {
     await sida.evaluate((m) => window.__pz.G.menus.visa(m), m); await sida.waitForTimeout(350); await bild('m-' + m);

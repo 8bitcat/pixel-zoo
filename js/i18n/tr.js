@@ -342,6 +342,11 @@ export default {
     "Välj Hovdjuren. Där väntar en djurart du inte har än.": "Toynaklılar'ı seç. Orada henüz sahip olmadığın bir tür bekliyor.",
     "Tryck på fyra toner. Varje familj lyssnar efter sitt eget rop.": "Dört nota çal. Her aile kendi çağrısını dinler.",
     "Bra! Tryck på Skicka ropet och se vem som kommer.": "Harika! Çağrıyı gönder'e dokun ve kimin geldiğini gör.",
+    "Inlärt! Ropet är redan rätt. Skicka det.": "Öğrenildi! Çağrı zaten doğru. Gönder.",
+    "Gissa familjens rop med fyra toner. Prova visar svaret:": "Ailenin çağrısını dört notayla tahmin et. Dene cevabı gösterir:",
+    "Rätt plats": "Doğru yer",
+    "Annan plats": "Başka yer",
+    "Finns inte": "Yok",
   },
   dec: ",", tus: ".",
 };

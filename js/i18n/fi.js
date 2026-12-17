@@ -342,6 +342,11 @@ export default {
     "Välj Hovdjuren. Där väntar en djurart du inte har än.": "Valitse Sorkkaeläimet. Siellä odottaa laji, jota sinulla ei vielä ole.",
     "Tryck på fyra toner. Varje familj lyssnar efter sitt eget rop.": "Napauta neljä säveltä. Jokainen heimo kuuntelee omaa huutoaan.",
     "Bra! Tryck på Skicka ropet och se vem som kommer.": "Hienoa! Napauta Lähetä huuto ja katso, kuka tulee.",
+    "Inlärt! Ropet är redan rätt. Skicka det.": "Opittu! Kutsu on jo oikein. Lähetä se.",
+    "Gissa familjens rop med fyra toner. Prova visar svaret:": "Arvaa perheen kutsu neljällä sävelellä. Kokeile näyttää vastauksen:",
+    "Rätt plats": "Oikea paikka",
+    "Annan plats": "Eri paikka",
+    "Finns inte": "Ei ole",
   },
   dec: ",", tus: " ",
 };

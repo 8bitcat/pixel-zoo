@@ -74,7 +74,8 @@ const G = {
   st8Once(h) { const f = (save.sent ||= {}); if (f[h]) return; f[h] = 1; persist(); st8(h); },
   toast(s) { G.flash = { s, life: 2.4 }; },
   goto(n) { G.scen = n; if (n === 'start') { valjVerktyg('titta'); music('meny'); } else music('park'); },
-  visaSnart(namn, arg) { const o = G.menus.oppen; if (!o || o.startsWith('bygg') || LOS.has(o)) G.menus.visa(namn, arg); else ko.push([namn, arg]); },
+  // ett nytt djur visas direkt ovanpå Ljudtornet och Kläckeriet (menus.js lägger rutan ovanpå), annat väntar på sin tur
+  visaSnart(namn, arg) { const o = G.menus.oppen; if (!o || o.startsWith('bygg') || LOS.has(o) || (namn === 'nytt' && (o === 'ljudtorn' || o === 'klackeri'))) G.menus.visa(namn, arg); else ko.push([namn, arg]); },
   // spelets signaler
   gangLagd() { if (rt.grindKopplad) guide.signal('gang'); },
   andrat() { persist(); },

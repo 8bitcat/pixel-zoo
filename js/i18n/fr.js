@@ -342,6 +342,11 @@ export default {
     "Välj Hovdjuren. Där väntar en djurart du inte har än.": "Choisis Ongulés. Une espèce que tu n'as pas encore t'y attend.",
     "Tryck på fyra toner. Varje familj lyssnar efter sitt eget rop.": "Touche quatre notes. Chaque famille écoute son propre appel.",
     "Bra! Tryck på Skicka ropet och se vem som kommer.": "Bravo ! Touche Envoyer l'appel et regarde qui arrive.",
+    "Inlärt! Ropet är redan rätt. Skicka det.": "Appris ! L'appel est déjà juste. Envoie-le.",
+    "Gissa familjens rop med fyra toner. Prova visar svaret:": "Devine l'appel de la famille en quatre notes. Essayer montre la réponse :",
+    "Rätt plats": "Bonne place",
+    "Annan plats": "Mal placée",
+    "Finns inte": "Absente",
   },
   dec: ",", tus: " ",
 };

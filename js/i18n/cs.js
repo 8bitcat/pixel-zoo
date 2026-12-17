@@ -342,6 +342,11 @@ export default {
     "Välj Hovdjuren. Där väntar en djurart du inte har än.": "Vyber Kopytníky. Čeká tam druh, který ještě nemáš.",
     "Tryck på fyra toner. Varje familj lyssnar efter sitt eget rop.": "Klepni na čtyři tóny. Každá čeleď poslouchá své vlastní vábení.",
     "Bra! Tryck på Skicka ropet och se vem som kommer.": "Výborně! Klepni na Poslat vábení a uvidíš, kdo přijde.",
+    "Inlärt! Ropet är redan rätt. Skicka det.": "Naučeno! Volání už je správně. Pošli ho.",
+    "Gissa familjens rop med fyra toner. Prova visar svaret:": "Uhádni volání rodiny čtyřmi tóny. Zkusit ukáže odpověď:",
+    "Rätt plats": "Správně",
+    "Annan plats": "Jinde",
+    "Finns inte": "Není",
   },
   dec: ",", tus: " ",
 };

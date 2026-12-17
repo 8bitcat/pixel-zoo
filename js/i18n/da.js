@@ -342,6 +342,11 @@ export default {
     "Välj Hovdjuren. Där väntar en djurart du inte har än.": "Vælg Hovdyrene. Der venter en art, du ikke har endnu.",
     "Tryck på fyra toner. Varje familj lyssnar efter sitt eget rop.": "Tryk på fire toner. Hver familie lytter efter sit eget kald.",
     "Bra! Tryck på Skicka ropet och se vem som kommer.": "Godt! Tryk på Send kaldet og se, hvem der kommer.",
+    "Inlärt! Ropet är redan rätt. Skicka det.": "Lært! Kaldet er allerede rigtigt. Send det.",
+    "Gissa familjens rop med fyra toner. Prova visar svaret:": "Gæt familiens kald med fire toner. Prøv viser svaret:",
+    "Rätt plats": "Rigtig plads",
+    "Annan plats": "Anden plads",
+    "Finns inte": "Findes ikke",
   },
   dec: ",", tus: ".",
 };
