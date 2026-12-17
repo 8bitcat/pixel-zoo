@@ -22,7 +22,14 @@ import { VERSION, APP_STORE_ID } from './config.js';
 let G = null;
 const artPris = (a) => Math.round(RAR[a.rar].pris * styr.artPris);   // G4: faktorn från servern
 const M = { oppen: null, arg: null, stack: [], t: 0, msg: null, msgT: 0 };
-const close = () => { M.oppen = null; M.arg = null; G.guideDone?.('stang'); };
+// en ruta som lagts ovanpå en annan (nytt djur över Ljudtornet/Kläckeriet) stängs tillbaka till den undre
+const close = () => {
+  const under = M.stack.pop();
+  if (under) { M.oppen = under.oppen; M.arg = under.arg; return; }
+  M.oppen = null; M.arg = null; G.guideDone?.('stang');
+};
+const stangAlla = () => { M.stack.length = 0; close(); };
+const OVANPA = new Set(['ljudtorn', 'klackeri']);   // rutor där resultatet (nytt djur) visas direkt ovanpå
 const say = (s) => { M.msg = s; M.msgT = 2.6; };
 const PW = (max = 340) => Math.min(ui.W - ui.safeL - ui.safeR - 16, max);
 const PH = (max = 210) => Math.min(ui.H - 20, max);
@@ -46,6 +53,20 @@ function byggRuta(g, id, x, y, w, h) {
   g.restore();
 }
 const dagNr = () => Math.floor((Date.now() - Date.UTC(2026, 11, 1)) / 864e5);
+// Ljudtornets svar: grön = rätt ton på rätt plats, gul = tonen finns på en annan plats, grå = finns inte
+const SVAR = { g: '#4c8a36', y: '#d8a030', '-': '#8a8278' };
+const PIX = { g: ['....#', '...#.', '#.#..', '.#...'], y: ['.#...', '#.#.#', '...#.'], '-': ['#.#', '.#.', '#.#'] };
+function merke(g, x, y, fb) {
+  const m = PIX[fb] || PIX['-'];
+  g.fillStyle = C.cream;
+  m.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') g.fillRect(x + i, y + j, 1, 1); });
+}
+// pil bakåt (ta bort en ton): inte samma röda X som Stäng
+function bakpil(g, x, y) {
+  g.fillStyle = C.ink;
+  g.fillRect(x + 3, y + 2, 8, 2);
+  for (let i = 0; i < 3; i++) g.fillRect(x + i, y + 2 - i, 1, 2 + 2 * i);
+}
 
 // ---------- dagens uppdrag ----------
 export function uppdragIdag() {
@@ -221,16 +242,23 @@ const DRAW = {
     text(g, t(FAMILJ[R.fam].namn), p.x, p.y + 31, { color: C.ink });
     text(g, fit(t(FAMILJ[R.fam].text) + (inlart(R.fam) ? ' • ' + t('Inlärt!') : ''), p.w, 'small'), p.x, p.y + 43, { font: 'small', color: inlart(R.fam) ? C.green2 : C.brown });
     const FARG = ['#e8604c', '#f09838', '#f6d050', '#86c04a', '#5a90dc'];
+    // ett försök: hela rutan i svarets färg (grön ✓ rätt plats, gul ~ annan plats, grå ✗ finns inte), tonens färg som list överst
     const ton = (gx, gy, n, fb, s) => {
       g.fillStyle = C.brown2; g.fillRect(gx, gy, s, s);
+      if (fb) {
+        g.fillStyle = SVAR[fb] || SVAR['-']; g.fillRect(gx + 1, gy + 1, s - 2, s - 2);
+        g.fillStyle = FARG[n]; g.fillRect(gx + 1, gy + s - 3, s - 2, 2);
+        text(g, String(n + 1), gx + 4, gy + 2, { font: 'small', align: 'center', color: C.cream });
+        merke(g, gx + s - 7, gy + 2, fb);
+        return;
+      }
       g.fillStyle = n == null ? C.paper2 : FARG[n]; g.fillRect(gx + 1, gy + 1, s - 2, s - 2);
-      if (n != null) { g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(gx + 2, gy + 2, s - 4, 1); text(g, String(n + 1), gx + s / 2, gy + (s >> 1) - 3, { font: 'small', align: 'center', color: C.ink }); }
-      if (fb) { g.fillStyle = fb === 'g' ? '#4c8a36' : fb === 'y' ? '#d8a030' : '#8a8278'; g.fillRect(gx, gy + s, s, 3); }
+      if (n != null) { g.fillStyle = 'rgba(255,248,236,.4)'; g.fillRect(gx + 2, gy + 2, s - 4, 1); text(g, String(n + 1), gx + s / 2, gy + (s >> 1) - 3, { font: 'small', align: 'center', color: C.ink }); }
     };
     // vänster: försöken, höger: ropet och chansen
     const fy = p.y + 55;
     text(g, t('Försök'), p.x, fy, { font: 'small', color: C.brown });
-    for (let r = 0; r < 4; r++) { const f = R.forsok[r]; for (let i = 0; i < LANGD; i++) ton(p.x + i * 15, fy + 10 + r * 18, f ? f.toner[i] : null, f ? f.fb[i] : null, 13); }
+    for (let r = 0; r < 4; r++) { const f = R.forsok[r]; for (let i = 0; i < LANGD; i++) ton(p.x + i * 15, fy + 10 + r * 18, f ? f.toner[i] : null, f ? f.fb[i] : null, 14); }
     const q = R.toner.length === LANGD ? prova(R.fam, R.toner).filter((z) => z === 'g').length : 0;
     const ox = p.x + 66, ow = p.x + p.w - ox;
     text(g, fit(t('Chans med {0} rätt', q), ow, 'small'), ox, fy, { font: 'small', color: C.brown });
@@ -245,13 +273,30 @@ const DRAW = {
     text(g, t('Ditt rop'), p.x, ny, { font: 'small', color: C.brown });
     for (let i = 0; i < LANGD; i++) ton(p.x + 40 + i * 23, ny - 6, R.toner[i] ?? null, null, 20);
     if (R.spelar > 0) { const k = Math.floor((1.6 - R.spelar) / 0.4); if (k >= 0 && k < LANGD) { g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(p.x + 40 + k * 23, ny - 6, 20, 20); } }
-    button(g, p.x + p.w - 24, ny - 6, 24, 20, '', () => { R.toner.pop(); }, { color: 'gradde', icon: 'stang' });
+    button(g, p.x + p.w - 24, ny - 6, 24, 20, '', () => { R.toner.pop(); }, { color: 'gradde' });
+    bakpil(g, p.x + p.w - 17, ny + 1);
     // tangenterna
     const ky = ny + 20, kw = Math.floor((p.w - 4 * 3) / 5);
     for (let i = 0; i < TONER; i++) button(g, p.x + i * (kw + 3), ky, kw, 28, String(i + 1), () => { if (R.toner.length >= LANGD) R.toner = []; R.toner.push(i); tonSpela(i, R.fam); if (R.toner.length === LANGD) G.guideDone?.('toner'); }, { color: ['rod', 'orange', 'gul', 'gron', 'bla'][i], font: 'big', sound: false });
     L.tangent0 = [p.x, ky, kw, 28]; L.tonrad = [p.x, ky, TONER * (kw + 3) - 3, 28];
     const fullt = R.toner.length === LANGD;
     const r = save.rop, by = p.y + p.h - 24, bw = (p.w - 4) >> 1;
+    // förklaringen i luckan mellan tangenterna och Prova: vad man gör och vad färgerna betyder
+    const ey = ky + 34, eh = by - 30 - ey;
+    const s1 = inlart(R.fam) ? t('Inlärt! Ropet är redan rätt. Skicka det.') : t('Gissa familjens rop med fyra toner. Prova visar svaret:');
+    const h1 = paraH(s1, p.w, 'small');
+    if (eh >= h1 + (inlart(R.fam) ? 0 : 12)) {
+      para(g, s1, p.x, ey, p.w, { font: 'small', color: inlart(R.fam) ? C.green2 : C.ink });
+      if (!inlart(R.fam)) {
+        const ly = ey + h1 + 3, cw = Math.floor(p.w / 3);
+        [['g', t('Rätt plats')], ['y', t('Annan plats')], ['-', t('Finns inte')]].forEach(([fb, s2], i) => {
+          const lx = p.x + i * cw;
+          g.fillStyle = C.brown2; g.fillRect(lx, ly, 9, 9); g.fillStyle = SVAR[fb]; g.fillRect(lx + 1, ly + 1, 7, 7);
+          merke(g, lx + 2, ly + 2, fb);
+          text(g, fit(s2, cw - 13, 'small'), lx + 12, ly + 1, { font: 'small', color: C.brown });
+        });
+      }
+    }
     button(g, p.x, by - 26, bw, 22, t('Prova'), () => {
       if (R.forsok.length >= 4) { say(t('Fyra försök per rop. Skicka ropet!')); play('fel'); return; }
       const fb = prova(R.fam, R.toner);
@@ -294,7 +339,8 @@ const DRAW = {
     text(g, fit(t('Vill ha {0} • {1} rutor var • flock {2}–{3}', t(MARK[a.mark].namn), a.rum, a.flock[0], a.flock[1]), p.w, 'small'), p.x + p.w / 2, p.y + 108, { font: 'small', align: 'center', color: C.brown });
     const bw = (p.w - 4) >> 1, by = p.y + p.h - 22;
     button(g, p.x, by, bw, 22, t('Senare'), () => { close(); G.efterNytt?.(); }, { color: 'gradde', font: 'small' });
-    button(g, p.x + bw + 4, by, bw, 22, t('Sätt in'), () => { const i = save.vantar.findIndex((d) => d.art === art); close(); valjVerktyg('satt', { satt: i >= 0 ? i : 0 }); G.efterNytt?.(); }, { color: 'gul', icon: 'djur', font: 'small' });
+    L.senare = [p.x, by, bw, 22];
+    button(g, p.x + bw + 4, by, bw, 22, t('Sätt in'), () => { const i = save.vantar.findIndex((d) => d.art === art); stangAlla(); valjVerktyg('satt', { satt: i >= 0 ? i : 0 }); G.efterNytt?.(); }, { color: 'gul', icon: 'djur', font: 'small' });
   },
 
   // ---------- Kläckeriet ----------
@@ -668,6 +714,8 @@ export function makeMenus(g0) {
     get open() { return !!M.oppen; },
     visa(namn, arg = null) {
       if (namn === 'bygg' && M.oppen === 'bygg' && M.arg === arg) { close(); return; }
+      if (namn === 'nytt' && OVANPA.has(M.oppen)) M.stack.push({ oppen: M.oppen, arg: M.arg });
+      else M.stack.length = 0;
       M.oppen = namn; M.arg = arg; M.bokSel = M.bokSel || null; M.nivaScrollad = false; M.kodIn = undefined;
       if (namn !== 'bygg' && verktyg.typ !== 'titta' && namn !== 'nytt' && namn !== 'niva') valjVerktyg('titta');
       if (namn === 'butik') G.st8Once?.('butik_oppnad');
@@ -675,9 +723,16 @@ export function makeMenus(g0) {
       play(namn === 'bygg' ? 'click' : 'oppna');
       G.guideDone?.('meny:' + namn);
     },
-    stang(namn) { if (!namn || M.oppen === namn) close(); },
+    stang(namn) { if (!namn) stangAlla(); else if (M.oppen === namn) close(); },
     draw(g, dt) {
       M.t += dt; ui.t += 0;
+      // den undre rutan ritas först (utan att gå att trycka på), resultatet ovanpå
+      const under = M.stack[M.stack.length - 1];
+      if (under && DRAW[under.oppen]) {
+        const [o, a] = [M.oppen, M.arg]; M.oppen = under.oppen; M.arg = under.arg;
+        dim(g, 0.35); DRAW[under.oppen](g); M.oppen = o; M.arg = a;
+        ui.block();
+      }
       if (M.oppen && DRAW[M.oppen]) { if (M.oppen !== 'bygg' && M.oppen !== 'inh' && M.oppen !== 'obj' && M.oppen !== 'grind') dim(g, 0.35); DRAW[M.oppen](g); }
       if (M.msgT > 0) {
         M.msgT -= dt;

@@ -342,6 +342,11 @@ export default {
     "Välj Hovdjuren. Där väntar en djurart du inte har än.": "Kies Hoefdieren. Daar wacht een soort die je nog niet hebt.",
     "Tryck på fyra toner. Varje familj lyssnar efter sitt eget rop.": "Tik vier tonen. Elke familie luistert naar haar eigen roep.",
     "Bra! Tryck på Skicka ropet och se vem som kommer.": "Goed zo! Tik op Verstuur roep en kijk wie er komt.",
+    "Inlärt! Ropet är redan rätt. Skicka det.": "Geleerd! De roep klopt al. Verstuur hem.",
+    "Gissa familjens rop med fyra toner. Prova visar svaret:": "Raad de roep van de familie met vier tonen. Probeer toont het antwoord:",
+    "Rätt plats": "Goede plek",
+    "Annan plats": "Andere plek",
+    "Finns inte": "Zit er niet in",
   },
   dec: ",", tus: ".",
 };

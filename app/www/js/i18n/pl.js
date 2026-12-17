@@ -342,6 +342,11 @@ export default {
     "Välj Hovdjuren. Där väntar en djurart du inte har än.": "Wybierz Kopytne. Czeka tam gatunek, którego jeszcze nie masz.",
     "Tryck på fyra toner. Varje familj lyssnar efter sitt eget rop.": "Stuknij cztery dźwięki. Każda rodzina słucha własnego wabika.",
     "Bra! Tryck på Skicka ropet och se vem som kommer.": "Świetnie! Stuknij Wyślij wabik i zobacz, kto przyjdzie.",
+    "Inlärt! Ropet är redan rätt. Skicka det.": "Nauczone! Wołanie jest już dobre. Wyślij je.",
+    "Gissa familjens rop med fyra toner. Prova visar svaret:": "Zgadnij wołanie rodziny czterema tonami. Próbuj pokaże odpowiedź:",
+    "Rätt plats": "Dobre miejsce",
+    "Annan plats": "Inne miejsce",
+    "Finns inte": "Brak",
   },
   dec: ",", tus: " ",
 };

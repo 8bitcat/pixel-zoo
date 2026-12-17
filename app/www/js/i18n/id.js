@@ -342,6 +342,11 @@ export default {
     "Välj Hovdjuren. Där väntar en djurart du inte har än.": "Pilih Berkuku. Di sana ada spesies yang belum kamu punya.",
     "Tryck på fyra toner. Varje familj lyssnar efter sitt eget rop.": "Ketuk empat nada. Setiap keluarga mendengarkan panggilannya sendiri.",
     "Bra! Tryck på Skicka ropet och se vem som kommer.": "Bagus! Ketuk Kirim panggilan dan lihat siapa yang datang.",
+    "Inlärt! Ropet är redan rätt. Skicka det.": "Sudah dipelajari! Panggilannya sudah benar. Kirim saja.",
+    "Gissa familjens rop med fyra toner. Prova visar svaret:": "Tebak panggilan keluarga dengan empat nada. Coba menunjukkan jawabannya:",
+    "Rätt plats": "Tepat",
+    "Annan plats": "Salah tempat",
+    "Finns inte": "Tidak ada",
   },
   dec: ",", tus: ".",
 };

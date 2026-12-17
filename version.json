@@ -1,6 +1,6 @@
 {
-  "version": "1.0.2",
-  "title": "Guiden visar Ljudtornet, första ropet ger en ny art",
-  "zip": "app-paket/pixelzoo-1.0.2.zip",
-  "sha256": "1caf030497517d74e9b107c7a8d984f6c421bbcf8732beebcef05769a60e467c"
+  "version": "1.0.3",
+  "title": "Ljudtornet visar svaret tydligt och djuret direkt",
+  "zip": "app-paket/pixelzoo-1.0.3.zip",
+  "sha256": "e766cc9179da28770a30a4afe278845fc57e7d33970f201d56a02025fc8395ec"
 }
