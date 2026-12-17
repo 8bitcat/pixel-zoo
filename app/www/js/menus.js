@@ -338,9 +338,9 @@ const DRAW = {
     text(g, t(a.namn), p.x + p.w / 2, p.y + 92, { font: 'big', align: 'center' });
     text(g, fit(t('Vill ha {0} • {1} rutor var • flock {2}–{3}', t(MARK[a.mark].namn), a.rum, a.flock[0], a.flock[1]), p.w, 'small'), p.x + p.w / 2, p.y + 108, { font: 'small', align: 'center', color: C.brown });
     const bw = (p.w - 4) >> 1, by = p.y + p.h - 22;
-    button(g, p.x, by, bw, 22, t('Senare'), () => { close(); G.efterNytt?.(); }, { color: 'gradde', font: 'small' });
+    button(g, p.x, by, bw, 22, t('Senare'), () => { close(); G.efterNytt?.(ny); }, { color: 'gradde', font: 'small' });
     L.senare = [p.x, by, bw, 22];
-    button(g, p.x + bw + 4, by, bw, 22, t('Sätt in'), () => { const i = save.vantar.findIndex((d) => d.art === art); stangAlla(); valjVerktyg('satt', { satt: i >= 0 ? i : 0 }); G.efterNytt?.(); }, { color: 'gul', icon: 'djur', font: 'small' });
+    button(g, p.x + bw + 4, by, bw, 22, t('Sätt in'), () => { const i = save.vantar.findIndex((d) => d.art === art); stangAlla(); valjVerktyg('satt', { satt: i >= 0 ? i : 0 }); G.efterNytt?.(ny); }, { color: 'gul', icon: 'djur', font: 'small' });
   },
 
   // ---------- Kläckeriet ----------

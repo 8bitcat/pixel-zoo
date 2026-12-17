@@ -183,12 +183,12 @@ export function ritaHud(g) {
     ['djurbok', 'bok', t('Djur'), null, false],
     ['uppdrag', 'uppdrag', t('Uppdrag'), null, G.uppdragKlart()],
     ['gava', 'gava', t('Gåva'), null, giftReady()],
-    ['butik', 'butik', t('Butik'), null, false],
+    ['butik', 'butik', t('Butik'), G.startKvar(), false],
   ];
   const steg = Math.min(36, Math.floor((ui.H - 50 - 44) / kol.length));
   kol.forEach(([m, ik, lab, badge, dot], i) => {
     const y = 49 + i * steg;
-    iconButton(g, x1 - 24, y, ik, () => G.menus.visa(m), { label: lab, badge, dot, color: m === 'ljudtorn' ? 'lila' : m === 'butik' ? 'orange' : 'gradde', badgeColor: m === 'ljudtorn' ? C.lila : C.red });
+    iconButton(g, x1 - 24, y, ik, () => G.menus.visa(m), { label: lab, badge, dot, color: m === 'ljudtorn' ? 'lila' : m === 'butik' ? 'orange' : 'gradde', badgeColor: m === 'ljudtorn' ? C.lila : m === 'butik' ? C.gold : C.red, badgeInk: m === 'butik' ? C.ink : undefined });
     L[m] = [x1 - 24, y, 24, 24];
   });
   // väntande djur
