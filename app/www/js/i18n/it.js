@@ -419,6 +419,7 @@ export default {
     "Karusell": "Giostra",
     "Klapphage": "Fattoria didattica",
     "Zootåget": "Trenino",
+    "Logga in i Game Center under Inställningar på telefonen": "Accedi a Game Center nelle Impostazioni del telefono",
   },
   dec: ",", tus: ".",
 };

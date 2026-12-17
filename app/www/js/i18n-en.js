@@ -418,4 +418,5 @@ export const EN = {
   "Karusell": "Carousel",
   "Klapphage": "Petting Zoo",
   "Zootåget": "Zoo Train",
+  "Logga in i Game Center under Inställningar på telefonen": "Sign in to Game Center in your phone's Settings",
 };
