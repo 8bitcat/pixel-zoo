@@ -6,8 +6,8 @@ import { laddaGrafik, spr, blit } from './gfx.js';
 import { unlockAudio, play, loop, music } from './sound.js';
 import { t, LANG } from './i18n.js';
 import { save, persist, isNew } from './state.js';
-import { rt, tick, startSim, inkomstPerMin, GRIND, T, inne, idx } from './sim.js';
-import { ritaVarld } from './render.js';
+import { rt, tick, visningTick, startSim, inkomstPerMin, GRIND, T, inne, idx, kanObj, kapacitet } from './sim.js';
+import { ritaVarld, ritaVag } from './render.js';
 import { cam, verktyg, bindGame, centrera, klamp, zooma, tillUi, pekNed, pekFlytt, pekUpp, tryck, ritaSpel, L, valjVerktyg } from './game.js';
 import { makeMenus, uppdragKlart, uppdragIdag } from './menus.js';
 import { guide } from './guide.js';
@@ -19,8 +19,14 @@ import { startShop } from './shop.js';
 import { styr, startStyr } from './styr.js';
 import { owns } from './kop.js';
 import { startNotify, canAsk } from './notify.js';
-import { hello, sendDaily, V } from './vanner.js';
+import { hello, sendDaily, V, vidGillad } from './vanner.js';
+import { B, besok, hem, gilla, laddaUpp, ritaBesokHud, GILLA_KR } from './besok.js';
+import { ritaFx } from './fx.js';
 import { giftReady } from './gavor.js';
+import { fx, nyFx } from './fx.js';
+import { gruppAv, samlad } from './samling.js';
+import { vinterAktiv, vinter } from './vinter.js';
+import { startGameCenter } from './gamecenter.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
 
@@ -73,8 +79,14 @@ const G = {
   st8,
   st8Once(h) { const f = (save.sent ||= {}); if (f[h]) return; f[h] = 1; persist(); st8(h); },
   toast(s) { G.flash = { s, life: 2.4 }; },
-  goto(n) { G.scen = n; if (n === 'start') { valjVerktyg('titta'); music('meny'); } else music('park'); },
-  visaSnart(namn, arg) { const o = G.menus.oppen; if (!o || o.startsWith('bygg') || LOS.has(o)) G.menus.visa(namn, arg); else ko.push([namn, arg]); },
+  goto(n) {
+    G.scen = n;
+    if (n === 'start') { valjVerktyg('titta'); music('meny'); } else music('park');
+    // Vinterzoo: rutan visas en gång per år, när guiden är klar
+    if (n === 'spel' && vinterAktiv() && !G.guideAktiv?.() && !vinter().sett) { vinter().sett = true; persist(); G.visaSnart('vinter'); }
+  },
+  // ett nytt djur visas direkt ovanpå Ljudtornet och Kläckeriet (menus.js lägger rutan ovanpå), annat väntar på sin tur
+  visaSnart(namn, arg) { const o = G.menus.oppen; if (!o || o.startsWith('bygg') || LOS.has(o) || (namn === 'nytt' && (o === 'ljudtorn' || o === 'klackeri'))) G.menus.visa(namn, arg); else ko.push([namn, arg]); },
   // spelets signaler
   gangLagd() { if (rt.grindKopplad) guide.signal('gang'); },
   andrat() { persist(); },
@@ -88,6 +100,8 @@ const G = {
   djurSatt(e, art) { guide.signal('satt'); save.dag.satt = (save.dag.satt || 0) + 1; persist(); },
   uppdragKlart,
   guideDone(h) { guide.signal(h); },
+  guideSista: () => guide.sistaSteg(),
+  guideAktiv: () => guide.aktiv(),
   guideOm() { guide.omstart(); G.goto('spel'); centrera(GRIND.x + 1, GRIND.y - 4); },
   happy(why) { happyMoment(why, save.days.length); },
   nåbar(o) {
@@ -99,20 +113,26 @@ const G = {
     return false;
   },
   // efter ett nytt djur: notisfrågan (andra djuret) eller betygsfrågan
-  efterNytt() {
+  efterNytt(ny) {
     if ((save.stat.djur || 0) >= 2 && canAsk()) { G.visaSnart('notis'); return; }
-    G.kollaStart();
+    if (ny) G.kollaStart();
   },
   efterNiva(n) { if (n >= 4) happyMoment('niva', save.days.length); G.kollaStart(); },
   efterKop(k) { G.toast(t('Tack!')); persist(); },
-  efterBorta() { G.kollaStart(); },
-  // Startpaketet (G2): en gång, efter första lyckade lockropet, tidigast tredje sessionen, i 72 timmar
+  efterBorta() {},
+  // Startpaketet (G2): en gång, efter en framgång i parken (ny art eller ny nivå), tidigast tredje sessionen, i 72
+  // timmar. Aldrig på startskärmen; under tiden har Butik ett märke med hur länge det gäller.
   kollaStart() {
-    if (!styr.startpaket || owns('starter') || owns('allt') || save.offered.starter || save.sessions < 3 || !(save.stat.rop > 0)) return;
+    if (G.scen !== 'spel' || !styr.startpaket || owns('starter') || owns('allt') || save.offered.starter || save.sessions < 3 || !(save.stat.rop > 0)) return;
     save.offered.starter = Date.now(); persist();
     G.visaSnart('erbjudande');
   },
   startAktiv: () => !owns('starter') && !!save.offered.starter && Date.now() < save.offered.starter + 72 * 3600e3,
+  startKvar() {
+    if (!G.startAktiv()) return null;
+    const m = Math.max(1, Math.ceil((save.offered.starter + 72 * 3600e3 - Date.now()) / 60000));
+    return m >= 60 ? Math.floor(m / 60) + ' h' : m + ' min';   // h och min förstås på alla spelets språk
+  },
   async dela(kod) {
     const s = kod ? t('Bygg ett zoo med mig i Pixel Zoo! Min vänkod: {0}', kod) : t('Jag bygger ett eget zoo i Pixel Zoo – kom och titta! Nivå {0}, {1} arter.', save.lvl, Object.keys(save.kand).length);
     window.__pz.delat = `${s} https://apps.apple.com/app/id${APP_STORE_ID}`;
@@ -127,20 +147,48 @@ const G = {
     else if (o === 'agg') G.menus.visa('klackeri');
     else if (o === 'rop') G.menus.visa('ljudtorn');
   },
+  // besök en väns zoo: vännens park ersätter vår egen tills man trycker Hem
+  async besok(kod) {
+    if (G.scen === 'besok') return;
+    const r = await besok(kod);
+    if (!r.ok) { if (r.fel !== 'upptagen') G.toast(r.fel === 'ingen_park' ? t('Vännen har inte sparat sitt zoo än.') : t('Ingen kontakt med servern just nu.')); return; }
+    besokCam = { x: cam.x, y: cam.y, z: cam.z, fore: G.scen };
+    G.menus.stang(); G.scen = 'besok'; valjVerktyg('titta');
+    centrera(GRIND.x + 1, GRIND.y - 8);
+    G.st8Once('forsta_besok');
+  },
+  besokHem() {
+    if (G.scen !== 'besok') return;
+    hem(); G.scen = 'spel';
+    if (besokCam) { cam.x = besokCam.x; cam.y = besokCam.y; cam.z = besokCam.z; klamp(); besokCam = null; }
+  },
+  async besokGilla() {
+    const r = await gilla();
+    if (r.ok && r.ny) { play('belonning'); G.toast(t('Du gillade zoot! +{0} mynt', GILLA_KR)); }
+    else if (!r.ok && r.fel) G.toast(t('Ingen kontakt med servern just nu.'));
+  },
 };
-window.__pz = Object.assign(window.__pz || {}, { G, save, ui, rt, cam, guide, verktyg, L });
+let besokCam = null;
+// vänner har gillat vårt zoo: mynten kommer när servern berättar det (vid start och när appen kommer fram)
+vidGillad((n) => { save.kr += n * GILLA_KR; persist(); play('belonning'); G.toast(t('Vänner gillade ditt zoo! +{0} mynt', n * GILLA_KR)); });
+window.__pz = Object.assign(window.__pz || {}, { G, save, ui, rt, cam, guide, verktyg, L, fx });
 G.menus = makeMenus(G);
 bindGame(G);
 
 // spelets händelser från simuleringen
 rt.hand.ljud = (n) => play(n);
-rt.hand.toast = (s) => G.toast(t(s));
+rt.hand.toast = (s) => { if (verktyg.typ === 'inh' && verktyg.fel === t(s)) return; G.toast(t(s)); };   // ritfelet står redan i verktygsraden
 rt.hand.onArt = (art, kalla, ny) => {
   save.stat.djur = (save.stat.djur || 0) + 1;
   if (kalla === 'rop') { save.stat.rop = (save.stat.rop || 0) + 1; if (save.stat.rop === 1) st8('forsta_vinst'); }
   if (ny) { G.st8Once('art_' + art); const n = Object.keys(save.kand).length; if (n === 5 || n === 10 || n === 20) G.st8Once('arter_' + n); }
   play('djur_kommer', { delay: 0.2 });
+  // i parken: ljudvågor från tornet (lockrop) och djuret går in genom grinden till «väntar», när rutorna är stängda
+  if (kalla === 'rop') nyFx({ typ: 'vag', vanta: true });
+  nyFx({ typ: 'in', art, vanta: true });
   G.visaSnart('nytt', { art, ny, kalla });
+  // sista arten i en samling: guldstatyn och bonusen
+  if (ny) { const gr = gruppAv(ART[art]); if (samlad(gr)) { G.visaSnart('samlad', gr); G.st8Once('samlad_' + gr); } }
   if (ny && ART[art].rar >= 2) happyMoment('art', save.days.length);
 };
 rt.hand.onAgg = (art, kalla) => { play('agg_spricker'); G.toast(kalla === 'avel' ? t('Ett ägg! Det ligger i Kläckeriet.') : t('Ägget ligger i Kläckeriet.')); save.dag.agg = (save.dag.agg || 0) + 1; };
@@ -166,23 +214,51 @@ function ritaStart(g, dt) {
   const lo = spr('app', 'logga', 0), z = 1;
   const ly = Math.round(ui.H * 0.16 + Math.sin(startT * 1.4) * 2);
   g.drawImage(lo.c, Math.round(cx - (lo.w * z) / 2), ly, lo.w * z, lo.h * z);
-  // ett djur som promenerar under loggan
+  // paraden går på en egen gång under loggan, inte genom parkens inhägnader
   const by = ly + lo.h * z + 30;
+  ritaVag(g, 0, by + 4, ui.W, -startT * 18);
   const arter = ['kanin', 'zebra', 'pingvin', 'lejon', 'elefant', 'flamingo'];
-  arter.forEach((a, i) => { const s = spr('djur', a, 2 + (Math.floor(startT * 5 + i) % 2)); const x = ((startT * 18 + i * 70) % (ui.W + 80)) - 40; blit(g, s, Math.round(x), by - s.h + 18); });
-  // knappar
+  arter.forEach((a, i) => {
+    const s = spr('djur', a, 2 + (Math.floor(startT * 5 + i) % 2)), x = Math.round(((startT * 18 + (i * (ui.W + 80)) / arter.length) % (ui.W + 80)) - 40);
+    g.fillStyle = 'rgba(42,28,30,.25)'; g.fillRect(x + 2, by + 17, s.w - 4, 2);
+    blit(g, s, x, by - s.h + 18);
+  });
+  // knappar: Spela och fem ikoner med text under; Butik har ett märke med Startpaketets tid medan det gäller
   const bw = 150, bx = cx - bw / 2, y0 = by + 34;
   button(g, bx, y0, bw, 32, t('Spela'), () => { G.goto('spel'); }, { color: 'gron', icon: 'spela', font: 'big' });
   const ik = [
-    ['gava', () => { G.goto('spel'); G.menus.visa('gava'); }, giftReady()],
-    ['butik', () => G.menus.visa('butik'), false],
-    ['vanner', () => G.menus.visa('vanner'), false],
-    ['flerspel', () => G.menus.visa('fler'), false],
-    ['kugghjul', () => G.menus.visa('installningar'), false],
+    ['gava', t('Gåva'), () => { G.goto('spel'); G.menus.visa('gava'); }, giftReady()],
+    ['butik', t('Butik'), () => G.menus.visa('butik'), false],
+    ['vanner', t('Vänner'), () => G.menus.visa('vanner'), false],
+    ['flerspel', t('Fler spel'), () => G.menus.visa('fler'), false],
+    ['kugghjul', t('Meny'), () => G.menus.visa('meny'), false],
   ];
-  ik.forEach(([n, f, dot], i) => iconButton(g, cx - (ik.length * 30) / 2 + i * 30 + 3, y0 + 42, n, f, { dot, color: n === 'butik' ? 'orange' : 'gradde' }));
+  const cw = Math.min(40, Math.floor((ui.W - ui.safeL - ui.safeR - 4) / ik.length)), x0 = cx - (ik.length * cw) / 2;
+  ik.forEach(([n, lab, f, dot], i) => {
+    const bx2 = Math.round(x0 + i * cw + (cw - 24) / 2);
+    iconButton(g, bx2, y0 + 42, n, f, { dot, label: fit(lab, cw - 2, 'small'), color: n === 'butik' ? 'orange' : 'gradde', badge: n === 'butik' ? G.startKvar() : null, badgeColor: C.gold, badgeInk: C.ink });
+    L['start_' + n] = [bx2, y0 + 42, 24, 24];
+  });
   text(g, `v${VERSION}`, ui.W - ui.safeR - 4, ui.H - 10, { font: 'small', align: 'right', color: C.cream, outline: C.ink });
 }
+
+// en ledig plats för Ljudtornet intill en gång, så nära entrén som möjligt (guiden pekar dit). Rutan som pekas på är
+// den man trycker på: tornet hamnar med den rutan som nedre mitt (game.js tryck).
+let tpCache = null, tpT = 0;
+function tornPlats() {
+  if (performance.now() - tpT < 1000 && tpCache !== undefined) return tpCache;
+  tpT = performance.now();
+  const b = BYGG.ljudtorn; let bast = null, bd = 1e9;
+  for (let ty = 1; ty < 28; ty++) for (let tx = 1; tx < 40; tx++) {
+    const ox = tx - (b.tw >> 1), oy = ty - (b.th - 1);
+    if (kanObj('ljudtorn', ox, oy)) continue;
+    if (!G.nåbar({ typ: 'ljudtorn', x: ox, y: oy })) continue;
+    const d = Math.hypot(tx - GRIND.x - 1, ty - GRIND.y);
+    if (d < bd) { bd = d; bast = [tx, ty]; }
+  }
+  tpCache = bast; return bast;
+}
+G.tornPlats = tornPlats;
 
 // ---------- rita ----------
 let last = performance.now(), sorlT = 0, dagT = 0;
@@ -192,22 +268,31 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 function ritaRuta(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  const dt = window.__pz.frys ? 0 : Math.min(0.1, (now - last) / 1000); last = now;   // frys: testerna stoppar klockan för stillbilder
   ui.t += dt;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#4c8a36'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.imageSmoothingEnabled = false;
   ui.ctx = ctx; ui.begin(); ui.markScrolls();
   const paus = G.menus.oppen === 'meny';
-  if (!paus) tick(dt);
-  if (G.scen === 'start') { ritaStart(ctx, dt); G.menus.draw(ctx, dt); } else {
+  if (!paus) { if (G.scen === 'besok') visningTick(dt); else tick(dt); }
+  if (G.scen === 'start') { ritaStart(ctx, dt); G.menus.draw(ctx, dt); } else if (G.scen === 'besok') {
+    klamp();
+    ritaVarld(ctx, cam, cam.z, {});
+    ritaFx(ctx, cam, dt, 'park', paus, L);
+    ctx.setTransform(ui.S, 0, 0, ui.S, 0, ui.OY || 0);
+    ritaBesokHud(ctx, { hemKnapp: () => G.besokHem(), gillaKnapp: () => G.besokGilla() });
+    G.menus.draw(ctx, dt);
+  } else {
     ritaSpel(ctx, dt);
     const [gx, gy] = tillUi(GRIND.x + 1, GRIND.y);
-    const e0 = save.inh.find((e) => !e.djur.length) || save.inh[0];
+    // guidens mål: inhägnaden där kaninerna bor (annars den första tomma) och en plats för Ljudtornet
+    const e0 = save.inh.find((e) => e.art === 'kanin' && e.djur.length < kapacitet(e)) || save.inh.find((e) => !e.djur.length) || save.inh[0];
     G.menus.draw(ctx, dt);
-    guide.rita(ctx, L, G, { verktyg: verktyg.typ, grind: [gx, gy], inh: e0 ? tillUi(e0.x + (e0.w >> 1), e0.y + (e0.h >> 1)) : [ui.W / 2, ui.H / 2] });
+    const tp = guide.aktiv() === 'torn' ? tornPlats() : null;
+    guide.rita(ctx, L, G, { verktyg: verktyg.typ, grind: [gx, gy], inh: e0 ? tillUi(e0.x + (e0.w >> 1), e0.y + (e0.h >> 1)) : [ui.W / 2, ui.H / 2], torn: tp ? tillUi(tp[0], tp[1]) : null });
   }
-  if (!G.menus.oppen && ko.length) { const [n, a] = ko.shift(); G.menus.visa(n, a); }
+  if (!G.menus.oppen && ko.length && G.scen !== 'besok') { const [n, a] = ko.shift(); G.menus.visa(n, a); }
   if (G.flash) {
     G.flash.life -= dt;
     if (G.flash.life <= 0) G.flash = null;
@@ -215,7 +300,7 @@ function ritaRuta(now) {
   }
   // parkens sorl och dagens räkning till vännerna
   sorlT -= dt; if (sorlT <= 0) { sorlT = 1; loop('zoo', G.scen === 'spel' ? Math.min(1, rt.besok.length / 30) : 0.3); }
-  dagT -= dt; if (dagT <= 0) { dagT = 120; const d = Math.floor((Date.now() - Date.UTC(2026, 11, 1)) / 864e5); if ((save.dag.besok || 0) >= 5) sendDaily(d, save.dag.besok, save.lvl, Math.round(rt.betyg)).catch(() => {}); }
+  dagT -= dt; if (dagT <= 0) { dagT = 120; const d = Math.floor((Date.now() - Date.UTC(2026, 11, 1)) / 864e5); if ((save.dag.besok || 0) >= 5) sendDaily(d, save.dag.besok, save.lvl, Math.round(rt.betyg)).catch(() => {}); if (G.scen === 'spel') laddaUpp().catch(() => {}); }
 }
 
 // ---------- inmatning ----------
@@ -246,6 +331,7 @@ canvas.addEventListener('pointerdown', (e) => {
   if (r) return;
   const o = G.menus.oppen;
   if (o && !LOS.has(o.split(':')[0])) { p.ui = true; p.utanfor = !MODAL_TVINGAD.has(o); return; }
+  if (G.scen === 'besok') { p.pan = true; return; }
   if (G.scen !== 'spel') { p.ui = true; return; }
   if (e.button === 2 || e.button === 1) { p.pan = true; return; }
   if (verktyg.typ === 'obj') { const [tx, ty] = tillRutaUi(x, y); verktyg.hover = [tx, ty]; }
@@ -300,10 +386,10 @@ canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
   const [x, y] = toUi(e), s = ui.scrollAt(x, y);
   if (s) { s.y = Math.max(0, Math.min(s.max, s.y + e.deltaY * 0.3)); return; }
-  if (G.scen === 'spel') zooma(e.deltaY < 0 ? 1 : -1, x, y);
+  if (G.scen === 'spel' || G.scen === 'besok') zooma(e.deltaY < 0 ? 1 : -1, x, y);
 }, { passive: false });
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (G.menus.oppen) G.menus.stang(); else if (verktyg.typ !== 'titta') valjVerktyg('titta'); else G.menus.visa('meny'); }
+  if (e.key === 'Escape') { if (G.scen === 'besok' && !G.menus.oppen) G.besokHem(); else if (G.menus.oppen) G.menus.stang(); else if (verktyg.typ !== 'titta') valjVerktyg('titta'); else G.menus.visa('meny'); }
 });
 
 // ---------- appen kommer fram / går undan ----------
@@ -319,7 +405,6 @@ function sessionTick() {
   save.sistSedd = now; persist();
   uppdragIdag();
   hello().catch(() => {});
-  G.kollaStart();
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { save.sistSedd = Date.now(); persist(); } else sessionTick(); });
 window.addEventListener('pagehide', () => { save.sistSedd = Date.now(); persist(); });
@@ -332,6 +417,7 @@ if (!save.firstAt) { save.firstAt = Date.now(); persist(); }
 try { window.stats8?.start(STATS_APP, { version: VERSION, befintlig: false }); } catch { /* ingen statistik */ }
 startStyr();
 startNotify(G);
+startGameCenter(G);
 startShop((k) => { if (k) G.efterKop(k); });
 
 Promise.all([laddaTypsnitt(), laddaGrafik()]).then(() => {

@@ -32,6 +32,13 @@ export const FAMILJ = {
   hav: { namn: 'Havsdjuren', text: 'Skall vid vattnet', ikon: 'sal' },
 };
 export const FAMILJER = Object.keys(FAMILJ);
+// zoner (s5): hägn med olika arter från samma del av världen nära varandra (högst 3 rutor emellan) ger +½ stjärna per zon
+export const ZONER = {
+  savann: { namn: 'Savannen', arter: ['surikat', 'zebra', 'giraff', 'lejon', 'elefant'], farg: ['#f6d050', '#d8a030'] },
+  arktis: { namn: 'Arktis', arter: ['pingvin', 'sal', 'isbjorn'], farg: ['#b8d8ff', '#5a90dc'] },
+  djungel: { namn: 'Djungeln', arter: ['lemur', 'papegoja', 'gorilla', 'tiger', 'okapi'], farg: ['#86c04a', '#4c8a36'] },
+};
+export const zonFor = (art) => Object.keys(ZONER).find((z) => ZONER[z].arter.includes(art)) || null;
 
 // mat: vaxt, kott, fisk, allt • rum = rutor per djur • flock = [minst, gärna högst] • dragning = hur mycket besökarna vill se dem
 export const ARTER = [
@@ -50,6 +57,8 @@ export const ARTER = [
   { id: 'giraff', namn: 'Giraff', rar: 2, via: 'rop', fam: 'hov', mark: 'savann', lvl: 6, rum: 8, flock: [2, 5], drag: 16, mat: 'vaxt' },
   { id: 'varg', namn: 'Varg', rar: 2, via: 'rop', fam: 'rov', mark: 'skog', lvl: 6, rum: 7, flock: [3, 7], drag: 15, mat: 'kott' },
   { id: 'sal', namn: 'Säl', rar: 2, via: 'rop', fam: 'hav', mark: 'is', lvl: 7, rum: 5, flock: [2, 6], drag: 15, mat: 'fisk' },
+  { id: 'sjolejon', namn: 'Sjölejon', rar: 1, via: 'rop', fam: 'hav', mark: 'damm', lvl: 9, rum: 5, flock: [2, 6], drag: 12, mat: 'fisk' },
+  { id: 'delfin', namn: 'Delfin', rar: 3, via: 'rop', fam: 'hav', mark: 'damm', lvl: 15, rum: 14, flock: [2, 4], drag: 34, mat: 'fisk' },
   { id: 'krokodil', namn: 'Krokodil', rar: 2, via: 'agg', mark: 'damm', lvl: 7, rum: 8, flock: [1, 3], drag: 16, mat: 'kott' },
   { id: 'lemur', namn: 'Lemur', rar: 2, via: 'rop', fam: 'apa', mark: 'djungel', lvl: 8, rum: 3, flock: [3, 8], drag: 14, mat: 'vaxt' },
   { id: 'papegoja', namn: 'Papegoja', rar: 2, via: 'agg', mark: 'djungel', lvl: 8, rum: 2, flock: [2, 6], drag: 14, mat: 'vaxt' },
@@ -75,6 +84,11 @@ export const BYGG = {
   korvkiosk: { namn: 'Korvkiosk', typ: 'kiosk', tw: 2, th: 2, pris: 500, lvl: 2, behov: 'mat', vara: 'korv', kr: 8 },
   popcornkiosk: { namn: 'Popcornkiosk', typ: 'kiosk', tw: 2, th: 2, pris: 650, lvl: 5, behov: 'mat', vara: 'popcorn', kr: 7 },
   souvenir: { namn: 'Souvenirbod', typ: 'kiosk', tw: 2, th: 2, pris: 1200, lvl: 7, behov: 'minne', vara: 'souvenir', kr: 15 },
+  akvarium: { namn: 'Akvarium', typ: 'kiosk', tw: 3, th: 2, pris: 2500, lvl: 9, behov: 'minne', vara: 'souvenir', kr: 18 },
+  // attraktionerna (s8): besökarna åker en gång var, betalar och blir gladare; tid = hur länge de stannar
+  karusell: { namn: 'Karusell', typ: 'kiosk', tw: 3, th: 3, pris: 3000, lvl: 10, behov: 'kul', vara: 'glad', kr: 10, trivsel: 4, tid: 3 },
+  klapphage: { namn: 'Klapphage', typ: 'kiosk', tw: 4, th: 3, pris: 4500, lvl: 14, behov: 'kul', vara: 'hjarta', kr: 8, trivsel: 5, tid: 4 },
+  zootag: { namn: 'Zootåget', typ: 'kiosk', tw: 3, th: 2, pris: 7000, lvl: 18, behov: 'kul', vara: 'glad', kr: 14, trivsel: 3, tid: 3, unik: true },
   soptunna: { namn: 'Soptunna', typ: 'tjanst', tw: 1, th: 1, pris: 30, lvl: 1 },
   bank: { namn: 'Bänk', typ: 'tjanst', tw: 1, th: 1, pris: 40, lvl: 1 },
   toalett: { namn: 'Toalett', typ: 'tjanst', tw: 2, th: 2, pris: 450, lvl: 2 },
@@ -94,6 +108,15 @@ export const BYGG = {
   fontan: { namn: 'Fontän', typ: 'dekor', tw: 2, th: 2, pris: 900, lvl: 5, trivsel: 8 },
   staty: { namn: 'Djurstaty', typ: 'dekor', tw: 1, th: 1, pris: 400, lvl: 6, trivsel: 5 },
   blomsterbage: { namn: 'Rosenbåge', typ: 'dekor', tw: 1, th: 1, pris: 250, lvl: 9, trivsel: 4 },
+  // guldstatyerna: belöningen för en hel samling i Djurboken (samling.js), gratis och en av varje
+  guld_sma: { namn: 'Guldstaty', typ: 'dekor', tw: 2, th: 1, pris: 0, lvl: 1, trivsel: 8, unik: true, belo: 'sma' },
+  guld_hov: { namn: 'Guldstaty', typ: 'dekor', tw: 2, th: 1, pris: 0, lvl: 1, trivsel: 8, unik: true, belo: 'hov' },
+  guld_bjorn: { namn: 'Guldstaty', typ: 'dekor', tw: 2, th: 1, pris: 0, lvl: 1, trivsel: 8, unik: true, belo: 'bjorn' },
+  guld_rov: { namn: 'Guldstaty', typ: 'dekor', tw: 2, th: 1, pris: 0, lvl: 1, trivsel: 8, unik: true, belo: 'rov' },
+  guld_apa: { namn: 'Guldstaty', typ: 'dekor', tw: 2, th: 1, pris: 0, lvl: 1, trivsel: 8, unik: true, belo: 'apa' },
+  guld_hav: { namn: 'Guldstaty', typ: 'dekor', tw: 2, th: 1, pris: 0, lvl: 1, trivsel: 8, unik: true, belo: 'hav' },
+  julgran: { namn: 'Julgran', typ: 'dekor', tw: 1, th: 1, pris: 0, lvl: 1, trivsel: 6, unik: true, vinst: 'vinter' },
+  guld_agg: { namn: 'Guldstaty', typ: 'dekor', tw: 2, th: 1, pris: 0, lvl: 1, trivsel: 8, unik: true, belo: 'agg' },
 };
 // vilken dekor som passar i vilken mark (djuren trivs bättre med den)
 export const PASSAR = {
@@ -105,9 +128,9 @@ export const PASSAR = {
   djungel: ['palm', 'bambu', 'stock', 'buske'],
 };
 export const MENY_BYGG = {
-  kiosk: ['glasskiosk', 'dryckkiosk', 'korvkiosk', 'popcornkiosk', 'souvenir'],
+  kiosk: ['glasskiosk', 'dryckkiosk', 'korvkiosk', 'popcornkiosk', 'souvenir', 'akvarium', 'karusell', 'klapphage', 'zootag'],
   tjanst: ['soptunna', 'bank', 'toalett', 'lampa', 'ljudtorn', 'klackeri'],
-  dekor: ['trad', 'buske', 'blommor', 'sten', 'stock', 'gran', 'bambu', 'termitstack', 'isflak', 'palm', 'fontan', 'staty', 'blomsterbage'],
+  dekor: ['trad', 'buske', 'blommor', 'sten', 'stock', 'gran', 'bambu', 'termitstack', 'isflak', 'palm', 'fontan', 'staty', 'blomsterbage', 'julgran', 'guld_sma', 'guld_hov', 'guld_bjorn', 'guld_rov', 'guld_apa', 'guld_hav', 'guld_agg'],
 };
 
 export const PRIS = { gang: 5, staket: 10, mark: 4, riv: 0.5 };

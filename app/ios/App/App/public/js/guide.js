@@ -1,18 +1,24 @@
-// Guiden första gången (grundregel 1 och 1c): sex korta steg där spelaren själv trycker på de riktiga knapparna.
+// Guiden första gången (grundregel 1 och 1c): korta steg där spelaren själv trycker på de riktiga knapparna.
 // Pekar ett steg på en knapp tonas resten av skärmen ned, knappen lyser och bara den (och «Hoppa över») går att
 // trycka på. Ingen «Nästa» på knappstegen. Guiden går att hoppa över och att öppna igen från Inställningar.
-//   1 gang   «Tryck på Gång»                             (knappen Gång i byggraden)
-//   2 dra    «Dra en gång från entrén»                   (pil på entrén, kartan är fri)
-//   3 inh    «Tryck på Inhägnad och välj Äng»            (knappen Inhägnad, sedan Äng i paletten)
-//   4 rita   «Dra en rektangel bredvid gången»           (kartan är fri)
-//   5 satt   «Två kaniner väntar – sätt in dem»          (knappen «djur väntar», sedan inhägnaden)
-//   6 rop    «Däggdjur lockas med ljud: tryck på Lockrop» (knappen Lockrop)
+//   1 gang    «Tryck på Gång»                             (knappen Gång i byggraden)
+//   2 dra     «Dra en gång från entrén»                   (pil på entrén, kartan är fri)
+//   3 inh     «Tryck på Inhägnad och välj Äng»            (knappen Inhägnad, sedan Äng i paletten)
+//   4 rita    «Dra en rektangel bredvid gången»           (kartan är fri)
+//   5 satt    «Två kaniner väntar – sätt in dem»          (klart först när BÅDA kaninerna är insatta)
+//   6 rop     «Däggdjur lockas med ljud: tryck på Lockrop» (knappen Lockrop)
+//   7 torn    «Bygg Ljudtornet» och var det ska stå        (knappen i rutan, sedan en plats vid gången)
+//   8 fam     «Välj Hovdjuren»                            (där väntar Geten, en ny art på nivå 1)
+//   9 ton     «Tryck fyra toner»                          (tonknapparna)
+//  10 skicka  «Skicka ropet»                              (rutan Ny art kommer direkt)
 import { ui, C, text, nine, button, para, paraH, pil } from './ui.js';
 import { spr, blit } from './gfx.js';
 import { t } from './i18n.js';
 import { save, persist } from './state.js';
+import { BYGG } from './data.js';
 
-const STEG = ['gang', 'dra', 'inh', 'rita', 'satt', 'rop'];
+const STEG = ['gang', 'dra', 'inh', 'rita', 'satt', 'rop', 'torn', 'fam', 'ton', 'skicka'];
+const NYA = ['torn', 'fam', 'ton', 'skicka'];   // kom i 1.0.2: hoppas över för den som redan skickat ett rop
 const TEXT = {
   gang: 'Välkommen till ditt zoo! Börja med en gång. Tryck på Gång.',
   dra: 'Dra med fingret från entrén och upp i parken. Besökarna går bara på gångar.',
@@ -21,18 +27,38 @@ const TEXT = {
   rita: 'Dra en rektangel bredvid gången, minst 4 × 4 rutor. Staketet kommer av sig självt.',
   satt: 'Två kaniner väntar! Tryck på knappen och sedan på inhägnaden.',
   satt2: 'Tryck på inhägnaden för att släppa in kaninerna.',
+  satt3: 'En kanin till! Tryck på inhägnaden igen, så får den sällskap.',
   rop: 'Däggdjur kommer inte ur ägg – de lockas hit med ljud. Tryck på Lockrop.',
+  torn: 'Lockropen spelas från Ljudtornet. Tryck på Bygg Ljudtornet.',
+  torn2: 'Tryck på gräset bredvid gången, där pilen pekar. Där ska tornet stå.',
+  tornkr: 'Ljudtornet kostar 800 mynt. Besökarna betalar inträde – vänta en stund.',
+  oppna: 'Tryck på Lockrop för att öppna Ljudtornet.',
+  fam: 'Välj Hovdjuren. Där väntar en djurart du inte har än.',
+  ton: 'Tryck på fyra toner. Varje familj lyssnar efter sitt eget rop.',
+  skicka: 'Bra! Tryck på Skicka ropet och se vem som kommer.',
 };
 // vad som klarar varje steg (guideDone-signalerna från spelet)
-const KLARAR = { gang: ['bygg:gang'], dra: ['gang'], inh: ['mark'], rita: ['inh'], satt: ['satt'], rop: ['meny:ljudtorn'] };
+const KLARAR = { gang: ['bygg:gang'], dra: ['gang'], inh: ['mark'], rita: ['inh'], satt: ['satt'], rop: ['meny:ljudtorn'], torn: ['obj:ljudtorn'], fam: ['fam:hov'], ton: ['toner'], skicka: ['skicka'] };
+const harTorn = () => save.obj.some((o) => o.typ === 'ljudtorn');
+const kaninKvar = () => save.vantar.some((d) => d.art === 'kanin');
 
 export const guide = {
-  aktiv() { const T = save.tut || {}; if (T.skip) return null; return STEG.find((s) => !T[s]) || null; },
+  aktiv() {
+    const T = save.tut || {}; if (T.skip) return null;
+    const s = STEG.find((q) => !T[q]) || null;
+    // de nya stegen (1.0.2) hoppas över för den som redan har skickat ett rop; tornet räknas om det redan står
+    if (NYA.includes(s) && (save.stat?.rop > 0)) { for (const q of NYA) T[q] = 1; save.tut = T; persist(); return null; }
+    if (s === 'torn' && harTorn()) { guide.klar('torn'); return guide.aktiv(); }
+    return s;
+  },
   // en händelse från spelet: klarar den det aktuella steget?
   signal(h) {
     const s = guide.aktiv(); if (!s) return;
+    if (s === 'satt' && h === 'satt' && kaninKvar()) return;    // båda kaninerna ska in
     if (KLARAR[s].includes(h)) guide.klar(s);
   },
+  // tornet stängs efter guidens rop, så att rutan med det nya djuret syns direkt
+  sistaSteg: () => guide.aktiv() === 'skicka',
   klar(s) {
     const T = (save.tut ||= {}); if (T[s]) return; T[s] = 1; persist();
     try { window.stats8?.h('guide_' + s); } catch { /* ok */ }
@@ -52,13 +78,25 @@ export const guide = {
     else if (s === 'inh') { if (oppen === 'bygg:inh') { key = 'inh2'; knapp = L.palett0; } else if (!oppen) knapp = L.rad_inh; else return; }
     else if (s === 'rita') { if (mal.verktyg !== 'inh') { key = 'inh'; knapp = oppen === 'bygg:inh' ? L.palett0 : L.rad_inh; } else plats = null; }
     else if (s === 'satt') {
-      if (!save.vantar.length) { guide.klar('satt'); return; }
-      if (mal.verktyg === 'satt') { key = 'satt2'; plats = mal.inh; }
+      if (!kaninKvar()) { guide.klar('satt'); return; }
+      const forsta = save.inh.some((e) => e.art === 'kanin');
+      if (mal.verktyg === 'satt') { key = forsta ? 'satt3' : 'satt2'; plats = mal.inh; }
       else if (oppen === 'vantar') { key = 'satt2'; knapp = L.vantar0; }
       else if (!oppen) knapp = L.vantar;
       else return;
     } else if (s === 'rop') { if (oppen) return; knapp = L.ljudtorn; }
-    if (oppen && oppen !== 'bygg:inh' && oppen !== 'vantar') return;
+    else if (s === 'torn') {
+      if (mal.verktyg === 'obj') { key = 'torn2'; plats = mal.torn; }
+      else if (save.kr < BYGG.ljudtorn.pris) { if (oppen && oppen !== 'ljudtorn') return; key = 'tornkr'; }
+      else if (oppen === 'ljudtorn') knapp = L.byggTorn;
+      else if (!oppen) { key = 'oppna'; knapp = L.ljudtorn; }
+      else return;
+    } else if (s === 'fam' || s === 'ton' || s === 'skicka') {
+      if (oppen === 'ljudtorn') knapp = s === 'fam' ? L.fam_hov : s === 'ton' ? L.tonrad : L.skicka;
+      else if (!oppen) { key = 'oppna'; knapp = L.ljudtorn; }
+      else return;
+    }
+    if (oppen && oppen !== 'bygg:inh' && oppen !== 'vantar' && oppen !== 'ljudtorn') return;
     if (knapp === undefined || (knapp === null && (s === 'gang' || s === 'rop'))) return;
     // nedtoning med ett hål runt knappen; fyra spärrar runt hålet så att bara knappen går att trycka på
     if (knapp) {

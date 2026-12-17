@@ -44,8 +44,9 @@ function decode(ab) {      // Safari äldre än 14.1 har bara callback-varianten
 function load(key, path) {
   if (key in buf) return Promise.resolve(buf[key]);
   if (pending[key]) return pending[key];
-  return (pending[key] = fetch(url(path)).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-    .then(decode).then((b) => (buf[key] = b)).catch(() => (buf[key] = null)));
+  // iPhone: Capacitors filserver svarar ljudfiler med status 0 (ok = false) fast filen kom (APPLE-FEL.md, Beacon Beat 5c97e93).
+  return (pending[key] = fetch(url(path)).then((r) => { if ((!r.ok && r.status !== 0)) throw new Error(r.status); return r.arrayBuffer(); })
+    .then((ab) => { if (!ab || !ab.byteLength) throw new Error('tom ljudfil'); return decode(ab); }).then((b) => (buf[key] = b)).catch(() => (buf[key] = null)));
 }
 const sfxKey = (f) => 's_' + f, musKey = (f) => 'm_' + f;
 const loadSfx = (f) => load(sfxKey(f), `audio/sfx/${f}.m4a`);

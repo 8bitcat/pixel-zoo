@@ -188,8 +188,8 @@ export function ritaHud(g) {
   nine(g, 'pergament', mx, 4, mw, 22);
   icon(g, 'mynt', mx + 3, 7 + sy);
   text(g, ms, mx + 21, 11 + sy, { color: visa < 0 ? C.red : C.ink });
-  ui.block(mx, 4, mw, 22, () => G.menus.visa('butik'));
-  button(g, mx + mw - 17, 7, 14, 16, '+', () => G.menus.visa('butik'), { color: 'gron', font: 'med' });
+  ui.block(mx, 4, mw, 22, () => G.menus.visa('butik', 'mynt'));
+  button(g, mx + mw - 17, 7, 14, 16, '+', () => G.menus.visa('butik', 'mynt'), { color: 'gron', font: 'med' });
   L.mynt = [mx, 4, mw, 22];
   // nivåskylten (resten av raden)
   const pw = mx - 3 - x0;

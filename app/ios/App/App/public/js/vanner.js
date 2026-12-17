@@ -34,9 +34,15 @@ export async function hello() {
   helloT = Date.now();
   const tok = pushToken();
   const r = await post('/hej', { lang: LANG, tz: new Date().getTimezoneOffset(), ...(tok ? { token: tok } : { on: false }) });
-  if (r.ok) { V.kod = r.kod; V.namn = r.namn; persistV(); }
+  if (r.ok) { V.kod = r.kod; V.namn = r.namn; persistV(); if (r.gillad > 0) try { onGillad?.(r.gillad); } catch { /* ok */ } }
   return r;
 }
+// besök en väns zoo: vår park laddas upp som en ögonblicksbild, vänner kan titta och gilla (mynt till båda)
+let onGillad = null;
+export const vidGillad = (f) => { onGillad = f; };
+export const sparaPark = (park) => post('/park', { park });
+export const besokPark = (kod) => post('/besok', { kod });
+export const gillaPark = (kod) => post('/gilla', { kod });
 export async function addFriend(kod) {
   const r = await post('/van', { kod: String(kod || '').trim().toUpperCase() });
   if (r.ok) try { window.stats8?.h('van_tillagd'); } catch { /* ok */ }

@@ -219,7 +219,7 @@ export function iconButton(ctx, x, y, name, onTap, o = {}) {
   if (o.badge !== undefined && o.badge !== null) {
     const s = String(o.badge), bw = Math.max(9, tw(s, 'small') + 5);
     ctx.fillStyle = C.ink; ctx.fillRect(x + sz - bw + 3, y + sz - 9, bw, 9); ctx.fillStyle = o.badgeColor || C.red; ctx.fillRect(x + sz - bw + 4, y + sz - 8, bw - 2, 7);
-    text(ctx, s, x + sz - bw / 2 + 3, y + sz - 7, { font: 'small', align: 'center', color: C.cream });
+    text(ctx, s, x + sz - bw / 2 + 3, y + sz - 7, { font: 'small', align: 'center', color: o.badgeInk || C.cream });
   }
 }
 export function prick(ctx, x, y) {

@@ -8,6 +8,7 @@ import { save, persist } from './state.js';
 import { ARTER, ART, RAR, VIKT, FAMILJER } from './data.js';
 import { owns } from './kop.js';
 import { styr } from './styr.js';
+import { isbjornLvl } from './vinter.js';
 
 export const TONER = 5, LANGD = 4;
 export const ladTid = () => (owns('allt') ? 10 : 20) * 60000;
@@ -37,6 +38,17 @@ export const familjOppen = (fam) => familjArter(fam).some((a) => a.lvl <= save.l
 export const familjLvl = (fam) => Math.min(...familjArter(fam).map((a) => a.lvl));
 export const inlart = (fam) => !!save.rop.lart[fam];
 
+// Dagens djurspår: en öppen familj per dag lockar extra (dubbel vikt på Sällsynt och sällsyntare). Samma för alla
+// spelare samma dag, och helst en familj som har en sällsynt art upplåst. Notisen nästa morgon säger vilken.
+export function dagensSpar(now = Date.now(), lvl = save.lvl) {
+  const oppna = FAMILJER.filter((f) => familjArter(f).some((a) => a.lvl <= lvl));
+  const rara = oppna.filter((f) => familjArter(f).some((a) => a.lvl <= lvl && a.rar >= 2));
+  const lista = rara.length ? rara : oppna;
+  if (!lista.length) return null;
+  const d = new Date(now), dn = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+  return lista[(dn * 7) % lista.length];
+}
+
 // prova ett rop → ['g' | 'y' | '-'] per ton (Wordle-regler med dubbletter)
 export function prova(fam, toner) {
   const m = monster()[fam], ut = Array(LANGD).fill('-'), kvar = {};
@@ -48,13 +60,21 @@ export const facit = (fam) => monster()[fam].slice();
 
 // oddsen för ett rop (q = rätt toner 0–4) eller ett vildägg (fam = null) → [{ rar, p, arter }]
 export function odds(fam, q = 0, guld = false) {
-  const pool = (fam ? familjArter(fam) : ARTER.filter((a) => a.via === 'agg')).filter((a) => a.lvl <= save.lvl);
+  // Isbjörnsveckan (Vinterzoo): Isbjörnen kan komma tidigare och har tre gånger så stor vikt
+  const ib = isbjornLvl(), lv = (a) => (ib && a.id === 'isbjorn' ? Math.min(a.lvl, ib) : a.lvl);
+  const pool = (fam ? familjArter(fam) : ARTER.filter((a) => a.via === 'agg')).filter((a) => lv(a) <= save.lvl);
   const ut = [];
   for (let r = 0; r < RAR.length; r++) {
     if (guld && r < 2) continue;
     const arter = pool.filter((a) => a.rar === r);
     if (!arter.length) continue;
-    ut.push({ rar: r, w: VIKT[r] * (1 + q * 0.45 * r), arter });
+    const w = VIKT[r] * (1 + q * 0.45 * r) * (fam && r >= 2 && fam === dagensSpar() ? 2 : 1);
+    // Isbjörnen får en egen rad med tre gånger vikten; resten av nivån står kvar som vanligt
+    if (ib && arter.some((a) => a.id === 'isbjorn')) {
+      const ovr = arter.filter((a) => a.id !== 'isbjorn');
+      if (ovr.length) ut.push({ rar: r, w: w * (ovr.length / arter.length), arter: ovr });
+      ut.push({ rar: r, w: (w / arter.length) * 3, arter: arter.filter((a) => a.id === 'isbjorn') });
+    } else ut.push({ rar: r, w, arter });
   }
   // guldkort utan sällsynta arter i familjen: bästa som finns
   if (guld && !ut.length) return odds(fam, q, false).slice(-1).map((o) => ({ ...o, p: 1 }));
@@ -78,6 +98,7 @@ export function skicka(fam, toner, med = 'laddning') {
   const a = dra(odds(fam, q, med === 'guld'));
   r.n = (r.n || 0) + 1;
   save.dag.rop = (save.dag.rop || 0) + 1;
+  if (fam === dagensSpar()) save.dag.spar = (save.dag.spar || 0) + 1;
   persist();
   return { art: a.id, q };
 }

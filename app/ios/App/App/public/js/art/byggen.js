@@ -762,6 +762,121 @@ function blomsterbage(P){
 }
 
 // =====================================================================================
+
+// ======================================================  NÖJEN (s8)  ===================================================
+// karusellhäst sedd från sidan, vänd åt höger (vand = -1 åt vänster); x, y = hovarnas mitt
+const HAST = ['........mm..', '.......mhhh.', '.......mhehh', 't.....mhh.hh', 'tbbbbbbbh...', '.bbsssbbb...', '.bbbbbbbb...', '.l.l...l.l..', '.l.....l....'];
+function hast(P, x, y, r, vand, galopp){
+  const pal = { b: r[1], h: r[1], e: K, m: R.gul[2], t: R.gul[2], s: R.rod[1], l: r[2] };
+  for(let j = 0; j < HAST.length; j++) for(let i = 0; i < 12; i++){
+    let ch = HAST[j][i];
+    if(j === 8 && galopp) ch = HAST[8][i === 3 ? 1 : i === 9 ? 7 : i] === 'l' && (i === 1 || i === 7) ? '.' : (i === 3 || i === 9) ? 'l' : HAST[8][i];
+    if(ch === '.') continue;
+    let c = pal[ch]; if((ch === 'b' || ch === 'h') && j <= 4) c = r[0];
+    P.px(vand > 0 ? x - 6 + i : x + 5 - i, y - 9 + j, c);
+  }
+}
+// karusellen: 3 × 3 rutor, åtta rutor som vrider den ett åttondels varv; hästarna går upp och ner
+function karusell(P, f){
+  const G = P.h - 2, cx = 24, cy = G - 7;
+  // plattformens kant och golv
+  for(let x = -21; x <= 21; x++){ const ry = Math.sqrt(Math.max(0, 1 - (x * x) / 441)) * 5;
+    for(let y = Math.round(cy - ry); y <= Math.round(cy + ry) + 3; y++){
+      const kanten = y > cy + ry - 0.5; P.px(cx + x, y, kanten ? (y > cy + ry + 1.5 ? R.rod[3] : R.rod[2]) : (x < -10 ? R.tra[0] : x > 12 ? R.tra[2] : R.tra[1])); } }
+  for(let x = -19; x <= 19; x += 6) P.px(cx + x, cy + Math.round(Math.sqrt(1 - (x * x) / 441) * 5) + 2, R.gul[1]);
+  // hästarna: först de bakre, sedan stolpen, sedan de främre
+  const FARG = [R.vit, R.brun, R.vit, R.gul];
+  const hastar = [0, 1, 2, 3].map((k) => { const a = (k / 4 + f / 32) * Math.PI * 2; return { k, x: cx + Math.round(Math.cos(a) * 15), d: Math.sin(a), y: cy + Math.round(Math.sin(a) * 3) - 4 - ((k + (f >> 1)) & 1) }; });
+  const ritaH = (h) => { P.rect(h.x, 24, 1, h.y - 32, R.gul[h.d > 0 ? 1 : 2]); hast(P, h.x, h.y, FARG[h.k], h.d > 0 ? 1 : -1, (h.k + (f >> 1)) & 1); };
+  hastar.filter((h) => h.d <= 0).forEach(ritaH);
+  P.rect(cx - 2, 18, 4, cy - 18, R.gul[1]); P.rect(cx - 2, 18, 1, cy - 18, R.gul[0]); P.rect(cx + 1, 18, 1, cy - 18, R.gul[3]);
+  hastar.filter((h) => h.d > 0).forEach(ritaH);
+  // taket: en kon med röda och vita band som vrider sig, och en kappa med bågar
+  for(let y = 5; y <= 21; y++){ const hw = 2 + (y - 5) * 1.3;
+    for(let x = Math.round(cx - hw); x <= Math.round(cx + hw); x++){
+      const u = (x + 0.5 - cx) / hw, band = (Math.floor(Math.asin(Math.max(-1, Math.min(1, u))) * 2.6 + f * 0.5 + 8) & 1);
+      const r = band ? R.rod : R.vit; P.px(x, y, r[u < -0.55 ? 0 : u > 0.55 ? 2 : 1]); } }
+  for(let i = 0; i < 46; i++){ const band = ((i + f) >> 2) & 1, r = band ? R.rod : R.vit; P.px(1 + i, 22, r[1]); P.px(1 + i, 23, r[2]); if((i & 3) === 1 || (i & 3) === 2) P.px(1 + i, 24, r[2]); }
+  mork(P, 2, 25, 44, 1, 0.2);
+  // flagga i toppen
+  P.rect(cx, 1, 1, 5, R.jarn[2]); P.rect(cx + 1, 1, 4, 2, R.rod[1]); P.px(cx + 5, f & 2 ? 1 : 2, R.rod[2]);
+  kant(P);
+}
+// klapphagen: 4 × 3 rutor, en låg vit hage med halm, ett litet rött skjul och getter och ett lamm som rör sig
+const GET = ['.......k...', '......hhhh.', 't.....hhehh', 'tbbbbbbhh..', '.bbbbbbbb..', '.bbbbbbbb..', '.l.l..l.l..', '.l.l..l.l..'];
+function smadjur(P, x, y, r, vand, ned, horn = true){
+  for(let j = 0; j < GET.length; j++) for(let i = 0; i < 11; i++){
+    const ch = GET[j][i]; if(ch === '.' || (ch === 'k' && !horn)) continue;
+    const c = ch === 'e' ? K : ch === 'k' ? R.sten[3] : ch === 'l' ? r[3] : ch === 't' ? r[1] : j < 4 ? r[0] : j === 5 ? r[2] : r[1];
+    P.px(vand > 0 ? x + i : x + 10 - i, y + j + (ned && j < 3 && i >= 6 ? 2 : 0), c);
+  }
+}
+function klapphage(P, f){
+  const G = P.h - 2, X0 = 3, X1 = 60, Y0 = 20;
+  // halmgolvet
+  for(let y = Y0; y <= G - 2; y++) for(let x = X0; x <= X1; x++){ const t = hash(x, y, 5); P.px(x, y, t < 0.05 ? R.halm[2] : t > 0.95 ? R.halm[0] : R.halm[1]); }
+  // skjulet längst bak till höger
+  vagg(P, 40, 10, 18, 12, 'sta', R.rod, 2); P.rect(46, 14, 6, 8, INNE);
+  for(let j = 0; j < 7; j++) P.rect(38 + Math.max(0, 6 - j) * 0, 3 + j, 22, 1, j < 2 ? R.tegel[0] : j < 5 ? R.tegel[1] : R.tegel[2]);
+  P.rect(38, 10, 22, 1, R.tegel[3]);
+  // bakre staketet
+  for(let x = X0; x <= X1; x++) { P.px(x, Y0 - 3, R.vit[1]); P.px(x, Y0 - 1, R.vit[2]); if(x % 4 === 0) P.rect(x, Y0 - 5, 1, 5, R.vit[x < 30 ? 0 : 1]); }
+  // djuren: två getter och ett lamm, som byter plats och äter
+  const VIT = [R.vit[0], R.vit[1], R.vit[2], R.brun[3]], BRUN = [R.brun[0], R.brun[1], R.brun[2], R.brun[4]], LAMM = [0xfffcf4, R.puts[1], R.puts[2], R.brun[3]];
+  smadjur(P, 8 + f, 23, VIT, 1, f === 1); smadjur(P, 30 - f, 30, BRUN, -1, f === 0); smadjur(P, 44, 25 + f, LAMM, f ? -1 : 1, false, false);
+  // ho med hö
+  P.rect(18, G - 12, 10, 3, R.tra[2]); P.rect(18, G - 12, 10, 1, R.tra[1]); P.rect(19, G - 13, 8, 1, R.halm[0]);
+  // sidor och främre staketet med en grind
+  for(let y = Y0 - 3; y <= G; y++){ if(y % 4 === 0) { P.px(X0, y, R.vit[0]); P.px(X1, y, R.vit[2]); } }
+  P.rect(X0, Y0 - 3, 1, G - Y0 + 3, R.vit[1]); P.rect(X1, Y0 - 3, 1, G - Y0 + 3, R.vit[2]);
+  for(let x = X0; x <= X1; x++){ if(x > 26 && x < 36) continue; P.px(x, G - 4, R.vit[0]); P.px(x, G - 2, R.vit[1]); if(x % 4 === 0) P.rect(x, G - 6, 1, 6, R.vit[x < 30 ? 0 : 1]); }
+  P.rect(27, G - 1, 9, 1, R.vit[2]);
+  // skylt med ett hjärta
+  P.rect(6, G - 16, 1, 12, R.tra[3]); P.rect(2, G - 22, 10, 7, R.tra[1]); P.rect(2, G - 22, 10, 1, R.tra[0]); P.rect(2, G - 16, 10, 1, R.tra[3]);
+  P.rect(5, G - 20, 2, 2, R.rod[1]); P.rect(8, G - 20, 2, 2, R.rod[1]); P.rect(5, G - 19, 5, 2, R.rod[1]); P.px(7, G - 17, R.rod[2]);
+  kant(P);
+}
+// zootågets station: 3 × 2 rutor, perrong, tak med markis, biljettlucka och en skylt med ett lok
+function zootag(P){
+  const G = P.h - 2;
+  P.rect(2, G - 5, 44, 5, R.sten[1]); P.rect(2, G - 5, 44, 1, R.sten[0]); P.rect(2, G - 1, 44, 1, R.sten[3]);
+  for(let x = 6; x < 46; x += 8) P.rect(x, G - 4, 1, 3, R.sten[2]);
+  // biljettluckan till höger
+  vagg(P, 30, 20, 14, G - 25, 'sta', R.rod, 1); P.rect(33, 24, 8, 5, INNE); P.rect(33, 29, 8, 1, R.tra[1]); P.rect(32, 23, 10, 1, R.vit[1]);
+  // stolpar och bänk
+  stolpe(P, 4, 18, 2, G - 23, R.tra); stolpe(P, 26, 18, 2, G - 23, R.tra);
+  P.rect(9, G - 10, 13, 2, R.tra[1]); P.rect(9, G - 10, 13, 1, R.tra[0]); P.rect(10, G - 8, 1, 3, R.tra[3]); P.rect(20, G - 8, 1, 3, R.tra[3]);
+  // taket
+  markis(P, 1, 12, 46, 5, R.gron, R.vit);
+  for(let j = 0; j < 4; j++) P.rect(2, 8 + j, 44, 1, j === 0 ? R.gron[0] : R.gron[j === 3 ? 2 : 1]);
+  // skylten med ett lok
+  P.rect(14, 1, 20, 8, R.tra[1]); P.rect(14, 1, 20, 1, R.tra[0]); P.rect(15, 2, 18, 6, R.vit[0]);
+  P.rect(19, 4, 8, 3, R.rod[1]); P.rect(24, 3, 3, 1, R.rod[2]); P.rect(20, 3, 1, 1, K); P.px(19, 7, K); P.px(22, 7, K); P.px(25, 7, K); P.rect(27, 5, 2, 2, R.gul[1]);
+  kant(P);
+}
+// tåget som kör på gångarna: loket och vagnarna, sedda från sidan, vända åt höger; två rutor för hjulen
+function hjul(P, x, y, f){ P.rect(x - 1, y - 1, 3, 3, R.jarn[3]); P.px(x, y, f ? R.jarn[1] : R.jarn[2]); P.px(x + (f ? 1 : -1), y - 1, R.jarn[1]); }
+function tagLok(P, f){
+  const G = P.h - 2;
+  P.rect(2, G - 4, 16, 2, K); hjul(P, 5, G - 1, f); hjul(P, 10, G - 1, f); hjul(P, 15, G - 1, f);
+  // hytten bak, pannan fram
+  P.rect(2, G - 13, 6, 9, R.rod[1]); P.rect(2, G - 13, 6, 1, R.rod[0]); P.rect(3, G - 11, 4, 3, R.glas[1]); P.rect(1, G - 15, 8, 2, R.gron[2]); P.rect(1, G - 15, 8, 1, R.gron[1]);
+  P.rect(8, G - 10, 10, 6, R.rod[1]); P.rect(8, G - 10, 10, 1, R.rod[0]); P.rect(8, G - 5, 10, 1, R.rod[3]);
+  P.rect(15, G - 15, 2, 5, R.jarn[3]); P.rect(14, G - 16, 4, 1, R.jarn[2]); P.rect(10, G - 12, 2, 2, R.gul[1]);
+  P.px(18, G - 8, R.gul[0]); P.px(18, G - 7, R.gul[1]);
+  if(f) P.px(16, G - 18, R.vit[1]);
+  kant(P);
+}
+function tagVagn(P, f){
+  const G = P.h - 2;
+  P.rect(1, G - 4, 14, 2, K); hjul(P, 4, G - 1, f); hjul(P, 12, G - 1, f);
+  P.rect(1, G - 9, 14, 5, R.gul[1]); P.rect(1, G - 9, 14, 1, R.gul[0]); P.rect(1, G - 5, 14, 1, R.gul[3]); P.rect(7, G - 8, 1, 3, R.gul[2]);
+  // passagerare: två huvuden
+  klump(P, 4.5, G - 11, 2, 2, PAL.hud[0]); P.rect(3, G - 13, 3, 1, R.brun[3]);
+  klump(P, 11.5, G - 11, 2, 2, PAL.hud[2]); P.rect(10, G - 13, 3, 1, R.gul[3]);
+  kant(P);
+}
+
 export const BYGGEN = {
   grind:       { tw: 3, th: 2, w: 48, h: 64, ram: 2, rita: grind },
   glasskiosk:  { tw: 2, th: 2, w: 32, h: 46, ram: 2, rita: (P, f) => kiosk(P, f, { s: 1, tak: R.vit, kropp: R.mint, ma: R.rosa, mb: R.vit, symbol: glassSym, varor: varorGlass,
@@ -792,5 +907,10 @@ export const BYGGEN = {
   termitstack: { tw: 1, th: 1, w: 16, h: 28, rita: termitstack },
   fontan:      { tw: 2, th: 2, w: 32, h: 40, ram: 2, rita: fontan },
   staty:       { tw: 1, th: 1, w: 16, h: 32, rita: staty },
-  blomsterbage:{ tw: 1, th: 1, w: 16, h: 32, rita: blomsterbage }
+  blomsterbage:{ tw: 1, th: 1, w: 16, h: 32, rita: blomsterbage },
+  karusell:    { tw: 3, th: 3, w: 48, h: 58, ram: 8, fps: 6, rita: karusell },
+  klapphage:   { tw: 4, th: 3, w: 64, h: 52, ram: 2, fps: 1, rita: klapphage },
+  zootag:      { tw: 3, th: 2, w: 48, h: 46, rita: zootag },
+  tag_lok:     { tw: 1, th: 1, w: 20, h: 20, ram: 2, rita: tagLok },
+  tag_vagn:    { tw: 1, th: 1, w: 16, h: 16, ram: 2, rita: tagVagn }
 };

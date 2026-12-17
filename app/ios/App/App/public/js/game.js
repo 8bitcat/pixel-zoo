@@ -2,7 +2,7 @@
 // Verktyg: titta (dra = panorera, tryck = info), gang (dra = lägg gång), inh (välj mark, dra en rektangel),
 // obj (välj byggnad, tryck = placera), riv (tryck/dra = riv), satt (välj djur, tryck på en inhägnad).
 // Med ett byggverktyg panorerar man med två fingrar (eller höger musknapp).
-import { ui, C, text, tw, button, iconButton, nine, bar, icon, fit, prick, pil, para, paraH } from './ui.js';
+import { ui, C, text, tw, button, iconButton, nine, bar, icon, fit, prick, pil, para, paraH, lineH } from './ui.js';
 import { spr, blit } from './gfx.js';
 import { ritaVarld } from './render.js';
 import { save, persist } from './state.js';
@@ -12,6 +12,8 @@ import { t, tal, kort } from './i18n.js';
 import { play } from './sound.js';
 import { giftReady } from './gavor.js';
 import { ladda } from './rop.js';
+import { ritaFx, iLuften } from './fx.js';
+import { vinterAktiv, vinterAttTa } from './vinter.js';
 
 export const cam = { x: 0, y: 0, z: 4, vw: 100, vh: 100 };
 export const verktyg = { typ: 'titta', mark: 'ang', obj: null, satt: null, drag: null, sista: null };
@@ -120,7 +122,9 @@ function ritaSpoke(g) {
     g.fillStyle = ok ? '#4c8a36' : '#c23e3a'; g.fillRect(x * T, y * T, w * T, 1); g.fillRect(x * T, (y + h) * T - 1, w * T, 1); g.fillRect(x * T, y * T, 1, h * T); g.fillRect((x + w) * T - 1, y * T, 1, h * T);
     const s = `${w}×${h} • ${tal(inhPris(w, h, v.mark))}`;
     text(g, s, (x + w / 2) * T, y * T - 9, { font: 'small', align: 'center', color: C.cream, outline: C.ink });
-    if (fel && w * h > 1) text(g, t(fel), (x + w / 2) * T, (y + h) * T + 3, { font: 'small', align: 'center', color: '#ffc0b0', outline: C.ink });
+    // felet visas i verktygsraden ovanför byggraden (ritaByggrad), där högerspalten inte klipper det, och står kvar en stund efter släppet
+    const f = fel && w * h > 1 ? t(fel) : !fel && save.kr < inhPris(w, h, v.mark) ? t('Inte tillräckligt med mynt') : null;
+    if (f) { v.fel = f; v.felTid = performance.now(); } else v.fel = null;
   }
   if (v.typ === 'satt') {
     const d = save.vantar[v.satt];
@@ -145,7 +149,7 @@ export function malText(u) {
   if (f.typ === 'bygg') return t(BYGG[f.id].namn);
   return t('Plats i kläckeriet');
 }
-function stjarnor(g, x, y, v, d = 11) {
+export function stjarnor(g, x, y, v, d = 11) {
   for (let i = 0; i < 5; i++) {
     const s = spr('ikon', 'stjarna'), sx = x + i * d;
     if (v >= i + 1) blit(g, s, sx, y);
@@ -154,14 +158,38 @@ function stjarnor(g, x, y, v, d = 11) {
   }
 }
 export const L = {};       // knapparnas lägen (guiden pekar på dem)
+// den viktigaste orsaken till att betyget är under 4,5 stjärnor, och vad knappen gör åt den
+function betygOrsak() {
+  // första gången skräp ligger: ett tips som försvinner när man plockat skräp eller har en soptunna (oavsett betyg)
+  const tips = (save.tips ||= {});
+  if (!tips.skrap && (save.stat.skrap > 0 || save.obj.some((o) => o.typ === 'soptunna'))) tips.skrap = 1;
+  if (!tips.skrap && save.skrap.length >= 3) return { s: t('Tryck på skräpet (+2), eller bygg en soptunna'), knapp: t('Bygg'), gor: () => { valjVerktyg('obj', { obj: 'soptunna' }); } };
+  if (!rt.grindKopplad || rt.betyg >= 4.5 || !save.inh.some((e) => e.djur.length)) return null;
+  const har = (f) => save.obj.some((o) => f(o) && G.nåbar(o));
+  const bygg = (id, s) => BYGG[id].lvl > save.lvl ? null : { s: s || t('Besökarna saknar {0}', t(BYGG[id].namn)), knapp: t('Bygg'), gor: () => { valjVerktyg('obj', { obj: id }); } };
+  const e = save.inh.find((q) => q.djur.length && trivsel(q).v < 0.7);
+  return (!har((o) => BYGG[o.typ].behov === 'mat') && bygg('glasskiosk'))
+    || (!har((o) => BYGG[o.typ].behov === 'torst') && bygg('dryckkiosk'))
+    || (!har((o) => o.typ === 'toalett') && bygg('toalett'))
+    || (save.skrap.length >= 8 && !save.obj.some((o) => o.typ === 'soptunna') && bygg('soptunna', t('Skräp på gångarna')))
+    || (e && { s: t('{0} trivs inte', t(ART[e.art].namn)), knapp: t('Visa'), gor: () => { centrera(e.x + (e.w >> 1), e.y + (e.h >> 1)); G.menus.visa('inh', e); } })
+    || (save.skrap.length >= 15 && { s: t('Skräp på gångarna'), knapp: t('Städa'), gor: () => G.menus.visa('personal') })
+    || (rt.besok.length >= 15 && !save.obj.some((o) => o.typ === 'bank') && bygg('bank'))
+    || null;
+}
 export function ritaHud(g) {
   const x0 = ui.safeL + 3, x1 = ui.W - ui.safeR - 3;
   // högst upp till höger: meny och mynt
   iconButton(g, x1 - 24, 3, 'kugghjul', () => G.menus.visa('meny')); L.meny = [x1 - 24, 3, 24, 24];
-  const ms = kort(save.kr), mw = Math.max(48, tw(ms) + 24), mx = x1 - 27 - mw;
+  // mynten: hela rutan och «+» öppnar butiken
+  // räknaren räknar upp när de flygande mynten landar, och studsar
+  const visa = save.kr - iLuften(), ms = kort(visa), mw = Math.max(64, tw(kort(save.kr)) + 44), mx = x1 - 27 - mw;
+  const su = rt.myntStuds === undefined ? 1 : (rt.fxT - rt.myntStuds) / 0.2, sy = su < 1 ? -Math.round(Math.sin(su * Math.PI) * 3) : 0;
   nine(g, 'pergament', mx, 4, mw, 22);
-  icon(g, 'mynt', mx + 3, 7);
-  text(g, ms, mx + 21, 11, { color: save.kr < 0 ? C.red : C.ink });
+  icon(g, 'mynt', mx + 3, 7 + sy);
+  text(g, ms, mx + 21, 11 + sy, { color: visa < 0 ? C.red : C.ink });
+  ui.block(mx, 4, mw, 22, () => G.menus.visa('butik'));
+  button(g, mx + mw - 17, 7, 14, 16, '+', () => G.menus.visa('butik'), { color: 'gron', font: 'med' });
   L.mynt = [mx, 4, mw, 22];
   // nivåskylten (resten av raden)
   const pw = mx - 3 - x0;
@@ -172,43 +200,67 @@ export function ritaHud(g) {
   stjarnor(g, x0 + 26, 4, rt.betyg, Math.min(11, Math.floor((pw - 30) / 5)));
   bar(g, x0 + 26, 20, pw - 31, xpDel(), 5, C.gold);
   const nm = nastaMal();
-  text(g, fit(nm ? t('Nästa: {0} (nivå {1})', malText(nm.u), nm.n) : t('Alla nivåer klara!'), pw - 8, 'small'), x0 + 4, 31, { font: 'small', color: C.ink });
+  // «Nästa: Flamingo (nivå 2)», eller kortare «Nivå 2: Flamingo» när det inte ryms bredvid myntrutan
+  const lang = nm ? t('Nästa: {0} (nivå {1})', malText(nm.u), nm.n) : t('Alla nivåer klara!');
+  const nt = nm && tw(lang, 'small') > pw - 8 ? t('Nivå {0}', nm.n) + ': ' + malText(nm.u) : lang;
+  text(g, fit(nt, pw - 8, 'small'), x0 + 4, 31, { font: 'small', color: C.ink });
   L.nivaer = [x0, 3, pw, 42];
   // högerspalten: Lockrop, Ägg, Djur, Uppdrag, Gåva, Butik
   ladda();
   const k = klackeri(), klara = (k?.platser || []).filter((p) => p.klar <= Date.now()).length;
   const kol = [
-    ['ljudtorn', 'torn', t('Lockrop'), save.rop.laddning + save.rop.kort + save.rop.guld || null, save.rop.laddning > 0],
+    ['ljudtorn', 'torn', t('Rop'), save.rop.laddning + save.rop.kort + save.rop.guld || null, save.rop.laddning > 0],
     ['klackeri', 'agg', t('Ägg'), klara || null, klara > 0],
     ['djurbok', 'bok', t('Djur'), null, false],
-    ['uppdrag', 'uppdrag', t('Uppdrag'), null, G.uppdragKlart()],
+    ['uppdrag', 'uppdrag', t('Mål'), null, G.uppdragKlart()],
     ['gava', 'gava', t('Gåva'), null, giftReady()],
-    ['butik', 'butik', t('Butik'), null, false],
+    ['butik', 'butik', t('Butik'), G.startKvar(), false],
   ];
-  const steg = Math.min(36, Math.floor((ui.H - 50 - 44) / kol.length));
+  if (vinterAktiv()) kol.splice(4, 0, ['vinter', 'sno', t('Vinter'), null, vinterAttTa()]);
+  const steg = Math.min(36, Math.floor((ui.H - 50 - 44 - 44) / kol.length));   // plats kvar för zoomknapparna
   kol.forEach(([m, ik, lab, badge, dot], i) => {
     const y = 49 + i * steg;
-    iconButton(g, x1 - 24, y, ik, () => G.menus.visa(m), { label: lab, badge, dot, color: m === 'ljudtorn' ? 'lila' : m === 'butik' ? 'orange' : 'gradde', badgeColor: m === 'ljudtorn' ? C.lila : C.red });
+    iconButton(g, x1 - 24, y, ik, () => G.menus.visa(m), { label: lab, badge, dot, color: m === 'ljudtorn' ? 'lila' : m === 'butik' ? 'orange' : m === 'vinter' ? 'bla' : 'gradde', badgeColor: m === 'ljudtorn' ? C.lila : m === 'butik' ? C.gold : C.red, badgeInk: m === 'butik' ? C.ink : undefined });
     L[m] = [x1 - 24, y, 24, 24];
   });
+  // zoom: plus och minus under högerspalten (nyp fungerar också)
+  const zy = 49 + kol.length * steg + 4, zl = ui.H - 44 - zy;
+  if (zl >= 40) {
+    button(g, x1 - 22, zy, 20, 18, '+', () => zooma(1, ui.W / 2, ui.H / 2), { color: 'gradde', font: 'big' });
+    button(g, x1 - 22, zy + 21, 20, 18, '–', () => zooma(-1, ui.W / 2, ui.H / 2), { color: 'gradde', font: 'big' });
+    L.zoom = [x1 - 22, zy, 20, 39];
+  }
   // väntande djur
+  let ry = 49;
   if (save.vantar.length && verktyg.typ !== 'satt') {
     const s = t('{0} djur väntar', save.vantar.length), w = Math.min(x1 - 30 - x0, tw(s) + 30);
     button(g, x0, 49, w, 22, fit(s, w - 26), () => G.menus.visa('vantar'), { color: 'gul', icon: 'djur', dot: true });
-    L.vantar = [x0, 49, w, 22];
+    L.vantar = [x0, 49, w, 22]; ry += 25;
   } else L.vantar = null;
+  // varför betyget sjunker, med en knapp som rättar det
+  const o = verktyg.typ === 'titta' && !G.guideAktiv?.() ? betygOrsak() : null;
+  if (o) {
+    // texten får två rader om den inte ryms på en
+    const bw = Math.max(28, tw(o.knapp, 'small') + 10), w = Math.min(x1 - 30 - x0, tw(o.s, 'small') + bw + 22), tx = x0 + 15, sw = w - bw - 21;
+    const h = paraH(o.s, sw, 'small') > lineH('small') ? 26 : 20;
+    nine(g, 'lapp', x0, ry, w, h);
+    const st = spr('ikon', 'stjarna'); g.save(); g.beginPath(); g.rect(x0 + 3, ry + (h >> 1) - 8, 10, 16); g.clip(); blit(g, st, x0 + 1, ry + (h >> 1) - 8); g.restore();
+    para(g, o.s, tx, ry + (h === 20 ? 7 : 5), sw, { font: 'small', color: C.ink, lh: 9 });
+    button(g, x0 + w - bw - 2, ry + (h >> 1) - 8, bw, 16, o.knapp, o.gor, { color: 'gul', font: 'small' });
+    L.orsak = [x0, ry, w, h];
+  } else L.orsak = null;
   // byggraden
   ritaByggrad(g, x0, x1);
 }
 const RAD = [
-  ['gang', 'gang', 'Gång'], ['inh', 'inhagnad', 'Inhägnad'], ['kiosk', 'kiosk', 'Kiosker'], ['tjanst', 'soptunna', 'Service'], ['dekor', 'dekor', 'Dekor'], ['personal', 'personal', 'Personal'], ['riv', 'riva', 'Riv'],
+  ['gang', 'gang', 'Gång'], ['inh', 'inhagnad', 'Hägn'], ['kiosk', 'kiosk', 'Kiosk'], ['tjanst', 'soptunna', 'Service'], ['dekor', 'dekor', 'Dekor'], ['personal', 'personal', 'Personal'], ['riv', 'riva', 'Riv'],
 ];
 function ritaByggrad(g, x0, x1) {
-  const v = verktyg, by = ui.H - 29;
+  const v = verktyg, by = ui.H - 37;     // ikonerna har text under sig
   const n = RAD.length, bw = 24, gap = Math.max(1, Math.min(4, Math.floor((ui.W - 14 - n * bw) / (n - 1)))), tot = n * bw + (n - 1) * gap;
   const bx0 = Math.round((ui.W - tot) / 2);
-  nine(g, 'tra', bx0 - 5, by - 4, tot + 10, 32);
-  ui.block(bx0 - 5, by - 4, tot + 10, 32);
+  nine(g, 'tra', bx0 - 5, by - 4, tot + 10, 40);
+  ui.block(bx0 - 5, by - 4, tot + 10, 40);
   RAD.forEach(([id, ik, lab], i) => {
     const x = bx0 + i * (bw + gap);
     const aktiv = (id === 'gang' && v.typ === 'gang') || (id === 'inh' && v.typ === 'inh') || (id === 'riv' && v.typ === 'riv') || (v.typ === 'obj' && MENY_BYGG[id]?.includes(v.obj)) || G.menus.oppen === 'bygg:' + id;
@@ -218,27 +270,31 @@ function ritaByggrad(g, x0, x1) {
       else if (id === 'personal') G.menus.visa('personal');
       else G.menus.visa('bygg', id);
       G.guideDone?.('bygg:' + id);
-    }, { size: bw, aktiv, color: id === 'riv' ? 'rod' : 'gradde' });
+    }, { size: bw, aktiv, color: id === 'riv' ? 'rod' : 'gradde', label: fit(t(lab), bw + gap + 8, 'small') });
     L['rad_' + id] = [x, by, bw, bw];
   });
   // verktygets rad: vad man gör nu + Klar
   if (v.typ !== 'titta') {
     let s = '';
-    if (v.typ === 'gang') s = t('Dra med fingret för att lägga gång • {0} per ruta', PRIS.gang);
-    else if (v.typ === 'inh') s = t('Dra en rektangel för en inhägnad med {0}', t(MARK[v.mark].namn));
+    const mening = (x, y) => x + (/[.!?。]$/.test(x) ? ' ' : '. ') + y;
+    if (v.typ === 'gang') s = mening(t('Dra med fingret för att lägga gång • {0} per ruta', PRIS.gang), t('Två fingrar flyttar kartan.'));
+    else if (v.typ === 'inh') s = mening(t('Dra en rektangel för en inhägnad med {0}', t(MARK[v.mark].namn)), t('Två fingrar flyttar kartan.'));
+    const felNu = v.typ === 'inh' && v.fel && performance.now() - (v.felTid || 0) < 2500;
+    if (felNu) s = v.fel;
     else if (v.typ === 'obj') s = t('Tryck där {0} ska stå • {1}', t(BYGG[v.obj].namn), tal(BYGG[v.obj].pris));
     else if (v.typ === 'riv') s = t('Tryck på det som ska rivas • halva priset tillbaka');
     else if (v.typ === 'satt') { const d = save.vantar[v.satt]; s = d ? t('Tryck på en inhägnad för {0}', t(ART[d.art].namn)) : ''; }
     const kw = 40, w = Math.min(ui.W - 10 - kw - 3, tw(s, 'small') + 12), hx = Math.round((ui.W - w - kw - 3) / 2), y = by - 22;
     const rader = paraH(s, w - 8, 'small'), hh = Math.max(16, rader + 7), yy = by - 6 - hh;
     nine(g, 'lapp', hx, yy, w, hh);
-    para(g, s, hx + 4, yy + 4, w - 8, { font: 'small', align: 'center' });
+    para(g, s, hx + 4, yy + 4, w - 8, { font: 'small', align: 'center', color: felNu ? C.red : C.ink });
     button(g, hx + w + 3, yy + hh - 18, kw, 18, t('Klar'), () => valjVerktyg('titta'), { color: 'gron', font: 'small' });
     L.klar = [hx + w + 3, yy + hh - 18, kw, 18];
+    L.satt0 = null;
     if (v.typ === 'satt') {
       // välj vilket väntande djur
       const arter = [...new Set(save.vantar.map((d) => d.art))];
-      arter.slice(0, 8).forEach((a, i) => { const x = x0 + i * 28, yy = by - 6 - 30 - 30; button(g, x, yy, 26, 26, '', () => { verktyg.satt = save.vantar.findIndex((d) => d.art === a); }, { color: save.vantar[v.satt]?.art === a ? 'gul' : 'gradde' }); const s2 = spr('djur', a, 0); g.save(); g.beginPath(); g.rect(x + 2, yy + 2, 22, 21); g.clip(); blit(g, s2, x + 13 - (s2.w >> 1), yy + 23 - s2.h); g.restore(); });
+      arter.slice(0, 8).forEach((a, i) => { const x = x0 + i * 28, yy = by - 6 - 30 - 30; if (!i) L.satt0 = [x, yy, 26, 26]; button(g, x, yy, 26, 26, '', () => { verktyg.satt = save.vantar.findIndex((d) => d.art === a); }, { color: save.vantar[v.satt]?.art === a ? 'gul' : 'gradde' }); const s2 = spr('djur', a, 0); g.save(); g.beginPath(); g.rect(x + 2, yy + 2, 22, 21); g.clip(); blit(g, s2, x + 13 - (s2.w >> 1), yy + 23 - s2.h); g.restore(); });
     }
   }
 }
@@ -246,6 +302,9 @@ function ritaByggrad(g, x0, x1) {
 export function ritaSpel(g, dt) {
   klamp();
   ritaVarld(g, cam, cam.z, { overObj: ritaSpoke });
+  const paus = !!G.menus.oppen;
+  ritaFx(g, cam, dt, 'park', paus, L);
   g.setTransform(ui.S, 0, 0, ui.S, 0, ui.OY || 0);
   ritaHud(g);
+  ritaFx(g, cam, dt, 'hud', paus, L);
 }
