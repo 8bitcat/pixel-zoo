@@ -83,13 +83,34 @@ export function ritaVarld(g, cam, Z, extra) {
   // allt som står på marken
   const lista = [];
   const x0 = Math.max(0, Math.floor(cam.x / T) - 2), y0 = Math.max(0, Math.floor(cam.y / T) - 2), x1 = Math.min(W, Math.ceil((cam.x + cam.vw) / T) + 2), y1 = Math.min(H, Math.ceil((cam.y + cam.vh) / T) + 3);
-  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const c = occAt(x, y); if (c?.t === 'staket') lista.push({ k: y * T + 12, f: () => blit(g, staketSpr(c.e, x, y), x * T, y * T - 6) }); }
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const c = occAt(x, y);
+    if (c?.t !== 'staket') continue;
+    // en ny inhägnad: stolparna kommer en i taget från hörnet och sjunker ner på plats
+    const t0 = rt.popInh.get(c.e);
+    let dy = 0;
+    if (t0 !== undefined) {
+      const u = (rt.fxT - t0 - ((x - c.e.x) + (y - c.e.y)) * 0.035) / 0.18;
+      if (u < 0) continue;
+      if (u < 1) dy = -Math.round((1 - u) * 6);
+      else if (rt.fxT - t0 > (c.e.w + c.e.h) * 0.035 + 0.3) rt.popInh.delete(c.e);
+    }
+    lista.push({ k: y * T + 12, f: () => blit(g, staketSpr(c.e, x, y), x * T, y * T - 6 + dy) });
+  }
   for (const o of save.obj) {
     const b = BYGG[o.typ];
     if (o.x + b.tw < x0 || o.x > x1 || o.y > y1 || o.y + b.th < y0 - 3) continue;
     const n = ramar('bygg', o.typ), s = spr('bygg', o.typ, n > 1 ? Math.floor(rt.tid * 2 + o.id) % n : 0);
     const bot = (o.y + b.th) * T;
-    lista.push({ k: bot - 1, f: () => { const r = SKUGGA_OBJ[o.typ]; if (r) skugga(g, o.x * T + b.tw * 8, bot - 3, r * b.tw); blit(g, s, o.x * T, bot - s.h + (s.reserv ? 0 : 0)); } });
+    // ett nytt hus poppar upp från marken med en liten studs
+    const t0 = rt.popObj.get(o), u = t0 === undefined ? 1 : (rt.fxT - t0) / 0.45;
+    if (u >= 1 && t0 !== undefined) rt.popObj.delete(o);
+    const e = u >= 1 ? 1 : u < 0.6 ? (u / 0.6) * 1.15 : 1.15 - ((u - 0.6) / 0.4) * 0.15;
+    lista.push({ k: bot - 1, f: () => {
+      const r = SKUGGA_OBJ[o.typ]; if (r) skugga(g, o.x * T + b.tw * 8, bot - 3, Math.max(1, Math.round(r * b.tw * Math.min(1, e))));
+      if (e === 1) blit(g, s, o.x * T, bot - s.h);
+      else { const h = Math.max(1, Math.round(s.h * e)), w = Math.round(s.w * (1 + (1 - Math.min(1, e)) * 0.25)); g.drawImage(s.c, o.x * T - ((w - s.w) >> 1), bot - h, w, h); }
+    } });
   }
   for (const a of rt.djur) {
     if (a.x < cam.x - 40 || a.x > cam.x + cam.vw + 40 || a.y < cam.y - 40 || a.y > cam.y + cam.vh + 50) continue;

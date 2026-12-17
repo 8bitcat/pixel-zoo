@@ -211,6 +211,26 @@ if (arg.includes('--vag')) {
   await sida.evaluate(() => { window.__pz.frys = false; }); await sida.waitForTimeout(3000);
   console.log('fx kvar ' + await sida.evaluate(() => window.__pz.fx.length));
 }
+if (arg.includes('--bygganim')) {
+  // del 17: huset poppar upp med damm, staketet växer stolpe för stolpe, det rivna faller ihop i damm
+  await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'), { centrera } = await import('/js/game.js');
+    save.tut = { skip: 1 }; save.kr = 20000; save.lvl = 6;
+    for (let y = 25; y >= 12; y--) sim.laggGang(19, y);
+    centrera(19, 18); window.__pz.G.menus.stang(); window.__pz.frys = true;
+  });
+  const satt = (x) => sida.evaluate((x) => { const { rt } = window.__pz; rt.fxT = x; }, x);
+  await sida.evaluate(async () => { const sim = await import('/js/sim.js'); window.__pz.rt.fxT = 0; sim.byggObj('glasskiosk', 20, 16); sim.byggInh(13, 14, 5, 5, 'ang'); window.__pz.rt.fxT = 0; for (const f of window.__pz.fx) f.t = 0; });
+  // fxNy töms i nästa ruta
+  await sida.waitForTimeout(150);
+  for (const [x, n] of [[0.1, 'a'], [0.25, 'b'], [0.4, 'c'], [0.7, 'd']]) { await satt(x); await sida.evaluate((x) => { for (const f of window.__pz.fx) f.t = x; }, x); await sida.waitForTimeout(150); await bild('b1' + n); }
+  await satt(5); await sida.waitForTimeout(150);
+  await sida.evaluate(async () => { const sim = await import('/js/sim.js'); sim.riv(20, 16); });
+  await sida.waitForTimeout(150);
+  for (const [x, n] of [[0.1, 'a'], [0.3, 'b'], [0.45, 'c']]) { await sida.evaluate((x) => { for (const f of window.__pz.fx) f.t = x; }, x); await sida.waitForTimeout(150); await bild('r1' + n); }
+  await sida.evaluate(() => { window.__pz.frys = false; }); await sida.waitForTimeout(1200);
+  console.log('fx kvar ' + await sida.evaluate(() => window.__pz.fx.length) + ', pop ' + await sida.evaluate(() => window.__pz.rt.popObj.size + '/' + window.__pz.rt.popInh.size));
+}
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×
   await sida.evaluate(async () => {

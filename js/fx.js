@@ -4,11 +4,35 @@
 import { ui, C, text } from './ui.js';
 import { spr } from './gfx.js';
 import { save } from './state.js';
-import { T, GRIND } from './sim.js';
+import { rt, T, GRIND } from './sim.js';
 import { BYGG } from './data.js';
 
 export const fx = [];
-export function nyFx(o) { fx.push({ t: 0, ...o }); }
+export function nyFx(o) {
+  const f = { t: 0, ...o };
+  if (f.typ === 'damm') f.moln = moln(f);
+  fx.push(f);
+}
+
+// dammoln: små puffar längs husets nederkant (eller längs staketet när en inhägnad rivs)
+function moln(f) {
+  const ut = [], r = (n) => Math.random() * n;
+  const lagg = (x, y) => ut.push({ x: x + r(6) - 3, y: y + r(4) - 2, d: r(0.15), s: f.liten ? 2 + r(1) : 3 + r(2) });
+  if (f.kant) {
+    for (let i = 0; i < f.w; i++) { lagg((f.x + i) * T + 8, f.y * T + 10); lagg((f.x + i) * T + 8, (f.y + f.h - 1) * T + 10); }
+    for (let j = 1; j < f.h - 1; j++) { lagg(f.x * T + 8, (f.y + j) * T + 10); lagg((f.x + f.w - 1) * T + 8, (f.y + j) * T + 10); }
+  } else {
+    const n = f.liten ? 2 : 3 + f.w * 2;
+    for (let i = 0; i < n; i++) lagg(f.x * T + ((i + 0.5) / n) * f.w * T, (f.y + f.h) * T - 3 - r(f.h * 4));
+  }
+  return ut;
+}
+const DAMM = 0.6, RIV = 0.5;
+// en pixlad rund puff i världskoordinater
+function puff(g, x, y, rad, farg) {
+  g.fillStyle = farg;
+  for (let dy = -rad; dy <= rad; dy++) { const w = Math.round(Math.sqrt(rad * rad - dy * dy)); g.fillRect(Math.round(x) - w, Math.round(y) + dy, w * 2, 1); }
+}
 
 const VAG = 1.8, GA = 1.8, FLYG = 0.6, PLUS = 0.8;
 const tornet = () => save.obj.find((o) => o.typ === 'ljudtorn');
@@ -26,13 +50,36 @@ function ring(g, cam, wx, wy, r, farg) {
 
 // lager 'park' ritas före HUD:en, 'hud' efter (djuret som hoppar upp till knappen)
 export function ritaFx(g, cam, dt, lager, paus, L) {
+  if (lager === 'park') { rt.fxT += dt; while (rt.fxNy.length) nyFx(rt.fxNy.shift()); }
   if (!fx.length) return;
   g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+  const varld = () => { g.setTransform(cam.z, 0, 0, cam.z, -cam.x * cam.z, -cam.y * cam.z); g.imageSmoothingEnabled = false; };
   for (let i = fx.length - 1; i >= 0; i--) {
     const f = fx[i];
     if (f.vanta && paus) continue;
     if (lager === 'park') f.t += dt;
-    if (f.typ === 'vag') {
+    if (f.typ === 'damm') {
+      if (f.t > DAMM + 0.15) { fx.splice(i, 1); continue; }
+      if (lager !== 'park') continue;
+      varld();
+      for (const p of f.moln) {
+        const u = (f.t - p.d) / DAMM;
+        if (u <= 0 || u >= 1) continue;
+        const rad = Math.round(p.s * (0.5 + u * 0.8)), y = p.y - u * 6;
+        g.globalAlpha = Math.min(1, 2 * (1 - u));
+        puff(g, p.x, y, rad + 1, '#c8ad88'); puff(g, p.x - 1, y - 1, rad, '#fff8ec');
+      }
+      g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0);
+    } else if (f.typ === 'riv') {
+      // det rivna faller ihop: skakar och sjunker ner i marken medan dammet yr
+      if (f.t > RIV) { fx.splice(i, 1); continue; }
+      if (lager !== 'park') continue;
+      varld();
+      const b = BYGG[f.o.typ], s = spr('bygg', f.o.typ, 0), u = f.t / RIV, bot = (f.o.y + b.th) * T;
+      const h = Math.max(1, Math.round(s.h * (1 - u * u))), skak = Math.round(Math.sin(f.t * 60) * 1.5);
+      g.drawImage(s.c, 0, s.h - h, s.w, h, f.o.x * T + skak, bot - h, s.w, h);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+    } else if (f.typ === 'vag') {
       const o = tornet();
       if (!o || f.t > VAG) { fx.splice(i, 1); continue; }
       if (lager !== 'park') continue;
