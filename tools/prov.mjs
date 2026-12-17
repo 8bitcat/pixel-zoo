@@ -262,6 +262,25 @@ if (arg.includes('--unge')) {
   await sida.waitForTimeout(400); await bild('u1');
   await sida.waitForTimeout(1200); await bild('u2');
 }
+if (arg.includes('--mynt')) {
+  // del 20: mynt från kiosken och grinden flyger till räknaren, som räknar upp och studsar
+  await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'), { centrera } = await import('/js/game.js');
+    save.tut = { skip: 1 }; save.kr = 1000;
+    for (let y = 25; y >= 12; y--) sim.laggGang(19, y);
+    sim.byggObj('glasskiosk', 20, 18); centrera(19, 20); window.__pz.G.menus.stang(); window.__pz.rt.fxT = 99;
+  });
+  await sida.waitForTimeout(800);
+  await sida.evaluate(async () => {
+    window.__pz.frys = true; const { rt } = window.__pz;
+    rt.flygare.push({ x: 21 * 16, y: 18 * 16, kr: 6, t: 0 }, { x: 19.5 * 16, y: 26 * 16 - 6, kr: 12, t: 0 }); window.__pz.save.kr += 18;
+  });
+  await sida.waitForTimeout(150);
+  for (const [x, n] of [[0.3, 'a'], [0.55, 'b'], [0.8, 'c'], [0.95, 'd']]) { await sida.evaluate((x) => { for (const f of window.__pz.fx) f.t = x; }, x); await sida.waitForTimeout(150); await bild('m1' + n); }
+  await sida.evaluate((x) => { for (const f of window.__pz.fx) f.t = 5; }); await sida.waitForTimeout(150);
+  await sida.evaluate(() => { window.__pz.rt.fxT = window.__pz.rt.myntStuds + 0.1; }); await sida.waitForTimeout(150); await bild('m1e');
+  console.log('fx kvar ' + await sida.evaluate(() => window.__pz.fx.length) + ', kr ' + await sida.evaluate(() => window.__pz.save.kr));
+}
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×
   await sida.evaluate(async () => {
