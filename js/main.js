@@ -21,6 +21,7 @@ import { owns } from './kop.js';
 import { startNotify, canAsk } from './notify.js';
 import { hello, sendDaily, V } from './vanner.js';
 import { giftReady } from './gavor.js';
+import { fx, nyFx } from './fx.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
 
@@ -137,7 +138,7 @@ const G = {
     else if (o === 'rop') G.menus.visa('ljudtorn');
   },
 };
-window.__pz = Object.assign(window.__pz || {}, { G, save, ui, rt, cam, guide, verktyg, L });
+window.__pz = Object.assign(window.__pz || {}, { G, save, ui, rt, cam, guide, verktyg, L, fx });
 G.menus = makeMenus(G);
 bindGame(G);
 
@@ -149,6 +150,9 @@ rt.hand.onArt = (art, kalla, ny) => {
   if (kalla === 'rop') { save.stat.rop = (save.stat.rop || 0) + 1; if (save.stat.rop === 1) st8('forsta_vinst'); }
   if (ny) { G.st8Once('art_' + art); const n = Object.keys(save.kand).length; if (n === 5 || n === 10 || n === 20) G.st8Once('arter_' + n); }
   play('djur_kommer', { delay: 0.2 });
+  // i parken: ljudvågor från tornet (lockrop) och djuret går in genom grinden till «väntar», när rutorna är stängda
+  if (kalla === 'rop') nyFx({ typ: 'vag', vanta: true });
+  nyFx({ typ: 'in', art, vanta: true });
   G.visaSnart('nytt', { art, ny, kalla });
   if (ny && ART[art].rar >= 2) happyMoment('art', save.days.length);
 };

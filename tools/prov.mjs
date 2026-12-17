@@ -193,6 +193,24 @@ if (arg.includes('--hud')) {
   await bild('h2-bygg');
   await sida.evaluate(() => window.__pz.G.menus.visa('bygg', 'kiosk')); await sida.waitForTimeout(300); await bild('h3-palett');
 }
+if (arg.includes('--vag')) {
+  // del 14: ett lyckat lockrop → när rutan stängs: ljudvågor från tornet och djuret går in genom grinden till «väntar»
+  await sida.evaluate(async () => {
+    const sim = await import('/js/sim.js'), { save } = await import('/js/state.js'), { centrera } = await import('/js/game.js');
+    save.tut = { skip: 1 }; save.kr = 5000;
+    for (let y = 25; y >= 12; y--) sim.laggGang(19, y);
+    sim.byggObj('ljudtorn', 17, 20);
+    centrera(19, 20);
+    save.vantar.push({ art: 'pingvin', fodd: Date.now() });
+    window.__pz.rt.hand.onArt('pingvin', 'rop', true);
+  });
+  await sida.waitForTimeout(500);
+  console.log('meny ' + await sida.evaluate(() => window.__pz.G.menus.oppen) + ', fx ' + await sida.evaluate(() => window.__pz.fx.map((f) => f.typ + ':' + f.t.toFixed(2))));
+  await sida.evaluate(() => { window.__pz.frys = true; window.__pz.G.menus.stang(); });
+  for (const [x, n] of [[0.3, 'a'], [0.8, 'b'], [1.5, 'c'], [2.1, 'd'], [2.6, 'e']]) { await sida.evaluate((x) => { for (const f of window.__pz.fx) f.t = x; }, x); await sida.waitForTimeout(150); await bild('v1' + n); }
+  await sida.evaluate(() => { window.__pz.frys = false; }); await sida.waitForTimeout(3000);
+  console.log('fx kvar ' + await sida.evaluate(() => window.__pz.fx.length));
+}
 if (arg.includes('--klack')) {
   // Kläckeriet med ett ägg som inte är klart: «Kläck nu» för ett kort → Ny art ovanpå i 3×; Djurboken och hägnet i 2×
   await sida.evaluate(async () => {
