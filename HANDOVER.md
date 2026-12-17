@@ -1,4 +1,4 @@
-# Pixel Zoo – överlämning (17 dec 2026)
+# Pixel Zoo – överlämning (17 dec 2026, avslutad – väntar bara på Apple)
 
 Pixel Zoo är en djurpark i pixelstil. Spelaren bygger gångar och inhägnader och lockar djur med ljudrop från
 Ljudtornet. Fåglar och kräldjur kläcks i Kläckeriet. App: io.eightbitcat.pixelzoo, ASC-id 6847596953.
