@@ -6,7 +6,7 @@ import { laddaGrafik, spr, blit } from './gfx.js';
 import { unlockAudio, play, loop, music } from './sound.js';
 import { t, LANG } from './i18n.js';
 import { save, persist, isNew } from './state.js';
-import { rt, tick, startSim, inkomstPerMin, GRIND, T, inne, idx } from './sim.js';
+import { rt, tick, startSim, inkomstPerMin, GRIND, T, inne, idx, kanObj, kapacitet } from './sim.js';
 import { ritaVarld } from './render.js';
 import { cam, verktyg, bindGame, centrera, klamp, zooma, tillUi, pekNed, pekFlytt, pekUpp, tryck, ritaSpel, L, valjVerktyg } from './game.js';
 import { makeMenus, uppdragKlart, uppdragIdag } from './menus.js';
@@ -88,6 +88,7 @@ const G = {
   djurSatt(e, art) { guide.signal('satt'); save.dag.satt = (save.dag.satt || 0) + 1; persist(); },
   uppdragKlart,
   guideDone(h) { guide.signal(h); },
+  guideSista: () => guide.sistaSteg(),
   guideOm() { guide.omstart(); G.goto('spel'); centrera(GRIND.x + 1, GRIND.y - 4); },
   happy(why) { happyMoment(why, save.days.length); },
   nåbar(o) {
@@ -184,6 +185,24 @@ function ritaStart(g, dt) {
   text(g, `v${VERSION}`, ui.W - ui.safeR - 4, ui.H - 10, { font: 'small', align: 'right', color: C.cream, outline: C.ink });
 }
 
+// en ledig plats för Ljudtornet intill en gång, så nära entrén som möjligt (guiden pekar dit). Rutan som pekas på är
+// den man trycker på: tornet hamnar med den rutan som nedre mitt (game.js tryck).
+let tpCache = null, tpT = 0;
+function tornPlats() {
+  if (performance.now() - tpT < 1000 && tpCache !== undefined) return tpCache;
+  tpT = performance.now();
+  const b = BYGG.ljudtorn; let bast = null, bd = 1e9;
+  for (let ty = 1; ty < 28; ty++) for (let tx = 1; tx < 40; tx++) {
+    const ox = tx - (b.tw >> 1), oy = ty - (b.th - 1);
+    if (kanObj('ljudtorn', ox, oy)) continue;
+    if (!G.nåbar({ typ: 'ljudtorn', x: ox, y: oy })) continue;
+    const d = Math.hypot(tx - GRIND.x - 1, ty - GRIND.y);
+    if (d < bd) { bd = d; bast = [tx, ty]; }
+  }
+  tpCache = bast; return bast;
+}
+G.tornPlats = tornPlats;
+
 // ---------- rita ----------
 let last = performance.now(), sorlT = 0, dagT = 0;
 const sett = new Set();
@@ -203,9 +222,11 @@ function ritaRuta(now) {
   if (G.scen === 'start') { ritaStart(ctx, dt); G.menus.draw(ctx, dt); } else {
     ritaSpel(ctx, dt);
     const [gx, gy] = tillUi(GRIND.x + 1, GRIND.y);
-    const e0 = save.inh.find((e) => !e.djur.length) || save.inh[0];
+    // guidens mål: inhägnaden där kaninerna bor (annars den första tomma) och en plats för Ljudtornet
+    const e0 = save.inh.find((e) => e.art === 'kanin' && e.djur.length < kapacitet(e)) || save.inh.find((e) => !e.djur.length) || save.inh[0];
     G.menus.draw(ctx, dt);
-    guide.rita(ctx, L, G, { verktyg: verktyg.typ, grind: [gx, gy], inh: e0 ? tillUi(e0.x + (e0.w >> 1), e0.y + (e0.h >> 1)) : [ui.W / 2, ui.H / 2] });
+    const tp = guide.aktiv() === 'torn' ? tornPlats() : null;
+    guide.rita(ctx, L, G, { verktyg: verktyg.typ, grind: [gx, gy], inh: e0 ? tillUi(e0.x + (e0.w >> 1), e0.y + (e0.h >> 1)) : [ui.W / 2, ui.H / 2], torn: tp ? tillUi(tp[0], tp[1]) : null });
   }
   if (!G.menus.oppen && ko.length) { const [n, a] = ko.shift(); G.menus.visa(n, a); }
   if (G.flash) {

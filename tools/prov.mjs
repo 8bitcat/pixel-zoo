@@ -16,6 +16,7 @@ const sida = await ctx.newPage();
 const fel = [];
 sida.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') fel.push(m.type() + ': ' + m.text()); });
 sida.on('pageerror', (e) => fel.push('pageerror: ' + e.message));
+sida.on('response', (r) => { if (r.status() >= 400) fel.push('http ' + r.status() + ' ' + r.url()); });
 await sida.goto(`http://127.0.0.1:${PORT}/?safe${bred ? '' : ''}`);
 await sida.waitForFunction(() => window.__pz?.ready, null, { timeout: 15000 }).catch(() => fel.push('inte redo'));
 await sida.waitForTimeout(800);
@@ -51,11 +52,35 @@ if (arg.includes('--steg')) {
   await tryck(...await mitt('vantar')); await bild('5-vantar');
   await tryck(...await mitt('vantar0'));
   const p = await ruta(22, 15); await sida.mouse.click(p[0], p[1]); await sida.waitForTimeout(300);
-  const p2 = await ruta(23, 16); await sida.mouse.click(p2[0], p2[1]); await sida.waitForTimeout(300);
+  logg.push('efter första kaninen: ' + await steg()); await bild('6a-satt3');
+  if (await sida.evaluate(() => window.__pz.save.vantar.length)) {
+    if (!(await sida.evaluate(() => window.__pz.L.vantar0))) await tryck(...await mitt('vantar'));
+    await tryck(...await mitt('vantar0'));
+  }
+  const p2 = await ruta(21, 14); await sida.mouse.click(p2[0], p2[1]); await sida.waitForTimeout(300);
   logg.push('efter sätt in: ' + await steg());
   await bild('6-djur');
   await tryck(...await mitt('ljudtorn')); logg.push('efter Lockrop: ' + await steg());
   await bild('7-ljudtorn');
+  // Ljudtornet: bygg-knappen, rutan guiden pekar på, familjen, fyra toner och Skicka
+  if (await steg() === 'torn') {
+    await tryck(...await mitt('byggTorn')); logg.push('efter Bygg tornet: ' + await steg() + ', verktyg ' + await sida.evaluate(() => window.__pz.verktyg.typ));
+    await bild('8-tornplats');
+    const tp = await sida.evaluate(() => window.__pz.G.tornPlats());
+    const q = await ruta(tp[0], tp[1]); await sida.mouse.click(q[0], q[1]); await sida.waitForTimeout(400);
+    logg.push('efter placering ' + tp + ': ' + await steg() + ', torn ' + await sida.evaluate(() => window.__pz.save.obj.filter((o) => o.typ === 'ljudtorn').length));
+    await bild('9-oppna');
+    if (!(await sida.evaluate(() => window.__pz.G.menus.oppen))) await tryck(...await mitt('ljudtorn'));
+    await bild('10-fam');
+    await tryck(...await mitt('fam_hov')); logg.push('efter Hovdjur: ' + await steg());
+    const t0 = await mitt('tangent0'); const tw0 = await sida.evaluate(() => window.__pz.L.tangent0[2]);
+    for (let i = 0; i < 4; i++) await tryck(t0[0] + i * (tw0 + 3), t0[1]);
+    logg.push('efter toner: ' + await steg()); await bild('11-toner');
+    await tryck(...await mitt('skicka')); await sida.waitForTimeout(600);
+    logg.push('efter Skicka: ' + await steg() + ', meny ' + await sida.evaluate(() => window.__pz.G.menus.oppen) + ', väntar ' + await sida.evaluate(() => window.__pz.save.vantar.map((d) => d.art).join(',')));
+    await bild('12-nyart');
+  }
+  logg.push('i hägnet ' + await sida.evaluate(() => window.__pz.save.inh.map((e) => e.djur.map((d) => d.art).join('+')).join(' | ')));
   logg.push('mynt ' + await sida.evaluate(() => window.__pz.save.kr) + ', inh ' + await sida.evaluate(() => window.__pz.save.inh.length) + ', djur ' + await sida.evaluate(() => window.__pz.rt.djur.length));
   console.log(logg.join('\n'));
 }

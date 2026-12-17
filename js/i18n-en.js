@@ -333,4 +333,12 @@ export const EN = {
   "Service": "Services",
   "guld": "gold",
   "ungar": "babies",
+  "En kanin till! Tryck på inhägnaden igen, så får den sällskap.": "One more rabbit! Tap the enclosure again so it gets company.",
+  "Lockropen spelas från Ljudtornet. Tryck på Bygg Ljudtornet.": "Calls are played from the Sound Tower. Tap Build Sound Tower.",
+  "Tryck på gräset bredvid gången, där pilen pekar. Där ska tornet stå.": "Tap the grass next to the path, where the arrow points. That's where the tower goes.",
+  "Ljudtornet kostar 800 mynt. Besökarna betalar inträde – vänta en stund.": "The Sound Tower costs 800 coins. Visitors pay to get in – wait a little.",
+  "Tryck på Lockrop för att öppna Ljudtornet.": "Tap Calls to open the Sound Tower.",
+  "Välj Hovdjuren. Där väntar en djurart du inte har än.": "Pick Hoofed Animals. A species you don't have yet is waiting there.",
+  "Tryck på fyra toner. Varje familj lyssnar efter sitt eget rop.": "Tap four notes. Each family listens for its own call.",
+  "Bra! Tryck på Skicka ropet och se vem som kommer.": "Great! Tap Send the call and see who comes.",
 };
