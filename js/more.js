@@ -2,6 +2,8 @@
 // fungerar utan nät). Länken har kampanjkod, så att App Store Connect visar hur många som kom härifrån.
 // Listan uppdateras med tools/flerspel.py när en ny app går live (kan gå ut som självuppdatering).
 export const MORE = [
+  // Dino Zoo Tycoon står först: det andra djurparksspelet (Dino Zoos rapport 2, r2p8, 21 dec; Dino Zoo visar Pixel Zoo först)
+  { id: '6846571814', en: 'Dino Zoo Tycoon', sv: 'Dino Zoo Tycoon' },
   { id: '6818844405', en: 'Pixelcity', sv: 'Pixelcity' },
   { id: '6839119728', en: 'Smartphone Empire', sv: 'Smartphone Empire' },
   { id: '6844266864', en: 'Add & Conquer', sv: 'Add & Conquer' },
@@ -22,6 +24,7 @@ export const moreUrl = (id) => `https://apps.apple.com/app/id${id}?pt=129555837&
 // (direkt från App Store, bara spel som är ute, utan appen själv). MORE ovan används bara som reserv utan nät.
 import { LANG } from './i18n.js';
 const BUNDLE = 'io.eightbitcat.pixelzoo';
+const FORST = (a) => a.bundle === 'io.eightbitcat.dinotycoon' || a.id === '6846571814';
 const reserv = () => MORE.filter((m) => !m.only || m.only === LANG)
   .map((m) => ({ id: m.id, bundle: '', namn: m[LANG] || m.en, ikon: `img/more/${m.id}.jpg`, url: moreUrl(m.id) }));
 export const fler = { lista: null, laddar: false, ikoner: {} };
@@ -39,7 +42,7 @@ export function laddaFler() {
   fler.laddar = true;
   const f = window.flerspel8;
   const p = f ? f.hamta({ app: 'pixel-zoo', bundle: BUNDLE, reserv: reserv() }) : Promise.resolve(reserv());
-  p.then((l) => { fler.lista = (l && l.length ? l : reserv()).filter((a) => a.bundle !== BUNDLE); })
+  p.then((l) => { fler.lista = (l && l.length ? l : reserv()).filter((a) => a.bundle !== BUNDLE).sort((a, b) => FORST(b) - FORST(a)); })
     .catch(() => { fler.lista = reserv(); })
     .finally(() => { fler.laddar = false; fler.lista.forEach(ikon); });
 }
