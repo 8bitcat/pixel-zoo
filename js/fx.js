@@ -2,7 +2,7 @@
 // till rutan «väntar». Allt ritas i skärmpixlar med parkens skala (cam.z), så bildpunkterna är lika stora som i
 // parken. En effekt med vanta: true står still medan en ruta är öppen, så spelaren ser den när parken syns igen.
 import { ui, C, text } from './ui.js';
-import { spr } from './gfx.js';
+import { spr, egen, blit, gangRuta } from './gfx.js';
 import { save } from './state.js';
 import { rt, T, GRIND } from './sim.js';
 import { BYGG, ZONER } from './data.js';
@@ -33,8 +33,10 @@ const DAMM = 0.6, RIV = 0.5, MYNT = 0.75;
 export const iLuften = () => { let n = 0; for (const f of fx) if (f.typ === 'mynt') n += f.kr; return n; };
 // en pixlad rund puff i världskoordinater
 function puff(g, x, y, rad, farg) {
-  g.fillStyle = farg;
-  for (let dy = -rad; dy <= rad; dy++) { const w = Math.round(Math.sqrt(rad * rad - dy * dy)); g.fillRect(Math.round(x) - w, Math.round(y) + dy, w * 2, 1); }
+  const rund = (cx, cy, r, c) => { g.fillStyle = c; for (let dy = -r; dy <= r; dy++) { const w = Math.round(Math.sqrt(r * r - dy * dy)); if (w) g.fillRect(cx - w, cy + dy, w * 2, 1); } };
+  const X = Math.round(x), Y = Math.round(y);
+  rund(X, Y, rad, farg);
+  if (rad > 2) { rund(X, Y + 1, rad - 1, 'rgba(120,72,56,.18)'); rund(X - 1, Y - 1, rad - 2, 'rgba(255,250,236,.45)'); }
 }
 
 const VAG = 1.8, GA = 1.8, FLYG = 0.6, PLUS = 0.8;
@@ -57,9 +59,8 @@ function vimplar(g, cam) {
   g.save(); g.setTransform(cam.z, 0, 0, cam.z, -cam.x * cam.z, -cam.y * cam.z);
   for (const [e, z] of rt.zon.av) {
     const x = e.x * T + 3, y = e.y * T - 2, f = ZONER[z].farg, v = Math.floor(rt.fxT * 3 + e.x) % 2;
-    g.fillStyle = '#2a1c1e'; g.fillRect(x - 1, y - 13, 3, 14); g.fillRect(x + 1, y - 14, 8, 7);
-    g.fillStyle = '#c98e52'; g.fillRect(x, y - 12, 1, 12);
-    g.fillStyle = f[0]; g.fillRect(x + 1, y - 13, 6 + v, 2); g.fillStyle = f[1]; g.fillRect(x + 1, y - 11, 5 + v, 3);
+    const s = egen('vimpel:' + z + v, 13, 18, (P) => { const L = parseInt(f[0].slice(1), 16), D = parseInt(f[1].slice(1), 16); P.rect(1, 2, 2, 15, 0xa46a3a); P.rect(1, 2, 1, 15, 0xe0ac70); P.rect(1, 1, 2, 1, 0xf6d050); for (let i = 0; i < 9; i++) { const k = (i + v * 3) % 6 < 3 ? 0 : 1; for (let j = 0; j < 7; j++) if (i < 7 || (j !== 3 && !(i === 8 && (j === 2 || j === 4)))) P.px(3 + i, 2 + j + (i > 2 ? k : 0), j < 3 ? L : D); } }, true);
+    blit(g, s, x - 2, y - 16);
   }
   g.restore();
 }
@@ -127,7 +128,7 @@ export function ritaFx(g, cam, dt, lager, paus, L) {
       varld();
       const b = BYGG[f.o.typ], s = spr('bygg', f.o.typ, 0), u = f.t / RIV, bot = (f.o.y + b.th) * T;
       const h = Math.max(1, Math.round(s.h * (1 - u * u))), skak = Math.round(Math.sin(f.t * 60) * 1.5);
-      g.drawImage(s.c, 0, s.h - h, s.w, h, f.o.x * T + skak, bot - h, s.w, h);
+      g.drawImage(s.c, 0, s.h - h, s.w, h, f.o.x * T + ((b.tw * T - s.w) >> 1) + skak, bot - h, s.w, h);
       g.setTransform(1, 0, 0, 1, 0, 0);
     } else if (f.typ === 'vag') {
       const o = tornet();
@@ -144,7 +145,7 @@ export function ritaFx(g, cam, dt, lager, paus, L) {
     } else if (f.typ === 'in') {
       // djuret går upp från grinden, hoppar sedan i en båge till knappen «N djur väntar»
       if (f.t > GA + FLYG + PLUS) { fx.splice(i, 1); continue; }
-      const z = cam.z, s = spr('djur', f.art, 2 + (Math.floor(f.t * 8) % 2));
+      const z = cam.z, s = spr('djur', f.art, gangRuta(f.t * 10));
       const gx = (GRIND.x + 1) * T + T / 2, gy = (GRIND.y + 1) * T + 4;
       const uG = Math.min(1, f.t / GA), wx = gx, wy = gy - uG * T * 4;
       const sx0 = (wx - cam.x) * z, sy0 = (wy - cam.y) * z;

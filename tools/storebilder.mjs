@@ -2,6 +2,7 @@
 // Bygger en färdig park (samma kod som spelet, via modulerna), tar sex bilder per enhet och språk och sparar dem i
 // app/store/skarmbilder/<spelspråk>/<enhet>-N.png i exakt Apples mått. --iap tar också granskningsbilden för köpen
 // (butiken, 1242×2208 JPEG) i app/store/iap/granskning.jpg. Ladda upp: node app/tools/asc-app.mjs bilder
+import { stang } from './stang.mjs';
 import fs from 'fs';
 import path from 'path';
 import { chromium } from 'playwright';
@@ -54,7 +55,7 @@ for (const lang of SPRAK) {
     await kamera(19 * 16, 18 * 16); await meny('djurbok'); await bild();
     if (!PPO) { await kamera(24 * 16, 20 * 16); await meny('klackeri'); await bild(); }
     console.log(`${lang} ${enhet}: ${n} bilder${fel.length ? ' – FEL: ' + fel.slice(0, 3).join(' | ') : ''}`);
-    await ctx.close();
+    ctx.close().catch(() => {});   // utan att vänta: stängningen hänger
   }
 }
 
@@ -70,6 +71,5 @@ if (arg.includes('--iap')) {
   fs.mkdirSync(path.join(ROT, 'iap'), { recursive: true });
   await sida.screenshot({ path: path.join(ROT, 'iap', 'granskning.jpg'), type: 'jpeg', quality: 92 });
   console.log('granskningsbild: app/store/iap/granskning.jpg');
-  await ctx.close();
 }
-await br.close(); srv.close();
+await stang(br, srv);

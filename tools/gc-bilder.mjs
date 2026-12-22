@@ -3,6 +3,7 @@
 // bildpunkter och förstoras ×16 utan utjämning. Kopierat från Dino Zoo Tycoon 1.1 (tools/gc-bilder.mjs).
 //   node tools/gc-bilder.mjs  → app/store/gamecenter/<id>.png + alla.png (översikt)
 // Laddas upp till varje språk med node app/tools/asc-gamecenter.mjs skapa / bilder.
+import { stang } from './stang.mjs';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
@@ -138,4 +139,4 @@ try {
     console.log('✓ alla.png (översikt)');
   }
   if (fel.length) console.log('KONSOLFEL:\n' + fel.join('\n'));
-} finally { await browser.close(); srv.close?.(); process.exit(0); }
+} finally { await stang(browser, srv); }

@@ -1,13 +1,14 @@
 // Röktest: node tools/prov.mjs [namn] [--bred] [--lang=xx] [--steg]
 // Startar servern, öppnar spelet som en iPhone (390×844, dpr 3), samlar konsolfel och tar bilder i shots/.
 // --steg spelar guiden: Gång, dra gång, Inhägnad, Äng, dra rektangel, sätt in kaninerna, Lockrop.
+import { stang } from './stang.mjs';
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 
 const arg = process.argv.slice(2);
 const namn = arg.find((a) => !a.startsWith('--')) || 'prov';
 const bred = arg.includes('--bred'), lang = (arg.find((a) => a.startsWith('--lang=')) || '').slice(7);
-const PORT = 8986;
+const PORT = 9000 + Math.floor(Math.random() * 900);   // egen port, så att flera prov kan köras samtidigt
 const srv = await startServer(PORT);
 const br = await chromium.launch();
 const vp = bred ? { width: 1280, height: 800 } : { width: 390, height: 844 };
@@ -617,4 +618,4 @@ if (arg.includes('--menyer')) {
   await sida.evaluate(() => window.__pz.G.menus.visa('niva', 3)); await sida.waitForTimeout(300); await bild('m-niva');
 }
 console.log(fel.length ? 'FEL:\n' + [...new Set(fel)].slice(0, 30).join('\n') : 'inga fel');
-await br.close(); srv.close();
+await stang(br, srv);

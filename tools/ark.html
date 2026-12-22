@@ -13,7 +13,7 @@ for (const m of mods) {
   const mod = await import(`../js/art/${m}.js`);
   for (const [ek, ex] of Object.entries(mod)) {
     if (!ex || typeof ex !== 'object') continue;
-    for (const [id, d] of Object.entries(ex)) {
+    for (const [id, d] of Object.entries(ex)) { if (q.get('id') && !q.get('id').split(',').includes(id)) continue;
       if (!d || typeof d.rita !== 'function') continue;
       const n = d.ram || 1, bilder = [];
       for (let f = 0; f < n; f++) {

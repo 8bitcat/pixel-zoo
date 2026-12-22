@@ -1,5 +1,6 @@
 // Prov (Dino Zoos rapport 2, r2p8): «Fler spel» visar Dino Zoo Tycoon först, både med listan från servern och med
 // reservlistan utan nät.   node tools/flerspel-prov.mjs
+import { stang } from './stang.mjs';
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 const PORT = 9700 + Math.floor(Math.random() * 90);
@@ -23,4 +24,4 @@ if (a !== 'Dino Zoo Tycoon') fel.push('med nät först: ' + a);
 if (c !== 'Dino Zoo Tycoon') fel.push('utan nät först: ' + c);
 console.log(errs.length ? 'SIDFEL ' + [...new Set(errs)].join(' | ') : 'inga sidfel');
 console.log(fel.length ? '✗ ' + fel.join(' · ') : '✓ Dino Zoo står först i Fler spel');
-await b.close(); srv.close(); process.exit(fel.length || errs.length ? 1 : 0);
+await stang(b, srv, fel.length || errs.length ? 1 : 0);

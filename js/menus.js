@@ -2,7 +2,7 @@
 // uppdragen, nivåbanan, dagens gåva, butiken, menyn, inställningar, vänner, Fler spel och belöningsrutorna.
 // Allt ritas i zooets eget formspråk (pergament, träband, lövknappar) och nås med högst två tryck.
 import { ui, C, text, tw, button, iconButton, nine, panel, bar, icon, fit, para, paraH, dim, fmtTid, prick, lineH } from './ui.js';
-import { spr, blit, A } from './gfx.js';
+import { spr, egen, blit, A, gangRuta } from './gfx.js';
 import { save, persist, resetSave } from './state.js';
 import { rt, kapacitet, trivsel, klackeri, klackPl, klack, laggAgg, nyttDjur, anstall, sagUpp, LON, skotareBehov, inkomstPerMin, riv, kanSatta, geXp } from './sim.js';
 import { ZONER, zonFor } from './data.js';
@@ -34,13 +34,15 @@ const close = () => {
   M.oppen = null; M.arg = null; G.guideDone?.('stang');
 };
 // en matbit i 2×: grönt blad (växtätare), köttbit eller fisk, med kontur
+const MATBIT = {
+  vaxt: ['.........dd.', '.....lllldd.', '...lllllgd..', '..llllgldg..', '.lllglldggg.', '.llglddgggg.', '.lglldggggd.', '.gllddggggd.', '.gddggggdd..', 'ddggggddd...', 'd.dddd......'],
+  kott: ['.........ww.', '........wwww', '...lllr..www', '..llrrrrww..', '.lrrRRrrrw..', '.lrRppRrrd..', '.rrRppRrrd..', '.rrrRRrrdd..', '..rrrrrdd...', '...ddddd....'],
+  fisk: ['....bbbb....', '..lbbbbbb..b', '.lllbbbbbbbb', 'lwilbBbbbbbb', 'lillbBbbbbB.', '.sllbbbbbbBB', '..sssssss..B', '....ssss....'],
+};
+const MATFARG = { vaxt: { l: 0xb4e060, g: 0x74b444, d: 0x3c7c34 }, kott: { w: 0xfff2e0, l: 0xf4907c, r: 0xd4504c, R: 0xf0b0a0, p: 0xfff2e0, d: 0x943048 }, fisk: { b: 0x5490d8, B: 0x3464a8, l: 0x9cccf8, w: 0xffffff, i: 0x2a1c1e, s: 0xdcecf4 } };
 function matbit(g, mat, x, y) {
-  const F = mat === 'kott' ? ['#8c2636', '#c23e3a', '#ff9a84'] : mat === 'fisk' ? ['#284a88', '#5a90dc', '#b8d8ff'] : ['#386c2e', '#67a63e', '#a8d65a'];
-  const R = mat === 'fisk' ? [[1, 1, 5, 2], [6, 0, 2, 4], [0, 1, 1, 2]] : mat === 'kott' ? [[1, 0, 5, 4], [0, 1, 7, 2]] : [[2, 0, 3, 1], [1, 1, 5, 2], [2, 3, 3, 1], [3, 4, 1, 1]];
-  g.fillStyle = '#2a1c1e'; for (const [a, b, c, d] of R) g.fillRect(x + a * 2 - 1, y + b * 2 - 1, c * 2 + 2, d * 2 + 2);
-  g.fillStyle = F[1]; for (const [a, b, c, d] of R) g.fillRect(x + a * 2, y + b * 2, c * 2, d * 2);
-  g.fillStyle = F[2]; g.fillRect(x + R[1][0] * 2, y + R[1][1] * 2, 4, 2);
-  g.fillStyle = F[0]; g.fillRect(x + R[1][0] * 2 + R[1][2] * 2 - 4, y + (R[1][1] + R[1][3]) * 2 - 2, 4, 2);
+  const k = MATBIT[mat] ? mat : 'vaxt', R = MATBIT[k], s = egen('mat:' + k, 14, 13, (P) => { R.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = MATFARG[k][r[i]]; if (c != null) P.px(i + 1, j + 1, c); } }); }, true);
+  blit(g, s, x, y - 1);
 }
 const SHOW_VILA = 15 * 60000;
 const HAVSSHOW = ['pingvin', 'sal', 'sjolejon', 'delfin'];   // matningsshowen: en gång per kvart och hägn
@@ -168,7 +170,7 @@ function aggKlacks(g, art, cx, y, t0) {
   const u = Math.min(1, (t0 - 0.75) / 0.4), lyft = Math.round(u * 12), sida = Math.round(u * 14);
   const delY = Math.round(h * 0.45);
   g.save(); g.beginPath(); g.rect(x - 8, y - h - 16, w + 32, delY + 16); g.clip(); g.drawImage(s.c, x + sida, y - h - lyft, w, h); g.restore();
-  const d = spr('djur', art, 2 + (Math.floor(t0 * 8) % 2)), hopp = Math.round(Math.sin(Math.min(1, u * 1.2) * Math.PI) * 10);
+  const d = spr('djur', art, gangRuta(t0 * 10)), hopp = Math.round(Math.sin(Math.min(1, u * 1.2) * Math.PI) * 10);
   blit(g, d, Math.round(cx - d.w / 2), y - d.h - Math.round(u * 4) - hopp);
   g.save(); g.beginPath(); g.rect(x - 2, y - h + delY, w + 4, h - delY); g.clip(); g.drawImage(s.c, x, y - h, w, h); g.restore();
 }
