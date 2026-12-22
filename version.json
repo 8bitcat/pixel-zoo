@@ -1,6 +1,6 @@
 {
-  "version": "1.0.31",
-  "title": "Ny grafik i hela parken",
-  "zip": "app-paket/pixelzoo-1.0.31.zip",
-  "sha256": "34146dac44b68bd9e005d6c6899cfc9df24dbb3d6253c6b265a997dfcd66a377"
+  "version": "1.0.32",
+  "title": "Ny grafik och läsbara etiketter",
+  "zip": "app-paket/pixelzoo-1.0.32.zip",
+  "sha256": "ec374544489489788750e19dfec39951f562cf801621909756c3b48624ad0a1c"
 }
