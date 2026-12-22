@@ -6,7 +6,8 @@
 //   node app/tools/asc-iap.mjs lista            vad som finns: produkter, språk, pris, länder, bild
 //   node app/tools/asc-iap.mjs allt             skapa det som saknas: produkter, språk, pris, länder, bild, Review Notes
 //   node app/tools/asc-iap.mjs bild <fil> [del av produkt-id]   byt/lägg granskningsbild (JPEG 1242×2208)
-//   node app/tools/asc-iap.mjs not "<text>"     Review Notes på alla köp (ersätter)
+//   node app/tools/asc-iap.mjs not "<text>" [del av produkt-id]   Review Notes på alla (eller ett) köp (ersätter)
+//   node app/tools/asc-iap.mjs skicka <del av produkt-id> [--torr]   skicka ett READY_TO_SUBMIT-köp ensamt till granskning
 //   node app/tools/asc-iap.mjs versioner        köpens versioner och läge
 import fs from 'fs';
 import crypto from 'crypto';
@@ -132,10 +133,39 @@ if (cmd === 'bild') {
     console.log(iap.attributes.productId, await laddaUppBild(iap.id, fil));
   }
 }
+// Skickar köp som står READY_TO_SUBMIT till granskning ENSAMMA (utan appversion): en reviewSubmission med en
+// reviewSubmissionItem per inAppPurchaseVersion. Går när appen redan har ett godkänt köp av samma typ och koden för
+// köpet finns i den släppta versionen eller självuppdateringen (dekorpaketet 22 dec: koden kom med OTA 1.0.29).
+//   node app/tools/asc-iap.mjs skicka <del av produkt-id> [--torr]
+if (cmd === 'skicka') {
+  const filt = process.argv[3], torr = process.argv.includes('--torr');
+  if (!filt || filt.startsWith('--')) throw new Error('ange köpet: node app/tools/asc-iap.mjs skicka <del av produkt-id> [--torr]');
+  const valda = (await befintliga()).filter((x) => x.attributes.productId.includes(filt) && x.attributes.state === 'READY_TO_SUBMIT');
+  if (!valda.length) { console.log(`- inget köp som matchar «${filt}» står READY_TO_SUBMIT`); process.exit(0); }
+  const rader = [];
+  for (const iap of valda) {
+    const s = await status(iap);
+    console.log(s, '\n  Review Notes:', iap.attributes.reviewNote || '(saknas)');
+    if (s.lander.includes('MED KINA')) throw new Error(`${s.sku} är tillgängligt i Kina – stäng av CHN först`);
+    if (s.bild !== 'COMPLETE') throw new Error(`${s.sku} saknar färdig granskningsbild`);
+    const iv = (await alla(`/v2/inAppPurchases/${iap.id}/versions?limit=20`)).find((x) => ['PREPARE_FOR_SUBMISSION', 'READY_TO_SUBMIT', 'REJECTED', 'DEVELOPER_REJECTED'].includes(x.attributes.state));
+    if (!iv) throw new Error(`${s.sku}: ingen version att skicka`);
+    rader.push({ iap, iv });
+  }
+  if (torr) { console.log(`(torrkörning) skulle skicka: ${rader.map((r) => r.iap.attributes.productId).join(', ')}`); process.exit(0); }
+  const rs = (await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } })).data;
+  console.log(`✓ nytt inskick ${rs.id}`);
+  for (const { iap, iv } of rader) {
+    await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: rs.id } }, inAppPurchaseVersion: { data: { type: 'inAppPurchaseVersions', id: iv.id } } } } });
+    console.log(`✓ köp i inskicket: ${iap.attributes.productId}`);
+  }
+  await call('PATCH', `/v1/reviewSubmissions/${rs.id}`, { data: { type: 'reviewSubmissions', id: rs.id, attributes: { submitted: true } } });
+  console.log(`✓ inskickat till App Review: ${rs.id}`);
+}
 if (cmd === 'not') {
   const text = process.argv[3];
-  if (!text) throw new Error('ange texten: node app/tools/asc-iap.mjs not "…"');
-  for (const iap of await befintliga()) {
+  if (!text) throw new Error('ange texten: node app/tools/asc-iap.mjs not "…" [del av produkt-id]');
+  for (const iap of (await befintliga()).filter((x) => x.attributes.productId.includes(process.argv[4] || ''))) {
     await call('PATCH', `/v2/inAppPurchases/${iap.id}`, { data: { type: 'inAppPurchases', id: iap.id, attributes: { reviewNote: text } } });
     console.log(`✓ Review Notes: ${iap.attributes.productId}`);
   }

@@ -1,4 +1,4 @@
-# Pixel Zoo – överlämning (17 dec 2026, avslutad – väntar bara på Apple)
+# Pixel Zoo – överlämning (22 dec 2026 – dekorpaketet inskickat ensamt, väntar på Apple)
 
 Pixel Zoo är en djurpark i pixelstil. Spelaren bygger gångar och inhägnader och lockar djur med ljudrop från
 Ljudtornet. Fåglar och kräldjur kläcks i Kläckeriet. App: io.eightbitcat.pixelzoo, ASC-id 6847596953.
@@ -22,8 +22,11 @@ Repot är D:\GamesProjects\pixel-zoo (junction till C:\GamesProjects\pixel-zoo) 
 1. **Apples besked om 1.1:** `node app/tools/asc-app.mjs inskick`. Vid avslag: läs mejlet och APPLE-FEL.md och rätta.
 2. **PPO-testet «Parken full av djur först»** (50 %, variant «Full park först») är inskickat för sig (074bdd8a). När det är
    godkänt: `node app/tools/asc-ppo.mjs starta`.
-3. **Dekorpaketet** (IAP `dekorpaket`, $1.99) står READY_TO_SUBMIT. Det följer med nästa appversion (1.2), eftersom
-   `asc-app.mjs skicka` tar med köp som är READY_TO_SUBMIT. Spelet visar paketet först när App Store ger ett pris.
+3. **Dekorpaketet** (IAP `dekorpaket`, $1.99) är **inskickat ensamt 22 dec** (reviewSubmission 5fce0acb, WAITING_FOR_REVIEW).
+   Koden kom med OTA 1.0.29; 1.1-binären byggdes före den, så granskaren måste starta om appen en gång – det står i
+   köpets Review Notes. Kolla beskedet: `node app/tools/asc-app.mjs inskick`. Godkänt: inget mer att göra, spelet visar
+   paketet så fort App Store ger priset. Avvisat: läs mejlet; troligast «hittar inte köpet» → bygg 1.2 med koden inbyggd
+   och skicka köpet med versionen (`asc-app.mjs skicka` tar med det). Ett köp i granskning hindrar inte självuppdatering.
 4. **p9 Zoopasset** väntar på dag 7-data (runt 30 dec), se BESLUT.md.
 5. **Apple Search Ads** bara med Carls ja (ny kostnad).
 6. Efter varje nytt bygge: `node app/tools/asc-testflight.mjs --bundle io.eightbitcat.pixelzoo` tills bygget står som
@@ -69,7 +72,7 @@ Repot är D:\GamesProjects\pixel-zoo (junction till C:\GamesProjects\pixel-zoo) 
 - **1.1 godkänd:** kolla att Game Center och Vinterzoo-händelsen syns i App Store. Starta PPO om den också är godkänd.
 - **1.1 avvisad:** läs Apples besked (`asc-app.mjs inskick`) och APPLE-FEL.md, rätta och skicka in igen.
 - **PPO 074bdd8a godkänd:** `node app/tools/asc-ppo.mjs starta`.
-- **Nästa appversion 1.2:** dekorpaketet följer med automatiskt i `asc-app.mjs skicka`.
+- **Dekorpaketet (5fce0acb):** se punkt 3 under Att göra.
 - **Runt 30 dec:** läs dag 7-siffrorna och ta beslut om p9 Zoopasset.
 - Öppna frågor: inga till Carl. Apple Search Ads kräver hans ja om det blir aktuellt.
 
