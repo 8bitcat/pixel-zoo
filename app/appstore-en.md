@@ -49,13 +49,11 @@ Made by 8bitcat.
 
 **What's New**
 ```
-New in 1.1:
-• Game Center: achievements for species and levels, and leaderboards for park rating, species and visitors.
-• Visit your friends' zoos and like them – you both get coins.
-• Attractions: carousel, petting zoo and a zoo train that drives along your paths.
-• The Sea: sea lion, dolphin, aquarium and a penguin show.
-• Zones: savanna, arctic and jungle animals side by side give extra stars.
-• Feeding show, daily animal trail, winter zoo and golden statues for full families.
+New in 1.2:
+• All-new graphics across the whole park: animals, enclosures, buildings, visitors and menus are redrawn.
+• Animals walk, eat and sleep with smoother movements.
+• New app icon and start screen.
+• Menu text is easier to read on small phones.
 ```
 
 **Keywords**

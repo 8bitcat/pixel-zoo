@@ -49,13 +49,11 @@ Gemaakt door 8bitcat.
 
 **What's New**
 ```
-Nieuw in 1.1:
-• Game Center: prestaties voor soorten en niveaus, en ranglijsten voor parkbeoordeling, soorten en bezoekers.
-• Bezoek de dierentuinen van je vrienden en like ze – jullie krijgen allebei munten.
-• Attracties: draaimolen, kinderboerderij en een dierentuintrein die over je paden rijdt.
-• De zee: zeeleeuw, dolfijn, aquarium en een pinguïnshow.
-• Zones: savanne-, poolgebied- en jungledieren naast elkaar geven extra sterren.
-• Voedershow, dagelijks dierenspoor, winterdierentuin en gouden beelden voor complete families.
+Nieuw in 1.2:
+• Helemaal nieuwe graphics in het hele park: dieren, verblijven, gebouwen, bezoekers en menu’s zijn opnieuw getekend.
+• De dieren lopen, eten en slapen met vloeiendere bewegingen.
+• Nieuw appsymbool en nieuw startscherm.
+• Menuteksten zijn beter leesbaar op kleine telefoons.
 ```
 
 **Keywords**

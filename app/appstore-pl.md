@@ -49,13 +49,11 @@ Stworzone przez 8bitcat.
 
 **What's New**
 ```
-Nowości w 1.1:
-• Game Center: osiągnięcia za gatunki i poziomy oraz rankingi oceny parku, gatunków i gości.
-• Odwiedzaj zoo znajomych i lajkuj je – oboje dostajecie monety.
-• Atrakcje: karuzela, mini zoo i kolejka jeżdżąca po twoich ścieżkach.
-• Morze: lew morski, delfin, akwarium i pokaz pingwinów.
-• Strefy: zwierzęta z sawanny, Arktyki i dżungli obok siebie dają dodatkowe gwiazdki.
-• Pokaz karmienia, codzienny trop zwierząt, zimowe zoo i złote posągi za całe rodziny.
+Nowości w 1.2:
+• Zupełnie nowa grafika w całym parku: zwierzęta, wybiegi, budynki, goście i menu narysowane od nowa.
+• Zwierzęta chodzą, jedzą i śpią płynniejszymi ruchami.
+• Nowa ikona i nowy ekran startowy.
+• Teksty w menu są czytelniejsze na małych telefonach.
 ```
 
 **Keywords**

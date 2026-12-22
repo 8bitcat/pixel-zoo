@@ -23,7 +23,7 @@ const PPO = arg.includes('--ppo');
 const PORT = 9100 + Math.floor(Math.random() * 800);   // ledig port även om en tidigare körning hänger kvar
 const ROT = path.resolve('app/store');
 const srv = await startServer(PORT);
-const br = await chromium.launch();
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 
 for (const lang of SPRAK) {
   for (const enhet of BARA) {
@@ -37,7 +37,7 @@ for (const lang of SPRAK) {
     const r = await byggPark(sida, false, PPO);
     if (r !== 'ok') console.log(`  (${lang} ${enhet}: ${r})`);
     await sida.evaluate(() => window.__pz.G.goto('spel'));
-    await sida.waitForTimeout(600);
+    await sida.waitForTimeout(4500);   // byggdammet lägger sig
     const mapp = path.join(ROT, PPO ? 'ppo' : 'skarmbilder', lang); fs.mkdirSync(mapp, { recursive: true });
     // kameran: världspunkt (wx, wy) i mitten, zoom z = S × f
     const kamera = (wx, wy, f = 1) => sida.evaluate(([wx, wy, f]) => {

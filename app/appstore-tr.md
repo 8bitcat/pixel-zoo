@@ -49,13 +49,11 @@ Hesap gerekmez. 15 dilde oynanabilir.
 
 **What's New**
 ```
-1.1'de yeni:
-• Game Center: türler ve seviyeler için başarımlar; park puanı, türler ve ziyaretçiler için sıralamalar.
-• Arkadaşlarının hayvanat bahçelerini ziyaret et ve beğen – ikiniz de jeton kazanırsınız.
-• Eğlenceler: atlıkarınca, sevme bahçesi ve yollarında giden bir hayvanat treni.
-• Deniz: deniz aslanı, yunus, akvaryum ve penguen gösterisi.
-• Bölgeler: savan, kutup ve orman hayvanları yan yana ekstra yıldız verir.
-• Besleme gösterisi, günün hayvan izi, kış hayvanat bahçesi ve tam aileler için altın heykeller.
+1.2 sürümündeki yenilikler:
+• Tüm parkta yepyeni grafikler: hayvanlar, alanlar, binalar, ziyaretçiler ve menüler yeniden çizildi.
+• Hayvanlar daha akıcı hareketlerle yürüyor, yiyor ve uyuyor.
+• Yeni uygulama simgesi ve yeni başlangıç ekranı.
+• Menü yazıları küçük telefonlarda daha kolay okunuyor.
 ```
 
 **Keywords**

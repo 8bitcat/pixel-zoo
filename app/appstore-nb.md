@@ -49,13 +49,11 @@ Laget av 8bitcat.
 
 **What's New**
 ```
-Nytt i 1.1:
-• Game Center: prestasjoner for arter og nivåer, og topplister for parkens vurdering, arter og besøkende.
-• Besøk vennenes dyrehager og lik dem – dere får mynter begge to.
-• Attraksjoner: karusell, klappegård og et dyrehagetog som kjører på stiene dine.
-• Havet: sjøløve, delfin, akvarium og pingvinshow.
-• Soner: savanne-, arktis- og jungeldyr ved siden av hverandre gir ekstra stjerner.
-• Fôringsshow, dagens dyrespor, vinterdyrehage og gullstatuer for hele familier.
+Nytt i 1.2:
+• Helt ny grafikk i hele parken: dyr, innhegninger, bygninger, besøkende og menyer er tegnet på nytt.
+• Dyrene går, spiser og sover med mykere bevegelser.
+• Nytt appikon og ny startskjerm.
+• Tekstene i menyene er lettere å lese på små telefoner.
 ```
 
 **Keywords**
