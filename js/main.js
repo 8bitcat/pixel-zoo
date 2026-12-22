@@ -205,9 +205,9 @@ window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 // ---------- startskärmen ----------
 let startT = 0;
 function ritaStart(g, dt) {
-  startT += dt;
+  startT += dt; rt.popObj?.clear(); rt.popInh?.clear();   // byggeffekterna hör till spelet: här står allt på plats
   cam.x += dt * 6; if (cam.x > 40 * T - cam.vw + 30) cam.x = -30;
-  ritaVarld(g, cam, cam.z, {});
+  ritaVarld(g, { ...cam, x: Math.round(cam.x * cam.z) / cam.z, y: Math.round(cam.y * cam.z) / cam.z }, cam.z, {});   // hela skärmpixlar: annars syns skarvar
   g.setTransform(ui.S, 0, 0, ui.S, 0, ui.OY);
   dim(g, 0.25);
   const cx = ui.W >> 1;

@@ -1,5 +1,14 @@
 # Grafikkontraktet för Pixel Zoo (ritas i kod, Drömgården-stilen)
 
+> **Omritningen 22 dec 2026 gäller före texten nedan där de skiljer sig:**
+> - Volymer ritas med formmotorn `js/art/form.js` (`Form`, `ramp`): ett ljus uppifrån vänster, 5 toner per material.
+> - Djuren ligger i `djur1.js` och `djur2.js` (ram 8: 0 står, 1 blinkar, 2/6/3/7 går, 4 äter, 5 sover) med hjälp av
+>   `djurkit.js`. Naturen (träd, buskar, is) ligger i `natur.js`, marken i `mark.js`, husen i `byggen.js`.
+> - Ett motiv får vara bredare än `tw × 16`; renderaren centrerar det över fotavtrycket.
+> - Folket är 18 × 25, fötterna på rad 23.
+> - Provarket är `node tools/ark.mjs <modul> [skala] [id,id]` (utan webbläsare). Skärmbilder av hela spelet:
+>   `node tools/omritning.mjs efter [scen,…]` (`MATT=375x667`, `SPRAK=de`).
+
 Läs först `D:\GamesProjects\grafikstilar\dromgarden\README.md` och titta på bilderna i
 `D:\GamesProjects\grafikstilar\dromgarden\bilder\` (särskilt `4-djur.png`, `6-byggnader.png`, `3-figurer.png`, `8-ui.png`).
 Allt ritas med `window.ARK` från `js/kit.js` (palett `ARK.PAL`, `ARK.Pix`, `ARK.mix`, `ARK.mul`, `ARK.hash`).

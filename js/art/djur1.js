@@ -103,7 +103,7 @@ const flamingo = djur(20, 28, (F, f, G) => {
 });
 
 // ---------- zebra ----------
-const ZE = { v: ramp(0xf4ecdc, 5, { dark: 0.4 }), s: ramp(0x44343a, 5, { dark: 0.4, lite: 0.2 }), hov: 0x3a2a2c };
+const ZE = { v: [0xfffcf4, 0xf6eee0, 0xe2d6c8, 0xbcaca2, 0x8c7c78], s: ramp(0x44343a, 5, { dark: 0.4, lite: 0.2 }), hov: 0x3a2a2c };
 // ränderna: en del av kroppens bildpunkter byter ramp men behåller ljuset
 const rand = (F, test, R, box) => { F.clip = (x, y) => F.has(x, y) && test(x, y); F.ell(...box, R, { flat: 0.55 }); F.clip = null; };
 const zebra = djur(31, 28, (F, f, G) => {

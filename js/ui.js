@@ -254,7 +254,7 @@ export function bar(ctx, x, y, w, v, h = 6, farg = C.green) {
     if (f < w - 2) ctx.fillRect(x + f, y + 1, 1, h - 2);
   }
 }
-export const dim = (ctx, a = 0.45) => { ctx.fillStyle = `rgba(42,28,30,${a})`; ctx.fillRect(0, 0, ui.W, ui.H); };
+export const dim = (ctx, a = 0.45) => { ctx.fillStyle = `rgba(42,28,30,${a})`; ctx.fillRect(0, -120, ui.W + 2, ui.H + 240); };   // även bakom klockan och hemlinjen
 export const fmtTid = (s) => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`; };
 // pil som pekar nedåt mot (x, y) (guiden)
 export function pil(ctx, x, y) {

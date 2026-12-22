@@ -54,7 +54,7 @@ async function grupp(namnen) {
   if (s0.noje) { const r = await sida.evaluate(s0.noje === 2 ? park3 : park2); if (r) fel.push('park2: ' + r); }
   else if (!s0.guide) { const r = await byggPark(sida, !!s0.vinter, false); if (r !== 'ok' && !s0.vinter) fel.push(nu + ': ' + r); }
   await sida.evaluate((s) => { if (!s.guide) window.__pz.G.goto(s.start ? 'start' : 'spel'); window.__pz.frys = false; }, s0);
-  await sida.waitForTimeout(1500);   // byggdammet lägger sig
+  await sida.waitForTimeout(4500);   // byggdammet lägger sig
   for (nu of namnen) {
     const s = S[nu];
     await sida.evaluate((s) => {

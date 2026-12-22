@@ -169,7 +169,7 @@ const tiger = djur(38, 23, (F, f, G) => {
 });
 
 // ---------- snöleopard ----------
-const SN = { p: ramp(0xe8ded0, 5, { dark: 0.38 }), s: ramp(0x5c4c50, 5, { lite: 0.15 }), l: ramp(0xfffaf0) };
+const SN = { p: ramp(0xe8ded0, 5, { dark: 0.38 }), s: ramp(0x5c4c50, 5, { lite: 0.15 }), l: [0xffffff, 0xfffaf2, 0xf2e8dc, 0xdccfc6, 0xb4a6a2] };
 const snoleopard = djur(38, 22, (F, f, G) => {
   const sov = f === 5, at = f === 4;
   const flack = (test) => { for (let j = 0; j < 22; j += 3) for (let i = 0; i < 38; i += 4) { const x = i + ((j / 3) & 1) * 2, y = j; if (!test(x, y) || !F.has(x, y) || !F.has(x + 1, y + 1) || !F.has(x, y - 1)) continue; F.px(x, y, SN.s[1]); F.px(x + 1, y, SN.s[2]); if ((i + j) % 3 === 0) F.px(x + 1, y + 1, SN.s[1]); } };
@@ -181,6 +181,10 @@ const snoleopard = djur(38, 22, (F, f, G) => {
   F.part({ shadow: false }); F.ell(hx - 3, hy - 3.6, 1.5, 1.4, SN.p); F.px(hx - 3, hy - 3.6, SN.s[2]); F.ell(hx + 2.4, hy - 3.8, 1.4, 1.3, SN.p); F.px(hx + 2.4, hy - 3.8, SN.s[2]);
   F.part(); F.ell(hx, hy, 4.1, 3.7, SN.p); F.part({ line: false }); F.ell(hx + 2.4, hy + 1.6, 2.3, 1.7, SN.l, { dl: 0.1 }); F.pxs(0xd88888, hx + 3, hy + 0.5, hx + 4, hy + 0.5); F.pxs(SN.s[1], hx - 1, hy - 3, hx + 1, hy - 3, hx - 3, hy - 1, hx - 3, hy + 1); F.px(hx + 3, hy + 2.4, SN.s[1]);
   const st = sov || f === 1; if (st) { oga(F, hx - 0.6, hy - 1, true); F.px(hx + 3, hy, INK); } else { F.pxs(INK, hx - 1, hy - 1, hx, hy - 1, hx, hy, hx + 3, hy - 1, hx + 3, hy); F.px(hx - 1, hy, 0x5ab8d8); } if (at) mat(F, 32, G, 'kott');
+  // rosetterna: små ringar över rygg och sida, prickar på bog och lår
+  const by = sov ? G - 5 : y, ro = (x, yy) => { if (!F.has(x, yy) || !F.has(x + 2, yy + 1)) return; F.pxs(0x6c5c60, x, yy, x + 1, yy - 1, x + 2, yy); F.pxs(0x8c7c7c, x, yy + 1, x + 2, yy + 1); F.px(x + 1, yy, 0xc8b4a4); };
+  for (const [a, b] of [[9, -1], [13, -2], [17, -1], [21, -2], [11, 2], [15, 1.4], [19, 2]]) ro(a, Math.round(by + b));
+  if (!sov) for (const [a, b] of [[10, 5], [12, 5], [22, 4], [24, 2]]) if (F.has(a, by + b)) F.px(a, Math.round(by + b), 0x6c5c60);
 });
 
 // ---------- lemur ----------
