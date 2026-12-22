@@ -1,36 +1,44 @@
-# Pixel Zoo – överlämning (22 dec 2026 – dekorpaketet inskickat ensamt, väntar på Apple)
+# Pixel Zoo – överlämning (22 dec 2026, avslutad – väntar bara på Apple)
 
 Pixel Zoo är en djurpark i pixelstil. Spelaren bygger gångar och inhägnader och lockar djur med ljudrop från
 Ljudtornet. Fåglar och kräldjur kläcks i Kläckeriet. App: io.eightbitcat.pixelzoo, ASC-id 6847596953.
 Repot är D:\GamesProjects\pixel-zoo (junction till C:\GamesProjects\pixel-zoo) och på GitHub 8bitcat/pixel-zoo
 (Pages: 8bitcat.github.io/pixel-zoo).
 
-## Läget
+## Läget (22 dec 09:30)
 
-- **App Store:** 1.0 är ute. **1.1 bygge 1 är inskickad** (reviewSubmission 6e717387, AFTER_APPROVAL) med Game Center
-  (12 prestationer, 3 topplistor) och In-App Event «Vinterzoo 2026» (19–31 dec). Bygget är VALID, IN_BETA_TESTING och
-  Carl står som INSTALLED i TestFlight.
-- **Självuppdateringar (OTA):** löpande numrerade, senast **1.0.29 «Dekorpaketet»**. Nästa blir 1.0.30. Manifestet
-  version.json gäller alla byggen; en ändring som kräver nytt bygge ska få en egen manifestfil (version-1.1.json o.s.v.).
-- **Rapporten:** Carls 37 valda förslag är byggda (framsteg 37/37). En rad per del står i BESLUT.md. Rapporten:
-  https://kingensdator.taildec823.ts.net/rapport/pixel-zoo/
+- **App Store:** 1.0 och **1.1 är ute** (1.1 READY_FOR_DISTRIBUTION, med Game Center och In-App Event «Vinterzoo 2026»
+  19–31 dec). Ingen appversion ligger i granskning, så självuppdateringar får släppas.
+- **Dekorpaketet** (IAP `io.eightbitcat.pixelzoo.dekorpaket`, $1.99, 174 länder utan Kina) är **inskickat ensamt
+  22 dec 09:11**: reviewSubmission **5fce0acb**, WAITING_FOR_REVIEW. Koden finns i självuppdateringen 1.0.29+, men
+  1.1-binären byggdes före den. Köpets Review Notes ber därför granskaren starta om appen en gång innan Shop → Decor Pack.
+- **PPO-testet «Parken full av djur först»** (074bdd8a) står som godkänt i inskicken men är **inte startat**.
+- **Självuppdateringar (OTA):** senast **1.0.30 «Dino Zoo först i Fler spel»** (live på Pages). Nästa blir 1.0.31.
+  version.json gäller alla byggen; en ändring som kräver nytt bygge får en egen manifestfil (version-1.2.json o.s.v.).
+- **Rapporten:** alla 37 valda förslag är byggda (37/37): https://kingensdator.taildec823.ts.net/rapport/pixel-zoo/
 - **App Store Connect:** 15 språk, texter och skärmbilder (iPhone 6,9", 6,5" och iPad 13"). Kina är av.
-- **Servern** pixelzoo.8bitcat.io: vänner, dagens besökare, push, `/konfig` och `/asn`. `node server/test.mjs` är godkänt.
+- **Servern** pixelzoo.8bitcat.io: vänner, dagens besökare, push, `/konfig` och `/asn`.
 
-## Att göra
+## Väntar på
 
-1. **Apples besked om 1.1:** `node app/tools/asc-app.mjs inskick`. Vid avslag: läs mejlet och APPLE-FEL.md och rätta.
-2. **PPO-testet «Parken full av djur först»** (50 %, variant «Full park först») är inskickat för sig (074bdd8a). När det är
-   godkänt: `node app/tools/asc-ppo.mjs starta`.
-3. **Dekorpaketet** (IAP `dekorpaket`, $1.99) är **inskickat ensamt 22 dec** (reviewSubmission 5fce0acb, WAITING_FOR_REVIEW).
-   Koden kom med OTA 1.0.29; 1.1-binären byggdes före den, så granskaren måste starta om appen en gång – det står i
-   köpets Review Notes. Kolla beskedet: `node app/tools/asc-app.mjs inskick`. Godkänt: inget mer att göra, spelet visar
-   paketet så fort App Store ger priset. Avvisat: läs mejlet; troligast «hittar inte köpet» → bygg 1.2 med koden inbyggd
-   och skicka köpet med versionen (`asc-app.mjs skicka` tar med det). Ett köp i granskning hindrar inte självuppdatering.
-4. **p9 Zoopasset** väntar på dag 7-data (runt 30 dec), se BESLUT.md.
-5. **Apple Search Ads** bara med Carls ja (ny kostnad).
-6. Efter varje nytt bygge: `node app/tools/asc-testflight.mjs --bundle io.eightbitcat.pixelzoo` tills bygget står som
+- **Apple:** beskedet om dekorpaketet (5fce0acb). Inget annat väntar på Apple.
+- Byggkön och grafikkortet: inget. Ingen vakt, loop eller bakgrundsprocess körs från den här sessionen.
+
+## När sessionen väcks (nästa steg)
+
+1. **Dekorpaketet godkänt:** inget mer att göra. Spelet visar paketet så fort App Store ger priset. Kolla gärna med
+   `node app/tools/asc-iap.mjs lista` att det står APPROVED.
+2. **Dekorpaketet avvisat:** läs beskedet (`node app/tools/asc-app.mjs inskick` och mejlet) och APPLE-FEL.md. Troligast
+   är «hittar inte köpet»: gör då 1.2 med koden inbyggd (`asc-app.mjs nyversion`, bygg hemma med bygg.sh, `bygge`,
+   `skicka`, som tar med köpet), följt av `asc-testflight.mjs --bundle io.eightbitcat.pixelzoo`.
+3. **PPO 074bdd8a:** starta testet med `node app/tools/asc-ppo.mjs starta` (Carl tillfrågad 22 dec, inget svar än).
+4. **Runt 30 dec:** läs dag 7-siffrorna och ta beslut om p9 Zoopasset (BESLUT.md).
+5. Efter varje nytt bygge: `node app/tools/asc-testflight.mjs --bundle io.eightbitcat.pixelzoo` tills bygget står som
    IN_BETA_TESTING och Carl som ACCEPTED/INSTALLED.
+
+## Öppna frågor
+
+- Ska PPO-testet startas nu? (rekommenderat: ja, det är redan godkänt). Inga andra frågor till Carl. Inga Apple Ads.
 
 ## Verktyg
 
@@ -41,7 +49,7 @@ Repot är D:\GamesProjects\pixel-zoo (junction till C:\GamesProjects\pixel-zoo) 
 | Provkörning | `node tools/prov.mjs --steg` (ska ge «efter Skicka: null, meny nytt, väntar get») och `--matning`, `--ladda`, `--dekor`, `--spela` |
 | Bygge (via byggkön) | `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs ny --ko bygg …`, sedan `MSYS_NO_PATHCONV=1 node jobb.mjs kor bygg:<nr> -- wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/pixel-zoo/ios-linux/bygg.sh pixelzoo <version> --bygge N` |
 | ASC: läget och inskick | `node app/tools/asc-app.mjs koll\|info\|version\|bilder [--om] [--sprak …]\|granskning\|pris\|asn\|bygge\|skicka\|inskick` |
-| Köpen | `node app/tools/asc-iap.mjs lista\|allt\|bild <fil>` |
+| Köpen | `node app/tools/asc-iap.mjs lista\|allt\|bild <fil>\|not "<text>" [köp]\|skicka <köp> [--torr]` (skicka = ett READY_TO_SUBMIT-köp ensamt till granskning) |
 | Game Center | `node app/tools/asc-gamecenter.mjs … koppla <version>\|bild <vendorId> <locale>`; bilder med `node tools/gc-bilder.mjs` |
 | In-App Event | `node app/tools/asc-event.mjs … lagg <id>` (lägger händelsen i versionens utkast); bilder med `node tools/event-bilder.mjs` |
 | PPO | `node app/tools/asc-ppo.mjs skapa [--om]\|starta`; bilder med `node tools/storebilder.mjs --ppo` |
@@ -67,18 +75,10 @@ Repot är D:\GamesProjects\pixel-zoo (junction till C:\GamesProjects\pixel-zoo) 
   och zoo_dag.m4a i provkörningen är väntat (reservljud spelas).
 - **DNS-cachen** mindes «finns inte» för pixelzoo.8bitcat.io efter första driftsättningen. Slå upp via 1.1.1.1 vid behov.
 
-## När sessionen väcks
-
-- **1.1 godkänd:** kolla att Game Center och Vinterzoo-händelsen syns i App Store. Starta PPO om den också är godkänd.
-- **1.1 avvisad:** läs Apples besked (`asc-app.mjs inskick`) och APPLE-FEL.md, rätta och skicka in igen.
-- **PPO 074bdd8a godkänd:** `node app/tools/asc-ppo.mjs starta`.
-- **Dekorpaketet (5fce0acb):** se punkt 3 under Att göra.
-- **Runt 30 dec:** läs dag 7-siffrorna och ta beslut om p9 Zoopasset.
-- Öppna frågor: inga till Carl. Apple Search Ads kräver hans ja om det blir aktuellt.
-
 ## Bevis
 
-En rad per del (30–37) med commit, OTA-version och inskicks-id står i BESLUT.md. Taggarna v1.0.25–v1.0.29 finns i repot.
+En rad per del (30–37) med commit, OTA-version och inskicks-id står i BESLUT.md, och dekorpaketets inskick (5fce0acb,
+commit dd11d42) har en egen rad den 22 dec. Taggarna v1.0.25–v1.0.30 finns i repot.
 Rapporten och framstegen (37/37) finns i tornet: https://kingensdator.taildec823.ts.net/rapport/pixel-zoo/
 
-Ingen egen bakgrundsprocess, vakt eller loop körs, och inget köjobb väntar i den här sessionen. Byggjobbet för 1.1 står som FAILED i kön (vakten, se ovan), men bygget är VALID och inskickat.
+Ingen egen bakgrundsprocess, vakt eller loop körs, och inget köjobb väntar i den här sessionen. Byggjobbet för 1.1 står som FAILED i kön (vakten, se ovan), men bygget är VALID och 1.1 är ute.
