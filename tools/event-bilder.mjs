@@ -13,7 +13,7 @@ const PORT = 9100 + Math.floor(Math.random() * 800);
 const UT = path.resolve('app/store/event/vinter');
 fs.mkdirSync(UT, { recursive: true });
 const srv = await startServer(PORT);
-const br = await chromium.launch();
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const BILDER = [
   { fil: 'kort.jpg', vp: { width: 960, height: 540 }, wx: 22 * 16, wy: 15 * 16, f: 1.0 },
   { fil: 'sida.jpg', vp: { width: 540, height: 960 }, wx: 21 * 16, wy: 15 * 16, f: 1.2 },

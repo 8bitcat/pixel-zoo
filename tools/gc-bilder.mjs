@@ -18,9 +18,9 @@ const LISTA = false;
 // motiv per prestation: dino = djurets id, icon = ikonens namn; ton = inre färgen, ram = brons/silver/guld efter poängen
 export const MOTIV = {
   arter_5: { dino: 'kanin', ton: 'gras', ram: 'brons' },
-  arter_10: { dino: 'zebra', ton: 'sand', ram: 'silver' },
-  arter_20: { dino: 'lejon', ton: 'orange', ram: 'silver' },
-  arter_alla: { dino: 'delfin', ton: 'bla', ram: 'guld' },
+  arter_10: { dino: 'pingvin', ton: 'sand', ram: 'silver' },
+  arter_20: { dino: 'uggla', ton: 'orange', ram: 'silver' },
+  arter_alla: { dino: 'papegoja', ton: 'bla', ram: 'guld' },
   niva_5: { icon: 'stjarna', ton: 'gras', ram: 'brons' },
   niva_10: { icon: 'stjarna', ton: 'bla', ram: 'silver' },
   niva_15: { icon: 'pokal', ton: 'lila', ram: 'silver' },

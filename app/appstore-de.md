@@ -49,13 +49,11 @@ Von 8bitcat.
 
 **What's New**
 ```
-Neu in 1.1:
-• Game Center: Erfolge für Arten und Stufen sowie Bestenlisten für Parkbewertung, Arten und Besucher.
-• Besuche die Zoos deiner Freunde und like sie – ihr bekommt beide Münzen.
-• Attraktionen: Karussell, Streichelzoo und eine Zoobahn, die über deine Wege fährt.
-• Das Meer: Seelöwe, Delfin, Aquarium und eine Pinguinshow.
-• Zonen: Savannen-, Arktis- und Dschungeltiere nebeneinander bringen Extrasterne.
-• Fütterungsshow, tägliche Tierspur, Winterzoo und goldene Statuen für ganze Familien.
+Neu in 1.2:
+• Komplett neue Grafik im ganzen Park: Tiere, Gehege, Gebäude, Besucher und Menüs sind neu gezeichnet.
+• Die Tiere laufen, fressen und schlafen mit weicheren Bewegungen.
+• Neues App-Symbol und neuer Startbildschirm.
+• Menütexte sind auf kleinen Handys besser lesbar.
 ```
 
 **Keywords**

@@ -386,7 +386,7 @@ const DRAW = {
     });
     // ditt rop
     const ny = fy + 86;
-    text(g, fit(t('Ditt rop'), 40, 'small'), p.x, ny, { font: 'small', color: C.brown });
+    { const rr = tw(t('Ditt rop'), 'small') <= 38 ? [t('Ditt rop')] : tvaRader(t('Ditt rop'), 38); rr.forEach((r, i) => text(g, r, p.x, ny + (rr.length > 1 ? -4 + i * 8 : 0), { font: 'small', color: C.brown })); }
     for (let i = 0; i < LANGD; i++) ton(p.x + 40 + i * 23, ny - 6, R.toner[i] ?? null, null, 20);
     if (R.spelar > 0) { const k = Math.floor((1.6 - R.spelar) / 0.4); if (k >= 0 && k < LANGD) { g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(p.x + 40 + k * 23, ny - 6, 20, 20); } }
     button(g, p.x + p.w - 24, ny - 6, 24, 20, '', () => { R.toner.pop(); }, { color: 'gradde' });

@@ -17,7 +17,7 @@ process.stdout.write(ut);
 const { zip, sha256 } = JSON.parse(ut.trim().split('\n').pop());
 fs.writeFileSync(path.join(ROOT, 'version.json'), JSON.stringify({ version: V, title, zip, sha256 }, null, 2) + '\n');
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, stdio: 'inherit' });
-git('add', '-A');
+git('add', '-A', '--', '.', ':!app/store');   // butiksbilderna committas för sig
 git('commit', '-q', '-m', `chore(release): ${V}${title ? ' – ' + title : ''}\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`);
 git('tag', `v${V}`);
 git('push', '-q'); git('push', '-q', 'origin', `v${V}`);

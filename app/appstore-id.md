@@ -49,13 +49,11 @@ Dibuat oleh 8bitcat.
 
 **What's New**
 ```
-Baru di 1.1:
-• Game Center: pencapaian untuk spesies dan level, serta papan peringkat untuk nilai taman, spesies, dan pengunjung.
-• Kunjungi kebun binatang temanmu dan sukai – kalian berdua dapat koin.
-• Wahana: komidi putar, kebun elus, dan kereta zoo yang melaju di jalurmu.
-• Laut: singa laut, lumba-lumba, akuarium, dan pertunjukan penguin.
-• Zona: hewan sabana, kutub, dan hutan berdampingan memberi bintang ekstra.
-• Pertunjukan makan, jejak hewan harian, zoo musim dingin, dan patung emas untuk keluarga lengkap.
+Baru di 1.2:
+• Grafis yang sepenuhnya baru di seluruh taman: hewan, kandang, bangunan, pengunjung, dan menu digambar ulang.
+• Hewan berjalan, makan, dan tidur dengan gerakan yang lebih halus.
+• Ikon aplikasi dan layar awal baru.
+• Teks menu lebih mudah dibaca di ponsel kecil.
 ```
 
 **Keywords**

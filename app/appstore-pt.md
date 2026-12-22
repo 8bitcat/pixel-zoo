@@ -49,13 +49,11 @@ Feito por 8bitcat.
 
 **What's New**
 ```
-Novidades na 1.1:
-• Game Center: conquistas por espécies e níveis, e placares de nota do parque, espécies e visitantes.
-• Visite os zoos dos seus amigos e curta: vocês dois ganham moedas.
-• Atrações: carrossel, fazendinha e um trenzinho que percorre seus caminhos.
-• O mar: leão-marinho, golfinho, aquário e show de pinguins.
-• Zonas: animais da savana, do Ártico e da selva lado a lado dão estrelas extras.
-• Show de alimentação, trilha animal do dia, zoo de inverno e estátuas douradas para famílias completas.
+Novidades da 1.2:
+• Gráficos totalmente novos em todo o parque: animais, recintos, prédios, visitantes e menus redesenhados.
+• Os animais andam, comem e dormem com movimentos mais suaves.
+• Novo ícone e nova tela inicial.
+• Os textos dos menus ficaram mais fáceis de ler em celulares pequenos.
 ```
 
 **Keywords**

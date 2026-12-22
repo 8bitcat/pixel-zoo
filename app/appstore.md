@@ -49,13 +49,11 @@ Gjort av 8bitcat.
 
 **What's New**
 ```
-Nytt i 1.1:
-• Game Center: prestationer för arter och nivåer, och topplistor för parkens betyg, arter och besökare.
-• Besök dina vänners zoo och gilla dem – ni får mynt båda två.
-• Attraktioner: karusell, klapphage och ett zootåg som kör på dina gångar.
-• Havet: sjölejon, delfin, akvarium och pingvinshow.
-• Zoner: savann-, arktis- och djungeldjur bredvid varandra ger extra stjärnor.
-• Matningsshow, dagens djurspår, vinterzoo och guldstatyer för hela familjer.
+Nytt i 1.2:
+• Helt ny grafik i hela parken: djuren, inhägnaderna, husen, besökarna och menyerna är omritade.
+• Djuren går, äter och sover med mjukare rörelser.
+• Ny appikon och ny startskärm.
+• Texterna i menyerna är lättare att läsa på små telefoner.
 ```
 
 **Keywords**

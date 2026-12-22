@@ -49,13 +49,11 @@ Créé par 8bitcat.
 
 **What's New**
 ```
-Nouveau dans la 1.1 :
-• Game Center : succès pour les espèces et les niveaux, et classements pour la note du parc, les espèces et les visiteurs.
-• Visite les zoos de tes amis et aime-les : vous gagnez tous les deux des pièces.
-• Attractions : manège, mini-ferme et un petit train qui roule sur tes allées.
-• La mer : otarie, dauphin, aquarium et spectacle de manchots.
-• Zones : animaux de savane, de l'Arctique et de la jungle côte à côte donnent des étoiles en plus.
-• Spectacle de repas, piste animale du jour, zoo d'hiver et statues dorées pour les familles complètes.
+Nouveautés de la 1.2 :
+• De tout nouveaux graphismes dans tout le parc : animaux, enclos, bâtiments, visiteurs et menus sont redessinés.
+• Les animaux marchent, mangent et dorment avec des mouvements plus fluides.
+• Nouvelle icône et nouvel écran d’accueil.
+• Les textes des menus sont plus lisibles sur les petits téléphones.
 ```
 
 **Keywords**

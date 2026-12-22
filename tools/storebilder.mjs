@@ -23,7 +23,7 @@ const PPO = arg.includes('--ppo');
 const PORT = 9100 + Math.floor(Math.random() * 800);   // ledig port även om en tidigare körning hänger kvar
 const ROT = path.resolve('app/store');
 const srv = await startServer(PORT);
-const br = await chromium.launch();
+const br = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 
 for (const lang of SPRAK) {
   for (const enhet of BARA) {
@@ -32,12 +32,14 @@ for (const lang of SPRAK) {
     const sida = await ctx.newPage();
     const fel = [];
     sida.on('pageerror', (e) => fel.push(e.message));
+    // datumet låst till oktober: butiksbilderna visas hela året, utan vinterhändelsens snö
+    await sida.addInitScript(() => { const D = Date, dt = D.UTC(2026, 9, 10, 11) - D.now(); window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + dt); } static now() { return D.now() + dt; } }; });
     await sida.goto(`http://127.0.0.1:${PORT}/?lang=${lang}${E.safe ? '&safe' : ''}`);
     await sida.waitForFunction(() => window.__pz?.ready, null, { timeout: 30000 });
     const r = await byggPark(sida, false, PPO);
     if (r !== 'ok') console.log(`  (${lang} ${enhet}: ${r})`);
     await sida.evaluate(() => window.__pz.G.goto('spel'));
-    await sida.waitForTimeout(600);
+    await sida.waitForTimeout(4500);   // byggdammet lägger sig
     const mapp = path.join(ROT, PPO ? 'ppo' : 'skarmbilder', lang); fs.mkdirSync(mapp, { recursive: true });
     // kameran: världspunkt (wx, wy) i mitten, zoom z = S × f
     const kamera = (wx, wy, f = 1) => sida.evaluate(([wx, wy, f]) => {

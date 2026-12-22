@@ -49,13 +49,11 @@ Tekijä: 8bitcat.
 
 **What's New**
 ```
-Uutta versiossa 1.1:
-• Game Center: saavutuksia lajeista ja tasoista sekä tulostaulut puiston arvosanasta, lajeista ja kävijöistä.
-• Vieraile kavereiden eläintarhoissa ja tykkää – saatte molemmat kolikoita.
-• Huvitukset: karuselli, silityseläintarha ja eläintarhajuna, joka ajaa polkujasi pitkin.
-• Meri: merileijona, delfiini, akvaario ja pingviinishow.
-• Alueet: savannin, arktisen ja viidakon eläimet vierekkäin antavat lisätähtiä.
-• Ruokintashow, päivän eläinjälki, talvieläintarha ja kultapatsaat kokonaisille perheille.
+Uutta versiossa 1.2:
+• Täysin uusi grafiikka koko puistossa: eläimet, aitaukset, rakennukset, vierailijat ja valikot on piirretty uudelleen.
+• Eläimet kävelevät, syövät ja nukkuvat pehmeämmin liikkein.
+• Uusi sovelluskuvake ja aloitusnäyttö.
+• Valikoiden tekstit on helpompi lukea pienillä puhelimilla.
 ```
 
 **Keywords**

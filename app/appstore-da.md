@@ -49,13 +49,11 @@ Lavet af 8bitcat.
 
 **What's New**
 ```
-Nyt i 1.1:
-• Game Center: præstationer for arter og niveauer, og ranglister for parkens bedømmelse, arter og gæster.
-• Besøg dine venners zoo og synes godt om dem – I får begge mønter.
-• Forlystelser: karrusel, klappegård og et zootog, der kører på dine stier.
-• Havet: søløve, delfin, akvarium og pingvinshow.
-• Zoner: savanne-, arktis- og jungledyr side om side giver ekstra stjerner.
-• Fodringsshow, dagens dyrespor, vinterzoo og guldstatuer for hele familier.
+Nyt i 1.2:
+• Helt ny grafik i hele parken: dyr, indhegninger, bygninger, gæster og menuer er tegnet om.
+• Dyrene går, spiser og sover med blødere bevægelser.
+• Nyt appikon og ny startskærm.
+• Teksterne i menuerne er lettere at læse på små telefoner.
 ```
 
 **Keywords**

@@ -49,13 +49,11 @@ Vytvořil 8bitcat.
 
 **What's New**
 ```
-Novinky ve verzi 1.1:
-• Game Center: úspěchy za druhy a úrovně a žebříčky hodnocení parku, druhů a návštěvníků.
-• Navštěvuj zoo svých přátel a dávej jim líbí se – oba dostanete mince.
-• Atrakce: kolotoč, dětský koutek se zvířátky a vláček, který jezdí po tvých cestách.
-• Moře: lachtan, delfín, akvárium a tučňáková show.
-• Zóny: zvířata ze savany, Arktidy a džungle vedle sebe dávají hvězdy navíc.
-• Krmicí show, denní stopa zvířat, zimní zoo a zlaté sochy za celé rodiny.
+Novinky ve verzi 1.2:
+• Úplně nová grafika v celém parku: zvířata, výběhy, budovy, návštěvníci i nabídky jsou překreslené.
+• Zvířata chodí, jedí a spí plynulejšími pohyby.
+• Nová ikona a nová úvodní obrazovka.
+• Texty v nabídkách se na malých telefonech lépe čtou.
 ```
 
 **Keywords**

@@ -216,7 +216,7 @@ export function button(ctx, x, y, w, h, label, onTap, o = {}) {
 export function iconButton(ctx, x, y, name, onTap, o = {}) {
   const sz = o.size || 24;
   button(ctx, x, y, sz, sz, '', onTap, { color: o.color || 'gradde', icon: name, dot: o.dot, aktiv: o.aktiv, sound: o.sound, disabled: o.disabled });
-  if (o.label) text(ctx, o.label, x + sz / 2, y + sz + 2, { font: 'small', align: 'center', color: C.paper, outline: C.ink });
+  if (o.label) { const b = tw(o.label, 'small') / 2 + 2; text(ctx, o.label, Math.max(b, Math.min(ui.W - b, x + sz / 2)), y + sz + 2, { font: 'small', align: 'center', color: C.paper, outline: C.ink }); }   // aldrig utanför skärmen
   if (o.badge !== undefined && o.badge !== null) {
     const s = String(o.badge), bw = Math.max(9, tw(s, 'small') + 5);
     ctx.fillStyle = C.ink; ctx.fillRect(x + sz - bw + 3, y + sz - 9, bw, 9); ctx.fillStyle = o.badgeColor || C.red; ctx.fillRect(x + sz - bw + 4, y + sz - 8, bw - 2, 7);

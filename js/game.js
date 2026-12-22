@@ -257,6 +257,9 @@ const RAD = [
 ];
 // texterna under ikonraden: centrerade, men knuffade isär så att två långa ord bredvid varandra får luft
 function ritaRadtext(g, rad, y, x0, x1) {
+  // ryms inte orden (polska, finska) kortas det längsta tills det finns 3 bildpunkters luft emellan
+  const hel = rad.map(([s]) => s); rad = rad.map((r) => [...r]);
+  for (let k = 0; k < 60 && rad.reduce((s, r) => s + tw(r[0], 'small'), 0) + 3 * (rad.length - 1) > x1 - x0; k++) { let m = 0; rad.forEach((r, i) => { if (tw(r[0], 'small') > tw(rad[m][0], 'small')) m = i; }); rad[m][0] = fit(hel[m], tw(rad[m][0], 'small') - 1, 'small'); }
   const b = rad.map(([s]) => tw(s, 'small')), x = rad.map(([, c], i) => c - b[i] / 2), LUFT = Math.max(2, Math.min(4, (x1 - x0 - b.reduce((s, v) => s + v, 0)) / (b.length - 1)));
   for (let varv = 0; varv < 60; varv++) {
     for (let i = 1; i < x.length; i++) { const d = x[i - 1] + b[i - 1] + LUFT - x[i]; if (d > 0) { x[i - 1] -= d / 2; x[i] += d / 2; } }
