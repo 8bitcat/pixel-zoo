@@ -31,7 +31,7 @@ const ut = await sida.evaluate(async () => {
   g2.drawImage(lo.c, 0, 0, lo.w, lo.h, Math.round((2732 - lw) / 2 / 8) * 8, Math.round((2732 - lh) / 2 / 8) * 8, lw, lh);
   return { ikon: c1.toDataURL('image/png'), splash: c2.toDataURL('image/png'), reserv: ik.reserv || lo.reserv || false };
 });
-await br.close(); srv.close();
+await Promise.race([br.close(), new Promise((ok) => setTimeout(ok, 1200))]); srv.close();
 if (ut.reserv) { console.error('appikonen eller loggan saknas i js/art/ikoner.js (reservbild)'); process.exit(1); }
 const skriv = (fil, data) => { fs.mkdirSync(path.dirname(fil), { recursive: true }); fs.writeFileSync(fil, Buffer.from(data.split(',')[1], 'base64')); };
 const ikon = path.join(ROOT, 'assets/logo/icon_1024.png');
@@ -42,3 +42,4 @@ for (const f of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x
 const py = `from PIL import Image\nimport sys\nfor f in sys.argv[1:]:\n    Image.open(f).convert('RGB').save(f, optimize=True)`;
 execFileSync('python', ['-c', py, ikon, ...['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png'].map((f) => path.join(SPL, f))]);
 console.log('✓ assets/logo/icon_1024.png och startbilderna (RGB)');
+process.exit(0);

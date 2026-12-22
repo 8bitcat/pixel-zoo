@@ -2,6 +2,7 @@
 // Samma park som butiksbilderna (tools/park.mjs) i december-snö, med isbjörnar, julgranar och karusellen,
 // utan spelets knappar (__pz.bild). Apples mått: kort.jpg 1920×1080 (händelsekortet) och sida.jpg 1080×1920
 // (detaljsidan), i app/store/event/vinter/. Ladda upp: node app/tools/asc-event.mjs bilder vinter app/store/event/vinter
+import { stang } from './stang.mjs';
 import fs from 'fs';
 import path from 'path';
 import { chromium } from 'playwright';
@@ -31,6 +32,5 @@ for (const B of BILDER) {
   await sida.waitForTimeout(900);
   await sida.screenshot({ path: path.join(UT, B.fil), type: 'jpeg', quality: 92 });
   console.log(`${B.fil}: park ${r}, vinter ${r2}${fel.length ? ' – FEL: ' + fel.slice(0, 3).join(' | ') : ''}`);
-  await ctx.close();
 }
-await br.close(); srv.close();
+await stang(br, srv);

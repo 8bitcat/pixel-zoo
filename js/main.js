@@ -2,7 +2,7 @@
 // heltalszoom (cam.z enhetspixlar per bildpunkt), aldrig bråkskala, aldrig suddigt.
 // Scenerna: start (startskärmen med parken bakom) och spel (parken). Ovanpå ligger rutorna i menus.js och guiden.
 import { ui, C, text, tw, nine, button, iconButton, fit, laddaTypsnitt, dim } from './ui.js';
-import { laddaGrafik, spr, blit } from './gfx.js';
+import { laddaGrafik, spr, blit, gangRuta } from './gfx.js';
 import { unlockAudio, play, loop, music } from './sound.js';
 import { t, LANG } from './i18n.js';
 import { save, persist, isNew } from './state.js';
@@ -205,9 +205,9 @@ window.addEventListener('orientationchange', () => setTimeout(resize, 200));
 // ---------- startskärmen ----------
 let startT = 0;
 function ritaStart(g, dt) {
-  startT += dt;
+  startT += dt; rt.popObj?.clear(); rt.popInh?.clear();   // byggeffekterna hör till spelet: här står allt på plats
   cam.x += dt * 6; if (cam.x > 40 * T - cam.vw + 30) cam.x = -30;
-  ritaVarld(g, cam, cam.z, {});
+  ritaVarld(g, { ...cam, x: Math.round(cam.x * cam.z) / cam.z, y: Math.round(cam.y * cam.z) / cam.z }, cam.z, {});   // hela skärmpixlar: annars syns skarvar
   g.setTransform(ui.S, 0, 0, ui.S, 0, ui.OY);
   dim(g, 0.25);
   const cx = ui.W >> 1;
@@ -220,7 +220,7 @@ function ritaStart(g, dt) {
   ritaVag(g, 0, by + 4, ui.W, -startT * 18);
   const arter = ['kanin', 'zebra', 'pingvin', 'lejon', 'elefant', 'flamingo'];
   arter.forEach((a, i) => {
-    const s = spr('djur', a, 2 + (Math.floor(startT * 5 + i) % 2)), x = Math.round(((startT * 18 + (i * (ui.W + 80)) / arter.length) % (ui.W + 80)) - 40);
+    const s = spr('djur', a, gangRuta(startT * 8 + i)), x = Math.round(((startT * 18 + (i * (ui.W + 80)) / arter.length) % (ui.W + 80)) - 40);
     g.fillStyle = 'rgba(42,28,30,.25)'; g.fillRect(x + 2, by + 17, s.w - 4, 2);
     blit(g, s, x, by - s.h + 18);
   });

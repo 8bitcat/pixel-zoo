@@ -1,6 +1,7 @@
 // Prov för «Dela + Fler spel» (tornet 2026-12-15): delningen ska ge den riktiga App Store-länken och «Fler spel» ska
 // visa listan från appar.8bitcat.io (och appens egen reservlista utan nät).
 //   node tools/dela-prov.mjs   → shots/fler-online.png, shots/fler-offline.png; exit 1 vid fel
+import { stang } from './stang.mjs';
 import { chromium } from 'playwright';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,5 +57,5 @@ await p.screenshot({ path: path.join(ROOT, 'shots/fler-offline.png') });
 await p.context().close();
 
 console.log(fel.length ? `${fel.length} fel` : 'inga fel');
-await b.close(); srv.close?.();
+await stang(b, srv);
 process.exit(fel.length ? 1 : 0);

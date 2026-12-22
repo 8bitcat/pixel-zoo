@@ -1,5 +1,6 @@
 // Prov: låtsas att filservern svarar ljudfiler som Capacitor på iPhone (status 0, ok = false, men filen finns).
 // Räknar hur många ljudfiler som avkodas. Före rättningen 8fbbcec blev det 0.  node tools/prov-status0.mjs
+import { stang } from './stang.mjs';
 import { chromium } from 'playwright';
 import { startServer } from './serve.mjs';
 const PORT = 8987;
@@ -30,7 +31,7 @@ await sida.mouse.click(195, 422);   // första trycket låser upp ljudet
 await sida.waitForTimeout(8000);
 const l = await sida.evaluate(() => window.__ljud);
 console.log(`ljudfiler hämtade med status 0: ${l.hamtat}, avkodade: ${l.avkodat}`);
-await br.close(); srv.close?.();
+await stang(br, srv);
 const ok = l.hamtat > 0 && l.avkodat === l.hamtat;
 console.log(ok ? '✓ status 0 godtas' : '✗ ljudfiler kastas bort');
 process.exit(ok ? 0 : 1);

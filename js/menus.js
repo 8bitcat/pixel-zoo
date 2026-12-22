@@ -2,7 +2,7 @@
 // uppdragen, nivåbanan, dagens gåva, butiken, menyn, inställningar, vänner, Fler spel och belöningsrutorna.
 // Allt ritas i zooets eget formspråk (pergament, träband, lövknappar) och nås med högst två tryck.
 import { ui, C, text, tw, button, iconButton, nine, panel, bar, icon, fit, para, paraH, dim, fmtTid, prick, lineH } from './ui.js';
-import { spr, blit, A } from './gfx.js';
+import { spr, egen, blit, A, gangRuta } from './gfx.js';
 import { save, persist, resetSave } from './state.js';
 import { rt, kapacitet, trivsel, klackeri, klackPl, klack, laggAgg, nyttDjur, anstall, sagUpp, LON, skotareBehov, inkomstPerMin, riv, kanSatta, geXp } from './sim.js';
 import { ZONER, zonFor } from './data.js';
@@ -34,13 +34,15 @@ const close = () => {
   M.oppen = null; M.arg = null; G.guideDone?.('stang');
 };
 // en matbit i 2×: grönt blad (växtätare), köttbit eller fisk, med kontur
+const MATBIT = {
+  vaxt: ['.........dd.', '.....lllldd.', '...lllllgd..', '..llllgldg..', '.lllglldggg.', '.llglddgggg.', '.lglldggggd.', '.gllddggggd.', '.gddggggdd..', 'ddggggddd...', 'd.dddd......'],
+  kott: ['.........ww.', '........wwww', '...lllr..www', '..llrrrrww..', '.lrrRRrrrw..', '.lrRppRrrd..', '.rrRppRrrd..', '.rrrRRrrdd..', '..rrrrrdd...', '...ddddd....'],
+  fisk: ['....bbbb....', '..lbbbbbb..b', '.lllbbbbbbbb', 'lwilbBbbbbbb', 'lillbBbbbbB.', '.sllbbbbbbBB', '..sssssss..B', '....ssss....'],
+};
+const MATFARG = { vaxt: { l: 0xb4e060, g: 0x74b444, d: 0x3c7c34 }, kott: { w: 0xfff2e0, l: 0xf4907c, r: 0xd4504c, R: 0xf0b0a0, p: 0xfff2e0, d: 0x943048 }, fisk: { b: 0x5490d8, B: 0x3464a8, l: 0x9cccf8, w: 0xffffff, i: 0x2a1c1e, s: 0xdcecf4 } };
 function matbit(g, mat, x, y) {
-  const F = mat === 'kott' ? ['#8c2636', '#c23e3a', '#ff9a84'] : mat === 'fisk' ? ['#284a88', '#5a90dc', '#b8d8ff'] : ['#386c2e', '#67a63e', '#a8d65a'];
-  const R = mat === 'fisk' ? [[1, 1, 5, 2], [6, 0, 2, 4], [0, 1, 1, 2]] : mat === 'kott' ? [[1, 0, 5, 4], [0, 1, 7, 2]] : [[2, 0, 3, 1], [1, 1, 5, 2], [2, 3, 3, 1], [3, 4, 1, 1]];
-  g.fillStyle = '#2a1c1e'; for (const [a, b, c, d] of R) g.fillRect(x + a * 2 - 1, y + b * 2 - 1, c * 2 + 2, d * 2 + 2);
-  g.fillStyle = F[1]; for (const [a, b, c, d] of R) g.fillRect(x + a * 2, y + b * 2, c * 2, d * 2);
-  g.fillStyle = F[2]; g.fillRect(x + R[1][0] * 2, y + R[1][1] * 2, 4, 2);
-  g.fillStyle = F[0]; g.fillRect(x + R[1][0] * 2 + R[1][2] * 2 - 4, y + (R[1][1] + R[1][3]) * 2 - 2, 4, 2);
+  const k = MATBIT[mat] ? mat : 'vaxt', R = MATBIT[k], s = egen('mat:' + k, 14, 13, (P) => { R.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = MATFARG[k][r[i]]; if (c != null) P.px(i + 1, j + 1, c); } }); }, true);
+  blit(g, s, x, y - 1);
 }
 const SHOW_VILA = 15 * 60000;
 const HAVSSHOW = ['pingvin', 'sal', 'sjolejon', 'delfin'];   // matningsshowen: en gång per kvart och hägn
@@ -168,7 +170,7 @@ function aggKlacks(g, art, cx, y, t0) {
   const u = Math.min(1, (t0 - 0.75) / 0.4), lyft = Math.round(u * 12), sida = Math.round(u * 14);
   const delY = Math.round(h * 0.45);
   g.save(); g.beginPath(); g.rect(x - 8, y - h - 16, w + 32, delY + 16); g.clip(); g.drawImage(s.c, x + sida, y - h - lyft, w, h); g.restore();
-  const d = spr('djur', art, 2 + (Math.floor(t0 * 8) % 2)), hopp = Math.round(Math.sin(Math.min(1, u * 1.2) * Math.PI) * 10);
+  const d = spr('djur', art, gangRuta(t0 * 10)), hopp = Math.round(Math.sin(Math.min(1, u * 1.2) * Math.PI) * 10);
   blit(g, d, Math.round(cx - d.w / 2), y - d.h - Math.round(u * 4) - hopp);
   g.save(); g.beginPath(); g.rect(x - 2, y - h + delY, w + 4, h - delY); g.clip(); g.drawImage(s.c, x, y - h, w, h); g.restore();
 }
@@ -178,7 +180,7 @@ const DRAW = {
     const kat = M.arg;
     // guldstatyerna syns först när samlingen är klar
     const lista = kat === 'inh' ? MARKER : (MENY_BYGG[kat] || []).filter((id) => (!BYGG[id].belo || samlad(BYGG[id].belo)) && (!BYGG[id].vinst || save.vinter?.gran) && (!BYGG[id].kop || dekorSyns()));
-    const cw = 42, ch = 60, w = PW(240), per = Math.max(1, Math.floor((w - 10 + 3) / (cw + 3)));
+    const w = PW(240), cw = w >= 172 ? 48 : 42, ch = 60, per = Math.max(1, Math.floor((w - 10 + 3) / (cw + 3)));
     const rows = Math.ceil(lista.length / per), vis = Math.min(rows, 2);
     const h = vis * (ch + 3) + 22, x = Math.round((ui.W - w) / 2), y = ui.H - 44 - h;
     const p = panel(g, x, y, w, h, t(kat === 'inh' ? 'Inhägnad' : kat === 'kiosk' ? 'Kiosker' : kat === 'tjanst' ? 'Service' : 'Dekor'), close);
@@ -381,7 +383,7 @@ const DRAW = {
     });
     // ditt rop
     const ny = fy + 86;
-    text(g, t('Ditt rop'), p.x, ny, { font: 'small', color: C.brown });
+    text(g, fit(t('Ditt rop'), 40, 'small'), p.x, ny, { font: 'small', color: C.brown });
     for (let i = 0; i < LANGD; i++) ton(p.x + 40 + i * 23, ny - 6, R.toner[i] ?? null, null, 20);
     if (R.spelar > 0) { const k = Math.floor((1.6 - R.spelar) / 0.4); if (k >= 0 && k < LANGD) { g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(p.x + 40 + k * 23, ny - 6, 20, 20); } }
     button(g, p.x + p.w - 24, ny - 6, 24, 20, '', () => { R.toner.pop(); }, { color: 'gradde' });
@@ -399,9 +401,11 @@ const DRAW = {
     if (eh >= h1 + (inlart(R.fam) ? 0 : 12)) {
       para(g, s1, p.x, ey, p.w, { font: 'small', color: inlart(R.fam) ? C.green2 : C.ink });
       if (!inlart(R.fam)) {
-        const ly = ey + h1 + 3, cw = Math.floor(p.w / 3);
-        [['g', t('Rätt plats')], ['y', t('Annan plats')], ['-', t('Finns inte')]].forEach(([fb, s2], i) => {
-          const lx = p.x + i * cw;
+        const ord = [['g', t('Rätt plats')], ['y', t('Annan plats')], ['-', t('Finns inte')]];
+        const trang = ord.some(([, s2]) => tw(s2, 'small') > Math.floor(p.w / 3) - 13) && eh >= h1 + 24;   // ryms de inte på en rad blir det två
+        const ly0 = ey + h1 + 3, cw = Math.floor(p.w / (trang ? 2 : 3));
+        ord.forEach(([fb, s2], i) => {
+          const lx = p.x + (trang ? i % 2 : i) * cw, ly = ly0 + (trang ? (i >> 1) * 12 : 0);
           g.fillStyle = C.brown2; g.fillRect(lx, ly, 9, 9); g.fillStyle = SVAR[fb]; g.fillRect(lx + 1, ly + 1, 7, 7);
           merke(g, lx + 2, ly + 2, fb);
           text(g, fit(s2, cw - 13, 'small'), lx + 12, ly + 1, { font: 'small', color: C.brown });
@@ -463,7 +467,7 @@ const DRAW = {
   // ---------- Kläckeriet ----------
   klackeri(g) {
     // platserna i rader om de inte får plats bredvid varandra (nivå 15+ har fem)
-    const n = klackPl(), cw = 54, perRad = Math.max(1, Math.min(n, Math.floor((PW(330) - 10 + 4) / (cw + 4)))), rader = Math.ceil(n / perRad);
+    const n = klackPl(), tre = Math.floor((PW(330) - 24) / 3), cw = n > 2 && tre >= 46 && tre < 54 ? tre : 54, perRad = Math.max(1, Math.min(n, Math.floor((PW(330) - 10 + 4) / (cw + 4)))), rader = Math.ceil(n / perRad);
     const RH = 88, w = PW(330), h = PH(212 + (rader - 1) * RH), [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Kläckeriet'), close);
     const k = klackeri();
     if (!k) {
@@ -504,12 +508,12 @@ const DRAW = {
       }
     }
     const dy = (rader - 1) * RH;
-    if (save.korg.length) text(g, t('{0} ägg väntar på en plats', save.korg.length), p.x, p.y + 90 + dy, { font: 'small', color: C.brown });
-    else if (k.platser.some((e) => e.klar > Date.now())) text(g, fit(t('Kläck nu kostar 1 lockropskort. Du har {0}.', save.rop.kort), p.w, 'small'), p.x, p.y + 90 + dy, { font: 'small', color: C.brown });
+    if (save.korg.length) text(g, t('{0} ägg väntar på en plats', save.korg.length), p.x, p.y + 87 + dy, { font: 'small', color: C.brown });
+    else if (k.platser.some((e) => e.klar > Date.now())) text(g, fit(t('Kläck nu kostar 1 lockropskort. Du har {0}.', save.rop.kort), p.w, 'small'), p.x, p.y + 87 + dy, { font: 'small', color: C.brown });
     // vildägg
-    const oy = p.y + 102 + dy, kol = p.w >= 234 ? 3 : 2, kw = p.w >= 234 ? 78 : Math.floor(p.w / 2);
+    const oy = p.y + 96 + dy, kol = p.w >= 234 ? 3 : 2, kw = p.w >= 234 ? 78 : Math.floor(p.w / 2);
     text(g, t('Vildägg • chans'), p.x, oy, { font: 'small', color: C.brown });
-    odds(null, 0).forEach((o, i) => { const ox = p.x + (i % kol) * kw, yy = oy + 11 + Math.floor(i / kol) * 11; g.fillStyle = RAR[o.rar].farg; g.fillRect(ox, yy, 6, 7); text(g, `${t(RAR[o.rar].namn)} ${(o.p * 100).toFixed(o.p < 0.1 ? 1 : 0).replace('.', DEC)} %`, ox + 9, yy, { font: 'small' }); });
+    odds(null, 0).forEach((o, i) => { const ox = p.x + (i % kol) * kw, yy = oy + 10 + Math.floor(i / kol) * 9; g.fillStyle = RAR[o.rar].farg; g.fillRect(ox, yy, 6, 7); text(g, `${t(RAR[o.rar].namn)} ${(o.p * 100).toFixed(o.p < 0.1 ? 1 : 0).replace('.', DEC)} %`, ox + 9, yy, { font: 'small' }); });
     button(g, p.x + p.w - 120, p.y + p.h - 24, 120, 24, t('Köp vildägg • {0}', tal(aggPris())), () => {
       if (save.kr < aggPris()) { say(t('Inte tillräckligt med mynt')); play('fel'); return; }
       const a = kopAgg(); if (a) { laggAgg(a, 'kop'); play('kop'); }
@@ -695,8 +699,8 @@ const DRAW = {
       nine(g, u.tagen ? 'lapp' : 'bubbla', p.x, yy, p.w, rh);
       icon(g, u.tagen ? 'bock' : 'uppdrag', p.x + 3, yy + 4);
       text(g, fit(t(def.namn, u.mal), p.w - 24), p.x + 22, yy + 7);
-      bar(g, p.x + 4, yy + 27, p.w - 80, n / u.mal, 6, klar ? C.green : C.gold);
-      text(g, `${n}/${u.mal}`, p.x + p.w - 74, yy + 27, { font: 'small', align: 'right', color: C.brown });
+      bar(g, p.x + 4, yy + 32, p.w - 80, n / u.mal, 7, klar ? C.green : C.gold);
+      text(g, `${n}/${u.mal}`, p.x + p.w - 77, yy + 23, { font: 'small', align: 'right', color: C.brown });
       if (u.tagen) text(g, t('Klart'), p.x + p.w - 34, yy + 26, { font: 'small', align: 'center', color: C.green2 });
       else button(g, p.x + p.w - 68, yy + rh - 25, 64, 21, '+' + tal(u.kr), () => { u.tagen = true; save.kr += u.kr; geXp(5); persist(); play('belonning'); G.happy('uppdrag'); }, { color: klar ? 'gul' : 'gradde', icon: 'mynt', font: 'small', disabled: !klar });
     });

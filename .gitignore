@@ -6,3 +6,4 @@ build/
 *.ipa
 .secrets/
 shots/
+tools/out/

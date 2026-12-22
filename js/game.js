@@ -255,6 +255,15 @@ export function ritaHud(g) {
 const RAD = [
   ['gang', 'gang', 'Gång'], ['inh', 'inhagnad', 'Hägn'], ['kiosk', 'kiosk', 'Kiosk'], ['tjanst', 'soptunna', 'Service'], ['dekor', 'dekor', 'Dekor'], ['personal', 'personal', 'Personal'], ['riv', 'riva', 'Riv'],
 ];
+// texterna under ikonraden: centrerade, men knuffade isär så att två långa ord bredvid varandra får luft
+function ritaRadtext(g, rad, y, x0, x1) {
+  const b = rad.map(([s]) => tw(s, 'small')), x = rad.map(([, c], i) => c - b[i] / 2), LUFT = Math.max(2, Math.min(4, (x1 - x0 - b.reduce((s, v) => s + v, 0)) / (b.length - 1)));
+  for (let varv = 0; varv < 60; varv++) {
+    for (let i = 1; i < x.length; i++) { const d = x[i - 1] + b[i - 1] + LUFT - x[i]; if (d > 0) { x[i - 1] -= d / 2; x[i] += d / 2; } }
+    x[0] = Math.max(x0, x[0]); const n = x.length - 1; x[n] = Math.min(x1 - b[n], x[n]);
+  }
+  rad.forEach(([s], i) => text(g, s, Math.round(x[i]), y, { font: 'small', color: C.paper, outline: C.ink }));
+}
 function ritaByggrad(g, x0, x1) {
   const v = verktyg, by = ui.H - 37;     // ikonerna har text under sig
   const n = RAD.length, bw = 24, gap = Math.max(1, Math.min(4, Math.floor((ui.W - 14 - n * bw) / (n - 1)))), tot = n * bw + (n - 1) * gap;
@@ -270,9 +279,10 @@ function ritaByggrad(g, x0, x1) {
       else if (id === 'personal') G.menus.visa('personal');
       else G.menus.visa('bygg', id);
       G.guideDone?.('bygg:' + id);
-    }, { size: bw, aktiv, color: id === 'riv' ? 'rod' : 'gradde', label: fit(t(lab), bw + gap + 8, 'small') });
+    }, { size: bw, aktiv, color: id === 'riv' ? 'rod' : 'gradde', });
     L['rad_' + id] = [x, by, bw, bw];
   });
+  ritaRadtext(g, RAD.map(([, , lab], i) => [fit(t(lab), bw + gap + 8, 'small'), bx0 + i * (bw + gap) + bw / 2]), by + bw + 2, Math.max(2, bx0 - 3), Math.min(ui.W - 2, bx0 + tot + 3));
   // verktygets rad: vad man gör nu + Klar
   if (v.typ !== 'titta') {
     let s = '';

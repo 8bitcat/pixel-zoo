@@ -93,54 +93,55 @@ export function para(ctx, s, x, y, maxW, o = {}) {
 export const paraH = (s, maxW, font = 'med', lh = 0) => wrap(s, maxW, font).length * (lh || lineH(font));
 
 // ---------- 9-delade bitar, ritade i kod ----------
-// pergament: ljust papper, 1 bildpunkt mörkbrun kant, ljus överkant, mörk underkant, små hörnprydnader
-function ritaPergament(P, w, h, papper = PAL.papper) {
-  P.rect(1, 1, w - 2, h - 2, papper[0]);
-  P.rect(1, h - 3, w - 2, 2, papper[2]); P.rect(1, h - 4, w - 2, 1, papper[1]);
-  P.rect(2, 1, w - 4, 1, PAL.vitt[0]);
-  P.ram(0, 0, w, h, PAL.tra[4]);
-  P.px(0, 0, -1); P.px(w - 1, 0, -1); P.px(0, h - 1, -1); P.px(w - 1, h - 1, -1);
-  P.px(1, 1, PAL.tra[4]); P.px(w - 2, 1, PAL.tra[4]); P.px(1, h - 2, PAL.tra[4]); P.px(w - 2, h - 2, PAL.tra[4]);
-  for (const [x, y] of [[3, 3], [w - 4, 3], [3, h - 6], [w - 4, h - 6]]) P.px(x, y, papper[3]);
+// hörnen är rundade i två steg, ljuset kommer uppifrån vänster och varje bit har en mörk ton nederst
+const INK2 = 0x3a2420, M = A.mix;
+const horn = (P, x, y, w, h, n = 2) => { for (let j = 0; j < n; j++) for (let i = 0; i < n - j; i++) for (const [a, b] of [[x + i, y + j], [x + w - 1 - i, y + j], [x + i, y + h - 1 - j], [x + w - 1 - i, y + h - 1 - j]]) P.px(a, b, -1); };
+// en fylld, rundad platta: kant, ljus överkant och mörk underkant
+function platta(P, x, y, w, h, [l, m, s], kant, n = 2) {
+  P.rect(x, y, w, h, kant); horn(P, x, y, w, h, n);
+  for (let j = 1; j < h - 1; j++) { const d = j < n ? n - j : j > h - 1 - n ? n - (h - 1 - j) : 1; const u = Math.max(1, d); P.rect(x + u, y + j, w - 2 * u, 1, j === 1 ? l : j === h - 2 ? s : m); if (j > 1 && j < h - 2) { P.px(x + u, y + j, M(l, m, 0.35)); P.px(x + w - 1 - u, y + j, M(m, s, 0.6)); } }
+}
+const PAPP = PAL.papper;
+// pergamentet i en träram: mörk kant, ljust trä, skuggan ramen kastar på papperet och guldnitar i hörnen
+function ritaPergament(P, w, h) {
+  platta(P, 0, 0, w, h, [0xf0c088, 0xc48a50, 0x7c4c2c], INK2, 2);
+  P.rect(2, 2, w - 4, h - 5, 0x80502e);
+  P.rect(3, 3, w - 6, h - 7, PAPP[0]); P.rect(3, 3, w - 6, 1, M(PAPP[2], PAPP[3], 0.4)); P.rect(3, 3, 1, h - 7, PAPP[1]); P.rect(3, h - 5, w - 6, 1, PAPP[1]);
+  for (const [x, y] of [[2, 2], [w - 4, 2], [2, h - 5], [w - 4, h - 5]]) { P.rect(x, y, 2, 2, 0xe0a838); P.px(x, y, 0xfff0a8); P.px(x + 1, y + 1, 0x8c5820); }
 }
 const NINE = {
   pergament: { w: 24, h: 24, s: 6, rita: (P) => ritaPergament(P, 24, 24) },
-  lapp: { w: 16, h: 16, s: 5, rita: (P) => { P.rect(1, 1, 14, 14, PAL.papper[1]); P.rect(1, 13, 14, 2, PAL.papper[2]); P.rect(2, 1, 12, 1, PAL.papper[0]); P.ram(0, 0, 16, 16, PAL.papper[4]); P.px(0, 0, -1); P.px(15, 0, -1); P.px(0, 15, -1); P.px(15, 15, -1); } },
-  bubbla: { w: 16, h: 16, s: 5, rita: (P) => { P.rect(1, 1, 14, 14, PAL.vitt[0]); P.rect(1, 13, 14, 2, PAL.vitt[1]); P.ram(0, 0, 16, 16, PAL.tra[4]); P.px(0, 0, -1); P.px(15, 0, -1); P.px(0, 15, -1); P.px(15, 15, -1); P.px(1, 1, PAL.tra[4]); P.px(14, 1, PAL.tra[4]); P.px(1, 14, PAL.tra[4]); P.px(14, 14, PAL.tra[4]); } },
-  // trä: plankor med fogar, ljus överkant, mörk underkant
+  // papperslappen: tunn kant och en skugga i nederkanten, så att den ligger på pergamentet
+  lapp: { w: 16, h: 16, s: 5, rita: (P) => { platta(P, 0, 0, 16, 16, [0xfffaf0, PAPP[1], PAPP[3]], M(PAPP[4], 0x7c5030, 0.45), 2); P.rect(2, 13, 12, 1, PAPP[2]); } },
+  bubbla: { w: 16, h: 16, s: 5, rita: (P) => { platta(P, 0, 0, 16, 16, [0xffffff, 0xfff8ec, 0xd8c4b0], INK2, 3); P.rect(3, 13, 10, 1, 0xf0e0cc); } },
+  // träskylten: två brädor med ådring, fogar och guldspikar
   tra: { w: 24, h: 16, s: 5, rita: (P) => {
-    P.rect(1, 1, 22, 14, PAL.tra[1]); P.rect(1, 1, 22, 1, PAL.tra[0]); P.rect(1, 13, 22, 2, PAL.tra[3]);
-    P.rect(1, 7, 22, 1, PAL.tra[2]); for (const x of [7, 16]) { P.rect(x, 2, 1, 5, PAL.tra[2]); } P.rect(11, 8, 1, 5, PAL.tra[2]);
-    P.ram(0, 0, 24, 16, PAL.tra[4]); P.px(0, 0, -1); P.px(23, 0, -1); P.px(0, 15, -1); P.px(23, 15, -1);
-    P.px(2, 2, PAL.gul[1]); P.px(21, 2, PAL.gul[1]); P.px(2, 12, PAL.gul[2]); P.px(21, 12, PAL.gul[2]);
+    platta(P, 0, 0, 24, 16, [0xf0bc80, 0xb87c48, 0x6c4028], INK2, 2);
+    for (let y = 2; y < 14; y++) for (let x = 2; x < 22; x++) if (A.hash(x >> 2, y, 77) < 0.22) P.px(x, y, A.hash(x >> 2, y, 78) < 0.5 ? 0xcc9058 : 0xa06a3c);
+    P.rect(1, 7, 22, 1, 0x7c4c2c); P.rect(1, 8, 22, 1, 0xd8a068); P.rect(1, 13, 22, 1, 0x8c5834);
+    for (const [x, y] of [[2, 3], [20, 3], [2, 11], [20, 11]]) { P.px(x, y, 0xffe890); P.px(x + 1, y, 0xb07c28); }
   } },
-  hud: { w: 16, h: 16, s: 5, rita: (P) => { ritaPergament(P, 16, 16); } },
-  mork: { w: 12, h: 12, s: 4, rita: (P) => { P.rect(1, 1, 10, 10, PAL.tra[4]); P.rect(1, 1, 10, 1, PAL.tra[3]); P.ram(0, 0, 12, 12, 0x2a1c1e); P.px(0, 0, -1); P.px(11, 0, -1); P.px(0, 11, -1); P.px(11, 11, -1); } },
+  hud: { w: 16, h: 16, s: 5, rita: (P) => { platta(P, 0, 0, 16, 16, [0xf0c088, 0xb87c48, 0x7c4c2c], INK2, 2); P.rect(2, 2, 12, 11, PAPP[0]); P.rect(2, 2, 12, 1, PAPP[2]); P.rect(2, 3, 1, 10, PAPP[1]); P.rect(2, 12, 12, 1, PAPP[1]); } },
+  mork: { w: 12, h: 12, s: 4, rita: (P) => { platta(P, 0, 0, 12, 12, [0x34201c, 0x5c3a2a, 0x7c5238], 0x2a1c1e, 2); } },
 };
-// knappar: rundad platta med läpp (mörkare underkant) som försvinner när man trycker
+// knapparna: rundad platta med ljus båge upptill och en tjock läpp som försvinner när man trycker
 const KNAPP = {
-  gron: [PAL.gras[0], PAL.gras[1], PAL.gras[3], PAL.gras[4]],
-  orange: [0xffc070, 0xf09838, 0xc06a28, 0x8c4a1e],
-  gul: [PAL.gul[0], PAL.gul[1], PAL.gul[2], PAL.gul[3]],
-  gradde: [PAL.vitt[0], PAL.papper[1], PAL.papper[3], PAL.papper[4]],
-  tra: [PAL.tra[0], PAL.tra[1], PAL.tra[3], PAL.tra[4]],
-  rod: [PAL.rod[0], PAL.rod[1], PAL.rod[2], PAL.rod[3]],
-  bla: [PAL.bla[0], PAL.bla[1], PAL.bla[2], PAL.bla[3]],
-  lila: [PAL.lila[0], PAL.lila[1], PAL.lila[2], PAL.lila[3]],
+  gron: [0xc8ec78, 0x84c448, 0x549a3c, 0x346c30], orange: [0xffd488, 0xf49c3c, 0xcc6c2c, 0x8c4420], gul: [0xfff4a8, 0xf8cc48, 0xd09430, 0x8c5c20],
+  gradde: [0xffffff, 0xfcecc8, 0xd8b888, 0x94704c], tra: [0xf0bc80, 0xb87c48, 0x8c5834, 0x56341f], rod: [0xffa48c, 0xe45848, 0xb03840, 0x742434],
+  bla: [0xa8d0fc, 0x5490e0, 0x386cb8, 0x284880], lila: [0xdcb0f4, 0xa470d0, 0x7a4ca8, 0x4c2c78],
 };
 for (const [k, [l, b, s, m]] of Object.entries(KNAPP)) {
+  const kant = M(m, 0x2a1c1e, 0.5);
   const knapp = (nere) => (P) => {
-    const top = nere ? 2 : 0, bot = 16;
-    P.rect(1, top + 1, 14, bot - top - 2, b);
-    if (!nere) P.rect(1, 12, 14, 3, s);              // läppen
-    P.rect(2, top + 1, 12, 1, l); P.rect(1, top + 2, 1, nere ? 10 : 8, l);
-    P.ram(0, top, 16, bot - top, mix40(m));
-    P.px(0, top, -1); P.px(15, top, -1); P.px(0, 15, -1); P.px(15, 15, -1);
+    const top = nere ? 2 : 0;
+    if (!nere) { platta(P, 0, 2, 16, 14, [s, s, m], kant, 2); P.rect(1, 13, 14, 1, M(s, m, 0.35)); }
+    platta(P, 0, top, 16, nere ? 14 : 13, [l, b, M(b, s, 0.55)], kant, 2);
+    if (!nere) { P.rect(1, 12, 14, 1, s); P.rect(1, 13, 14, 1, M(s, m, 0.4)); P.rect(2, 14, 12, 1, m); }
+    P.rect(2, top + 2, 12, 1, M(l, b, 0.55)); P.px(2, top + 1, 0xffffff); P.px(3, top + 1, M(l, 0xffffff, 0.5));
   };
   NINE['k_' + k] = { w: 16, h: 16, s: 5, rita: knapp(false) };
   NINE['k_' + k + '_n'] = { w: 16, h: 16, s: 5, rita: knapp(true) };
 }
-function mix40(c) { return A.mix(A.mul(c, 0.7), 0x2a1c1e, 0.4); }
 
 export function nine(ctx, name, x, y, w, h) {
   const d = NINE[name] || NINE.pergament;
@@ -222,11 +223,9 @@ export function iconButton(ctx, x, y, name, onTap, o = {}) {
     text(ctx, s, x + sz - bw / 2 + 3, y + sz - 7, { font: 'small', align: 'center', color: o.badgeInk || C.cream });
   }
 }
-export function prick(ctx, x, y) {
-  const p = Math.round(Math.abs(Math.sin(ui.t * 4)) * 1);
-  ctx.fillStyle = C.ink; ctx.fillRect(x - 1, y - 1 - p, 7, 7);
-  ctx.fillStyle = C.red2; ctx.fillRect(x, y - p, 5, 5);
-  ctx.fillStyle = '#ff9a84'; ctx.fillRect(x + 1, y + 1 - p, 1, 1);
+export function prick(ctx, x, y) {   // rött märke, rund knopp
+  const s = egen('ui:prick', 9, 9, (P) => { for (let j = 0; j < 9; j++) for (let i = 0; i < 9; i++) { const d = Math.hypot(i - 4, j - 4); if (d < 4.4) P.px(i, j, d > 3.4 ? 0x5c1c28 : i + j < 6 ? 0xff8c74 : i + j > 10 ? 0xb43040 : 0xe84c44); } P.px(3, 2, 0xfff0e0); P.px(2, 3, 0xffc8b8); });
+  blit(ctx, s, x - 2, y - 2 - Math.round(Math.abs(Math.sin(ui.t * 4))));
 }
 // panel med träskylt och stängknapp → inre rektangel
 export function panel(ctx, x, y, w, h, title, onClose) {
@@ -246,21 +245,20 @@ export function panel(ctx, x, y, w, h, title, onClose) {
 // stapel: v 0..1, färg
 export function bar(ctx, x, y, w, v, h = 6, farg = C.green) {
   x = Math.round(x); y = Math.round(y);
-  ctx.fillStyle = C.brown2; ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = C.paper3; ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
   const f = Math.round((w - 2) * Math.max(0, Math.min(1, v)));
-  if (f > 0) { ctx.fillStyle = farg; ctx.fillRect(x + 1, y + 1, f, h - 2); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x + 1, y + 1, f, 1); }
+  ctx.fillStyle = C.brown2; ctx.fillRect(x + 1, y, w - 2, h); ctx.fillRect(x, y + 1, w, h - 2);
+  ctx.fillStyle = '#c8a878'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2); ctx.fillStyle = '#e4cca0'; ctx.fillRect(x + 1, y + 2, w - 2, h - 3);
+  if (f > 0) {
+    ctx.fillStyle = farg; ctx.fillRect(x + 1, y + 1, f, h - 2);
+    ctx.fillStyle = 'rgba(255,255,240,.5)'; ctx.fillRect(x + 1, y + 1, f, 1); ctx.fillStyle = 'rgba(60,24,40,.25)'; ctx.fillRect(x + 1, y + h - 2, f, 1);
+    if (f < w - 2) ctx.fillRect(x + f, y + 1, 1, h - 2);
+  }
 }
-export const dim = (ctx, a = 0.45) => { ctx.fillStyle = `rgba(42,28,30,${a})`; ctx.fillRect(0, 0, ui.W, ui.H); };
+export const dim = (ctx, a = 0.45) => { ctx.fillStyle = `rgba(42,28,30,${a})`; ctx.fillRect(0, -120, ui.W + 2, ui.H + 240); };   // även bakom klockan och hemlinjen
 export const fmtTid = (s) => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`; };
 // pil som pekar nedåt mot (x, y) (guiden)
 export function pil(ctx, x, y) {
-  x = Math.round(x); y = Math.round(y - Math.abs(Math.sin(ui.t * 5)) * 4);
-  ctx.fillStyle = C.ink;
-  for (let i = 0; i < 7; i++) ctx.fillRect(x - i - 1, y - i - 1, 2 * i + 3, 1);
-  ctx.fillRect(x - 3, y - 16, 7, 9);
-  ctx.fillStyle = C.gold;
-  for (let i = 0; i < 5; i++) ctx.fillRect(x - i, y - i - 2, 2 * i + 1, 1);
-  ctx.fillRect(x - 2, y - 15, 5, 8);
+  const s = egen('ui:pil', 17, 19, (P) => { for (let j = 0; j < 17; j++) { const r = j < 8 ? 3 : 16 - j - 1; for (let i = -r; i <= r; i++) P.px(8 + i, j + 1, i < -r + 2 || j === 0 ? 0xfff4a8 : i > r - 2 ? 0xd08c28 : 0xf8cc48); } P.kontur(); });
+  blit(ctx, s, Math.round(x) - 8, Math.round(y - Math.abs(Math.sin(ui.t * 5)) * 4) - 18);
 }
 export { hex };

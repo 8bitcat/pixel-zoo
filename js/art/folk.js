@@ -1,305 +1,80 @@
-// Pixel Zoo – folket i parken: besökare, barn, djurskötare och städare. Drömgården-stilen, ritat i kod.
-// Varje figur: w 14, h 24, ram 12 = riktning × 4 + ruta (riktning 0 ner/mot kameran, 1 upp/ryggen, 2 höger;
-// ruta 0 står, 1 går A, 2 står, 3 går B). Fötterna står på rad 22, rad 23 och kolumn 0/13 är tomma för konturen.
-// Huvudet är 8 rader (ca 1/3), ögonen 2×2 med glimt, rosa kind. Renderaren lägger sel-out och markskugga.
-const A = window.ARK, PAL = A.PAL, mix = A.mix, mul = A.mul;
+// js/art/folk.js – besökare, barn, djurskötare och städare (omritade 22 dec 2026, Drömgården-stilen).
+// w 18, h 25, ram 12 = riktning × 4 + ruta (0 ner, 1 upp, 2 höger; ruta 0 står, 1 steg A, 2 benen passerar, 3 steg B).
+// Fötterna står på rad 23. Kroppen är 8 bred och centrerad på x 8,5. gfx.js lägger konturen, renderaren markskuggan.
+const A = window.ARK, mix = A.mix;
+const r4 = (b, l = 0.32, d = 0.3) => [mix(b, 0xfff0c8, l), b, mix(b, 0x502848, d), mix(b, 0x38182c, d + 0.26)];
+const HUD = [r4(0xf8cca4, 0.35, 0.26), r4(0xe8b080, 0.32, 0.28), r4(0xc48858, 0.3, 0.3), r4(0x96623e, 0.28, 0.32), r4(0x744a34, 0.26, 0.34)];
+const K = { rod: r4(0xdc5044), rosa: r4(0xf08c9c), gul: r4(0xf4c848), orange: r4(0xee8c38), bla: r4(0x4c88d4), jeans: r4(0x4870b4), marin: r4(0x485890), lila: r4(0x9c68c8), gron: r4(0x74b444), skog: r4(0x58903c), sand: r4(0xdcbc7c), vit: r4(0xf4e8d4, 0.7, 0.22), brun: r4(0x98603a), mint: r4(0x64bca4), halm: r4(0xecd088), plat: r4(0xa8a4a0), svart: r4(0x54424a) };
+const HAR = { brun: r4(0x7c4a2c), blond: r4(0xecc058), svart: r4(0x40303a, 0.22), rod: r4(0xd06830), gra: r4(0xd8ccbc, 0.5), kastanj: r4(0x984e2c) };
+const OGA = 0x38202a;
 
-// ---------- färger: ramper ljus → bas → skugga → mörk, nära ARK.PAL ----------
-const ramp = (l, b, s, d) => ({ l, b, s, d: d ?? mul(s, 0.78) });
-const KL = {
-  rod:      ramp(0xff9a84, 0xe8604c, 0xc23e3a, 0x8c2636),
-  rosa:     ramp(0xffc8c0, 0xf2909a, 0xd0647c, 0xa04460),
-  gul:      ramp(0xfff0a0, 0xf6d050, 0xd8a030, 0xa87020),
-  orange:   ramp(0xffc078, 0xf09848, 0xd06c30, 0xa04c24),
-  bla:      ramp(0x9cc4f4, 0x5a90dc, 0x3d6cb8, 0x284a88),
-  jeans:    ramp(0x7aa4e0, 0x4a78c4, 0x34589c, 0x243e74),
-  marin:    ramp(0x7484bc, 0x50609c, 0x3a467a, 0x2a3058),
-  lila:     ramp(0xcca0e6, 0xa874d0, 0x7a4ca8, 0x52307c),
-  gron:     ramp(0xb4dc6c, 0x86c04a, 0x5e9c3c, 0x447a32),
-  skog:     ramp(0x8cbc5a, 0x62983e, 0x467832, 0x325a28),
-  sand:     ramp(0xf2dca0, 0xe2c27e, 0xc8a062, 0xa07c48),
-  vit:      ramp(0xfff8ec, 0xf0e4cc, 0xd8c8ac, 0xb4a488),
-  brun:     ramp(0xc98e52, 0xa46a3a, 0x7c4a2a, 0x56321e),
-  halm:     ramp(0xfff4c0, 0xf2d890, 0xd8b468, 0xa88848),
-  plat:     ramp(0xe6e0d4, 0xbcb4a6, 0x8e867a, 0x645e58),   // hinken: varm plåt (sten-rampen)
-  sko:      ramp(0xa46a3a, 0x7c4a2a, 0x56321e, 0x3e2418),
-  skoMork:  ramp(0x7a5a50, 0x5a403a, 0x402c2a, 0x2e2020),
-  skoVit:   ramp(0xfff8ec, 0xe4d4b8, 0xbca484, 0x8c7458),
-  skoRod:   ramp(0xf07a60, 0xc8463c, 0x92293a, 0x6a1c28),
-};
-const HAR = {
-  brun:    ramp(0xb07848, 0x8a5634, 0x643c24, 0x4a2a1a),
-  blond:   ramp(0xfff0a0, 0xf2cc58, 0xd4a03a, 0xa87828),
-  svart:   ramp(0x6e5048, 0x4c3632, 0x382628, 0x2a1c1e),
-  rod:     ramp(0xf8a060, 0xe0743a, 0xb4502a, 0x86381e),
-  gra:     ramp(0xfff8ec, 0xe6dccc, 0xc6b8a2, 0x9c907e),
-  kastanj: ramp(0xc8804c, 0xa45c34, 0x7c4026, 0x5a2c1c),
-};
-const OGA = 0x3a2420, GLIMT = 0xfff8ec;
-
-// ---------- frisyrer som teckenkartor: 14 tecken breda, första raden = huvudets topp − 3 ----------
-// L/B/S/D = hårets ramp. '.' = inget. Huvudet (hud) ritas först, sedan håret ovanpå.
-// Framifrån är huvudet x 2–11 (rad 0 och 7 x 3–10), från sidan x 3–11 med ansiktet åt höger.
-const FRISYR = {
-  kort: {
-    fram: ['', '', '....LLBBBB', '...LLBBBBBS', '..LBBBBBBBBS', '..BBBSBBBSBS', '..B........S'],
-    bak:  ['', '', '....LLBBBB', '...LBBBBBBS', '..LBBBBBBBBS', '..BBBBBBBBBS', '..BBBBBBBBBS', '..BBBBBBBBSS', '..SBBBBBBBSS', '..SSBBBBBSSS', '...S......S'],
-    sida: ['', '', '.....LLBBB', '....LBBBBBB', '...LBBBBBBBS', '...BBBBBB.BS', '...BBBB', '...BBB', '...BBS', '...SS'],
-  },
-  lang: {
-    fram: ['', '', '....LLBBBB', '...LLBBBBBS', '..LBBBBBBBBS', '.LBBBBS.BBBBS', '.LB........BS', '.LB........BS', '.BB........SS', '.BS........SS', '.BS........SD', '.BS........SD', '.SS........DD'],
-    bak:  ['', '', '....LLBBBB', '...LBBBBBBS', '..LBBBBBBBBS', '..BBBBBBBBBS', '.LBBBBBBBBBS', '.BBBBBBBBBBSS', '.BBBBBBBBBBSS', '.BBBBBBBBBBSS', '.BSBBBBBBBSSD', '..SSBSBBSBSD', '...S.S..S.S'],
-    sida: ['', '', '.....LLBBB', '....LBBBBBB', '...LBBBBBBBS', '..LBBBBBB.BS', '..BBBBB', '..BBBB', '..BBBS', '..BBSS', '..BSS', '..SSD', '..SD'],
-  },
-  tofs: {
-    fram: ['', '', '....LLBBBB', '...LLBBBBBS', '..LBBBBBBBBS', '..BBBBS.BBBSS', '..B........SS', '...........SS', '............S'],
-    bak:  ['', '', '....LLBBBB', '...LBBBBBBS', '..LBBBBBBBBS', '..BBBBBBBBBS', '..BBBBRRBBBS', '..SBBBBBBBSS', '...SSBBSSSS', '.....BS', '.....BS', '......S'],
-    sida: ['', '', '.....LLBBB', '....LBBBBBB', '...LBBBBBBBS', '..LBBBBBB.BS', '.LRBBBB', '.BBBBBB', '.BS.BBS', '.BS.SS', '..S'],
-  },
-  lockig: {
-    fram: ['', '....LBBBBS', '..LLBLBBBBBS', '.LBBLBBBLBBBS', '.LBBBBBBBBBBS', '.BBBSBBSBBSBS', '.BB........SS', '.BS........SS', '..S........S'],
-    bak:  ['', '....LBBBBS', '..LLBLBBBBBS', '.LBBLBBBLBBBS', '.LBBBBBBBBBBS', '.BBBBBLBBBBBS', '.BBLBBBBBBBSS', '.BBBBBBBBBBSS', '..SBBBBBBBSS', '...SSSSSSSS'],
-    sida: ['', '.....LBBBS', '...LLBLBBBBS', '..LBBLBBBLBBS', '..LBBBBBBBBBS', '..BBBBBBBS.S', '..BBBLB', '..BBBB', '..BBBS', '...SS'],
-  },
-  flator: {
-    fram: ['', '', '....LLBBBB', '...LLBBBBBS', '..LBBBBBBBBS', '..BBBSBBSBBS', '.RB........SR', '.LB........SS', '.BS........SS', '.BS........SD', '..S........D'],
-    bak:  ['', '', '....LLBBBB', '...LBBBBBBS', '..LBBBBBBBBS', '..BBBBSBBBBS', '.RBBBBSBBBBSR', '.LBBBBSBBBBSS', '.BSBBBSBBBSSS', '.BS.SSSSSS.SD', '..S........D'],
-    sida: ['', '', '.....LLBBB', '....LBBBBBB', '...LBBBBBBBS', '...BBBBBB.BS', '..RBBBB', '..LBBB', '..BSBS', '..BS', '...S'],
-  },
-  snagg: { // kortklippt, mest vid tinningarna
-    fram: ['', '', '....LBBBBB', '...LBBBBBBS', '..LBBBBBBBBS', '..BB......SS', '..S........S'],
-    bak:  ['', '', '....LBBBBB', '...LBBBBBBS', '..LBBBBBBBBS', '..BBBBBBBBBS', '..BBBBBBBBBS', '..BBBBBBBBSS', '..SBBBBBBBSS', '...SSSSSSSS'],
-    sida: ['', '', '.....LBBBB', '....LBBBBBB', '...LBBBBBBSS', '...BBBBB', '...BBB', '...BS', '...S'],
-  },
-};
-// hattar: samma format. L/B/S/D = hattens ramp, R/r = bandets ljus/skugga, W = märke
-const HATT = {
-  keps: {
-    fram: ['', '', '....LLBBBB', '...LBBWBBBS', '..LBBBBBBBBS', '..SSSSSSSSSD'],
-    bak:  ['', '', '....LLBBBB', '...LBBBBBBS', '..LBBBBBBBBS', '..BBS....SBS'],
-    sida: ['', '', '.....LLBBB', '....LBBBBBB', '...LBBBBBBBS', '...BBBBBSSSSS'],
-  },
-  solhatt: {
-    fram: ['', '....LLBBBS', '...LLBBBBBS', '...RRRRRRrr', '.LLBBBBBBBBBS', '..SSS....SSS'],
-    bak:  ['', '....LLBBBS', '...LLBBBBBS', '...RRRRRRrr', '.LLBBBBBBBBBS', '..SSS....SSS'],
-    sida: ['', '.....LBBBS', '....LLBBBBS', '....RRRRRrr', '.LLBBBBBBBBBS', '..SS.....SS'],
-  },
-  safari: {
-    fram: ['', '.....LBBB', '...LLBBBBBS', '...RRRRRRrr', '.LBBBBBBBBBBS', '.S..........S'],
-    bak:  ['', '.....LBBB', '...LLBBBBBS', '...RRRRRRrr', '.LBBBBBBBBBBS', '.S..........S'],
-    sida: ['', '.....LBBB', '....LBBBBBS', '....RRRRRrr', '.LBBBBBBBBBBS', '.S..........S'],
-  },
-};
-
-function karta(P, oy, rows, pal){
-  for(let j = 0; j < rows.length; j++){ const r = rows[j];
-    for(let i = 0; i < r.length; i++){ const c = pal[r[i]]; if(c != null) P.px(i, oy + j, c); } }
-}
-
-// ---------- själva figuren ----------
-// L: { hud 0–4, har: ramp, frisyr, hatt?, hattF?: ramp, band?: ramp, troja: ramp, byxa: ramp, kjol?, shorts?, kortarm?,
-//      overall?: ramp, sko?: ramp, barn?, ryggsack?: ramp, sak?: 'ballong'|'glass'|'hink'|'kvast' }
-function figur(P, f, L){
-  const dir = Math.floor(f / 4) % 3, ruta = f % 4, gar = ruta === 1 || ruta === 3, fas = ruta === 1 ? 1 : ruta === 3 ? -1 : 0;
-  const barn = !!L.barn, bob = gar ? 1 : 0;
-  const T = (barn ? 7 : 3) + bob;          // huvudets översta rad (håret börjar en rad ovanför)
-  const tT = T + 8, tH = barn ? 4 : 6;     // bålen
-  const lT = tT + tH;                      // benen börjar
-  const ST = 21;                           // skons översta rad (sulan på rad 22)
-  const hd = PAL.hud[L.hud], H = ramp(hd[0], hd[1], hd[2], mul(hd[2], 0.85));
-  const c = L.troja, sk = L.sko || KL.sko, ov = L.overall;
-  const px = (x, y, col) => P.px(x, y, col);
-  const KIND = mix(H.l, 0xe8604c, 0.42), MUN = mix(0xc23e3a, H.s, 0.25);
-  const tx0 = barn ? 4 : 3, tx1 = barn ? 9 : 10;          // bålen framifrån
-  const sak = L.sak, haller = sak === 'hink' || sak === 'kvast' || sak === 'glass' || sak === 'ballong';
-
-  // benets färg på rad y: byxa, kjol eller hud
-  const kjolRader = barn ? 1 : 2;
-  const ben = y => {
-    if(L.kjol) return y < lT + kjolRader ? null : H;
-    if(L.shorts) return y < lT + 1 ? (ov || L.byxa) : H;
-    return ov || L.byxa;
-  };
-  const tröja = (x, y, x0, x1) => {   // bålens färg vid (x, y)
-    const r = c;
-    return x === x0 ? r.l : x === x1 ? r.s : r.b;
-  };
-  const hairPal = { L: L.har.l, B: L.har.b, S: L.har.s, D: L.har.d, R: (L.rosett || KL.rod).b };
-  const hatPal = L.hatt ? { L: L.hattF.l, B: L.hattF.b, S: L.hattF.s, D: L.hattF.d, R: (L.band || KL.rod).b, r: (L.band || KL.rod).s, W: KL.vit.l } : null;
-  const handY = tT + tH - 1;
-
-  // ---------- saker bakom figuren ----------
-  const ballong = (bx) => {   // ballongen ovanför, snöret ned till handen
-    const by = T - 6;
-    const BAL = KL.rod;
-    P.rect(bx, by, 3, 4, BAL.b); px(bx - 1, by + 1, BAL.b); px(bx - 1, by + 2, BAL.s); px(bx + 3, by + 1, BAL.s); px(bx + 3, by + 2, BAL.s);
-    px(bx, by, BAL.l); px(bx + 2, by + 3, BAL.s); px(bx + 1, by + 3, BAL.s); px(bx, by + 3, BAL.b);
-    px(bx, by + 1, GLIMT);
-    px(bx + 1, by + 4, BAL.d);
-    return { x: bx + 1, y: by + 5 };
-  };
-
-  // glasstrut: handen håller spetsen (hx, y0 + 1), kulan högst upp. sx = åt vilket håll den lutar
-  const glass = (hx, hy, sx) => {   // handen i (hx, hy), struten ovanför och utåt, kulan överst
-    const G = KL.rosa, S = KL.sand;
-    px(hx + sx, hy - 1, S.s); px(hx + sx, hy - 2, S.b); px(hx + 2 * sx, hy - 2, S.s); px(hx + 2 * sx, hy - 1, S.d);
-    px(hx, hy - 3, G.b); px(hx + sx, hy - 3, G.b); px(hx + 2 * sx, hy - 3, G.s);
-    px(hx + sx, hy - 4, G.l); px(hx + 2 * sx, hy - 4, G.b); px(hx + sx, hy - 4, GLIMT);
-    px(hx + 2 * sx, hy - 5, KL.rod.b);
-  };
-
-  if(dir === 0 || dir === 1){
-    const bak = dir === 1;
-    // ---------- ben och skor ----------
-    for(const [sida, x0] of [[0, 4], [1, 7]]){
-      const lyft = (fas === 1 && sida === 0) || (fas === -1 && sida === 1) ? 1 : 0;
-      const st = ST - lyft;
-      for(let y = lT; y < st; y++){ const r = ben(y); if(!r) continue;
-        if(sida === 0){ px(4, y, r.b); px(5, y, r.b); px(6, y, r.s); }
-        else { px(7, y, r.b); px(8, y, r.b); px(9, y, r.s); } }
-      if(sida === 0){ px(4, st, bak ? sk.s : sk.l); px(5, st, sk.b); px(6, st, sk.b); px(4, st + 1, sk.s); px(5, st + 1, sk.s); px(6, st + 1, sk.d); }
-      else { px(7, st, sk.b); px(8, st, sk.b); px(9, st, sk.s); px(7, st + 1, sk.s); px(8, st + 1, sk.d); px(9, st + 1, sk.d); }
-    }
-    // kjol
-    if(L.kjol){ const k = L.kjol;
-      for(let y = lT; y < lT + kjolRader; y++) for(let x = tx0 - 1; x <= tx1 + 1; x++)
-        px(x, y, x === tx0 - 1 ? k.l : x === tx1 + 1 ? k.s : y === lT + kjolRader - 1 ? (x % 2 ? k.s : k.b) : k.b);
-    }
-    // ---------- bål ----------
-    for(let y = tT; y < lT; y++) for(let x = tx0; x <= tx1; x++){
-      let col = tröja(x, y, tx0, tx1);
-      if(y === lT - 1 && !L.klanning) col = L.kjol ? (x === tx0 ? L.kjol.l : x === tx1 ? L.kjol.s : L.kjol.b) : (ov || L.byxa)[x === tx1 ? 's' : 'b'];
-      if(ov && y >= tT + 2) col = x === tx0 ? ov.l : x === tx1 ? ov.s : ov.b;
-      if(ov && y >= tT && y < tT + 2 && x >= 5 && x <= 8){ col = (y === tT && (x === 6 || x === 7)) ? c.b : ov.b; if(x === 8) col = ov.s; }
-      px(x, y, col);
-    }
-    if(!bak){
-      if(!ov){ px(6, tT, H.b); px(7, tT, H.s); }                       // halsringning
-      if(ov){ px(5, tT + 1, KL.gul.b); px(8, tT + 1, KL.gul.s); px(6, tT + 3, ov.l); px(7, tT + 3, ov.l); }   // knappar och ficka
-      if(L.balte && !L.kjol){ px(6, lT - 1, KL.gul.b); px(7, lT - 1, KL.gul.s); }
-      if(L.ryggsack){ const r = L.ryggsack; for(let y = tT; y < tT + 4; y++){ px(tx0 + 1, y, r.s); px(tx1 - 1, y, r.d); } }
-    } else {
-      if(ov){ P.rect(5, tT, 1, 2, ov.b); P.rect(8, tT, 1, 2, ov.s); P.rect(6, tT, 2, 2, c.b); }
-      if(L.ryggsack){ const r = L.ryggsack, x0 = tx0 + 1, x1 = tx1 - 1;
-        for(let y = tT; y < tT + (barn ? 4 : 5); y++) for(let x = x0; x <= x1; x++)
-          px(x, y, x === x0 ? r.l : x === x1 ? r.s : y === tT ? r.l : r.b);
-        P.rect(x0 + 1, tT + 2, x1 - x0 - 1, 2, r.s); px(Math.floor((x0 + x1) / 2), tT + 2, KL.gul.b); px(Math.floor((x0 + x1) / 2) + 1, tT + 2, KL.gul.s);
-      }
-    }
-    // ---------- armar ----------
-    for(const sida of [0, 1]){
-      const x = sida === 0 ? tx0 - 1 : tx1 + 1;
-      const hand = (bak ? 1 - sida : sida) === 1;              // figurens högra hand (bär saken)
-      const lyft = !(haller && hand) && gar && ((fas === 1 && sida === 1) || (fas === -1 && sida === 0)) ? 1 : 0;
-      let hy = handY - lyft;
-      for(let y = tT + 1; y < hy; y++){
-        const arm = L.kortarm && y > tT + 2 ? H : c;
-        px(x, y, sida === 0 ? arm.b : arm.s);
-      }
-      px(x, hy, sida === 0 ? H.l : H.b);
-    }
-    // ---------- huvud ----------
-    for(let r = 0; r < 8; r++){ const x0 = r === 0 || r === 7 ? 3 : 2, x1 = r === 0 || r === 7 ? 10 : 11;
-      for(let x = x0; x <= x1; x++) px(x, T + r, x === x1 || r === 7 ? H.b : H.l); }
-    if(!bak){
-      px(4, T + 3, GLIMT); px(5, T + 3, OGA); px(4, T + 4, OGA); px(5, T + 4, OGA);
-      px(8, T + 3, GLIMT); px(9, T + 3, OGA); px(8, T + 4, OGA); px(9, T + 4, OGA);
-      px(3, T + 5, KIND); px(10, T + 5, KIND);
-      px(6, T + 5, MUN); px(7, T + 5, MUN);
-    }
-    karta(P, T - 3, FRISYR[L.frisyr][bak ? 'bak' : 'fram'], hairPal);
-    if(L.hatt) karta(P, T - 3, HATT[L.hatt][bak ? 'bak' : 'fram'], hatPal);
-
-    // ---------- saker i handen ----------
-    const hx = bak ? tx0 - 1 : tx1 + 1, sx = bak ? -1 : 1;   // handens x och åt vilket håll saken sticker ut
-    if(sak === 'hink'){ const m = KL.plat, x0 = hx - 1, y0 = handY + 1;
-      for(let x = x0; x < x0 + 3; x++){ px(x, y0, x === x0 ? m.l : m.b); px(x, y0 + 1, x === x0 ? m.b : m.s); px(x, y0 + 2, x === x0 + 2 ? m.d : m.s); }
-      px(hx, y0 - 1, H.b); px(x0 + 1, y0, KL.orange.b); px(x0 + 2, y0 - 1, KL.orange.l);
-    }
-    if(sak === 'kvast'){ const t = KL.brun, x = hx + sx;
-      for(let y = tT - 3; y < 20; y++) px(x, y, y % 4 === 0 ? t.l : t.b);
-      px(x, 20, KL.rod.b); px(x - sx, 20, KL.rod.s);
-      for(let y = 21; y <= 22; y++){ px(x - sx, y, KL.gul.s); px(x, y, y === 21 ? KL.gul.l : KL.gul.b); }
-      px(x - 2 * sx, 22, KL.gul.s);
-      px(hx, handY, H.l);
-    }
-    if(sak === 'ballong'){ const b = ballong(bak ? 2 : 9), x = bak ? 1 : 12;
-      for(let y = b.y; y < handY - 1; y++) px(x, y, KL.vit.s);
-      px(x - sx, handY - 1, KL.vit.s);
-    }
-    if(sak === 'glass') glass(hx, handY, sx);
-    return;
+function figur(P, f, o) {
+  const dir = f >> 2, ruta = f & 3, barn = !!o.barn, G = 23, R = (x, y, w, h, c) => { if (w > 0 && h > 0) P.rect(x, y, w, h, c); }, X = (x, y, c) => P.px(x, y, c);
+  const ben = barn ? 4 : 6, kropp = barn ? 5 : 7, steg = ruta === 1 ? 1 : ruta === 3 ? -1 : 0, ned = steg ? 1 : 0;
+  const kt = G - ben - kropp + 1 + ned, ht = kt - 8, hud = HUD[o.hud], H = o.har, T = o.troja, B = o.byxa, S = o.sko, sida = dir === 2, rygg = dir === 1, kj = o.kjol;
+  const bt = kt + kropp;                                   // benens överkant
+  // ---------- ben ----------
+  const ettBen = (x, lyft, dx, mork) => { const t = bt - 1, b = G - 1 - lyft, F = o.shorts || kj ? hud : B, k = mork ? 1 : 0; for (let y = t; y <= b; y++) { const u = Math.round(dx * (y - t) / Math.max(1, b - t)), hy = o.shorts && y < t + 2 ? B : F; X(x + u, y, hy[k]); X(x + 1 + u, y, hy[k + 1]); if (!barn && !sida) X(x + 2 + u, y, hy[Math.min(3, k + 1)]); } const w = sida ? 4 : barn ? 2 : 3; R(x + dx, b, w, 2, S[1 + k]); R(x + dx, b, w - 1, 1, S[k]); };
+  if (sida) { ettBen(8, steg > 0 ? 1 : 0, -2 * steg, true); ettBen(7, steg < 0 ? 1 : 0, 2 * steg, false); }
+  else { const a = barn ? 6 : 5; ettBen(a, steg > 0 ? 2 : 0, 0, false); ettBen(barn ? 9 : 9, steg < 0 ? 2 : 0, 0, !barn && false); }
+  // ---------- armar bakom ----------
+  const L = o.kortarm ? 2 : 9, arm = (x, dx, dy, k) => { const n = barn ? 4 : 6; for (let i = 0; i < n; i++) { const u = Math.round(dx * i / n), F = i >= n - 1 || i >= L ? hud : T; X(x + u, kt + 1 + i + dy, F[k]); X(x + 1 + u, kt + 1 + i + dy, F[Math.min(3, k + 1)]); } };
+  if (sida) arm(8, 3 * steg, 0, 1);
+  // ---------- kropp ----------
+  const x0 = sida ? 6 : 5, w = sida ? 6 : 8;
+  for (let j = 0; j < kropp; j++) { const F = kj && j >= kropp - (barn ? 2 : 3) ? kj : !kj && j >= kropp - 1 ? B : T, ut = kj && j >= kropp - 2 ? 1 : 0; for (let i = -ut; i < w + ut; i++) { let c = i < 2 - ut ? F[0] : i >= w - 2 ? F[2] : F[1]; if (j === 0) c = mix(c, F[2], 0.35); if (kj && F === kj && (i + 9) % 3 === 0) c = F[2]; if (o.rand && F === T && j % 2 === 1) c = i >= w - 2 ? o.rand[2] : o.rand[1]; X(x0 + i, kt + j, c); } }
+  if (kj && !barn) { R(x0 - 1, bt, w + 2, 1, kj[2]); }
+  if (o.balte) { R(x0, bt - 2, w, 1, K.brun[2]); if (!rygg) X(x0 + (w >> 1), bt - 2, K.gul[0]); }
+  if (o.overall) { const V = o.overall; if (sida) { R(x0 + 1, kt + 2, w - 1, kropp - 2, V[1]); R(x0 + 1, kt + 2, 1, kropp - 2, V[0]); R(x0 + w - 1, kt + 3, 1, kropp - 3, V[2]); X(x0 + 2, kt, V[1]); X(x0 + 2, kt + 1, V[1]); } else { R(x0 + 1, kt + (rygg ? 3 : 2), w - 2, kropp - (rygg ? 3 : 2), V[1]); R(x0 + 1, kt + 3, 1, kropp - 3, V[0]); R(x0 + w - 2, kt + 3, 1, kropp - 3, V[2]); R(x0, bt - 2, w, 2, V[1]); R(x0 + w - 1, bt - 2, 1, 2, V[2]); for (const q of [1, w - 2]) R(x0 + q, kt, 1, 3, V[1]); if (!rygg) { R(x0 + 3, kt + 3, 2, 2, V[2]); X(x0 + 1, kt + 2, K.gul[0]); X(x0 + w - 2, kt + 2, K.gul[1]); } } }
+  if (!rygg && !sida && !o.overall && !o.rand && !barn) { X(8, kt, hud[1]); X(9, kt, hud[2]); if (o.krage) { X(7, kt, o.krage[0]); X(10, kt, o.krage[1]); X(8, kt + 1, o.krage[1]); X(9, kt + 1, o.krage[2]); } }
+  // ---------- armar framför ----------
+  if (sida) arm(7, -3 * steg, 0, 0); else { const n = barn ? 4 : 6; for (const [x, s] of [[3, steg], [13, -steg]]) for (let i = 0; i < n; i++) { const F = i >= n - 1 || i >= L ? hud : T, k = x === 3 ? 0 : 1; X(x, kt + 1 + i - (s > 0 ? 1 : 0), F[k]); X(x + 1, kt + 1 + i - (s > 0 ? 1 : 0), F[k + 1]); } }
+  // ---------- det man bär på kroppen ----------
+  if (o.ryggsack) { const V = o.ryggsack; if (rygg) { R(5, kt, 8, 6, V[1]); R(5, kt, 8, 1, V[0]); R(5, kt, 1, 6, V[0]); R(12, kt + 1, 1, 5, V[2]); R(6, kt + 3, 6, 1, V[3]); X(8, kt + 4, K.gul[0]); X(9, kt + 4, K.gul[1]); } else if (sida) { R(3, kt, 4, 6, V[1]); R(3, kt, 4, 1, V[0]); R(3, kt + 1, 1, 4, V[0]); R(3, kt + 5, 4, 1, V[3]); } else { R(6, kt, 1, 5, V[1]); R(11, kt, 1, 5, V[2]); } }
+  if (o.kamera && !rygg) { const cx = sida ? 11 : 7; X(cx, kt, K.brun[2]); X(cx + (sida ? 0 : 3), kt, K.brun[2]); R(cx, kt + 2, sida ? 2 : 4, 3, K.svart[2]); R(cx, kt + 2, sida ? 2 : 4, 1, K.svart[0]); X(cx + 1, kt + 3, 0xb8e4f0); }
+  // ---------- huvud: 8 × 8 ----------
+  const hx = sida ? 6 : 5, h = ht;
+  R(hx + 1, h, 6, 8, hud[1]); R(hx, h + 1, 8, 6, hud[1]); R(hx, h + 3, 1, 3, hud[0]); R(hx + 1, h + 3, 2, 1, hud[0]); R(hx + 7, h + 2, 1, 5, hud[2]); R(hx + 1, h + 7, 6, 1, hud[2]);
+  if (!rygg) {
+    if (sida) { X(hx + 8, h + 5, hud[1]); X(hx + 5, h + 4, OGA); X(hx + 5, h + 5, OGA); X(hx + 4, h + 6, mix(hud[1], 0xf06070, 0.45)); X(hx + 6, h + 7, hud[3]); X(hx + 2, h + 5, hud[2]); if (o.skagg) { R(hx + 3, h + 6, 5, 2, H[1]); X(hx + 6, h + 6, hud[3]); } if (o.glas) { R(hx + 4, h + 4, 3, 2, 0x3c5878); X(hx + 5, h + 4, 0xa8d8f0); } }
+    else { for (const e of [1, 5]) { X(hx + e + (e === 1 ? 1 : 0), h + 4, OGA); X(hx + e + (e === 1 ? 1 : 0), h + 5, OGA); } X(hx + 1, h + 6, mix(hud[1], 0xf06070, 0.45)); X(hx + 6, h + 6, mix(hud[1], 0xf06070, 0.45)); X(hx + 3, h + 6, hud[3]); X(hx + 4, h + 6, hud[3]); if (o.skagg) { R(hx, h + 6, 8, 2, H[1]); R(hx + 1, h + 7, 6, 1, H[2]); X(hx + 3, h + 6, hud[3]); X(hx + 4, h + 6, hud[3]); } if (o.glas) { for (const e of [1, 5]) { R(hx + e, h + 4, 2, 2, 0x3c5878); X(hx + e, h + 4, 0xa8d8f0); } X(hx + 3, h + 4, 0x3c5878); X(hx + 4, h + 4, 0x3c5878); } }
   }
-
-  // ======================= från sidan (vänd åt höger) =======================
-  const sx0 = barn ? 5 : 4, sx1 = barn ? 8 : 9;
-  // ballong och ryggsäck bakom
-  if(sak === 'ballong'){ const b = ballong(9); P.linje(12, b.y, 12, T + 8, KL.vit.s); P.linje(12, T + 8, 9, handY - 1, KL.vit.s); }
-  if(L.ryggsack){ const r = L.ryggsack, x0 = sx0 - 2;
-    for(let y = tT; y < tT + (barn ? 4 : 5); y++){ px(x0, y, r.l); px(x0 + 1, y, y === tT ? r.l : r.b); px(x0 + 2, y, r.s); }
-    px(x0 + 1, tT + 2, KL.gul.b); }
-  // ben: det bortre först (mörkare), sedan det närmre
-  const nBen = ST - lT;
-  const rita1Ben = (dx, nara) => {
-    for(let i = 0; i < nBen; i++){ const y = lT + i, r = ben(y); if(!r) continue;
-      const o = Math.round(dx * (i + 1) / nBen), x = (barn ? 6 : 6) + o - (dx < 0 ? 1 : 0);
-      px(x, y, nara ? r.b : r.s); px(x + 1, y, nara ? r.s : r.d); }
-    const fx = (barn ? 6 : 6) + dx - (dx < 0 ? 1 : 0);
-    px(fx, ST, nara ? sk.l : sk.s); px(fx + 1, ST, nara ? sk.b : sk.s);
-    px(fx, ST + 1, nara ? sk.s : sk.d); px(fx + 1, ST + 1, nara ? sk.s : sk.d); px(fx + 2, ST + 1, nara ? sk.b : sk.s);
-  };
-  if(gar){ rita1Ben(fas === 1 ? -2 : 2, false); rita1Ben(fas === 1 ? 2 : -2, true); }
-  else rita1Ben(0, true);
-  if(L.kjol){ const k = L.kjol; for(let y = lT; y < lT + kjolRader; y++) for(let x = sx0 - 1; x <= sx1 + 1; x++) px(x, y, x === sx0 - 1 ? k.l : x === sx1 + 1 ? k.s : k.b); }
-  // bål
-  for(let y = tT; y < lT; y++) for(let x = sx0; x <= sx1; x++){
-    let col = tröja(x, y, sx0, sx1);
-    if(y === lT - 1 && !L.klanning) col = L.kjol ? L.kjol.b : (ov || L.byxa)[x === sx1 ? 's' : 'b'];
-    if(ov && (y >= tT + 2 || (x >= sx1 - 1 && y >= tT + 1))) col = x === sx0 ? ov.l : x === sx1 ? ov.s : ov.b;
-    px(x, y, col);
+  // ---------- hår ----------
+  const snagg = o.frisyr === 'snagg', lock = o.frisyr === 'lockig', topp = snagg ? 0 : -1;
+  for (let j = topp; j < (rygg ? (snagg ? 5 : 7) : 3); j++) for (let i = 0; i < 8; i++) {
+    if ((j === topp || (rygg && j === 6)) && (i === 0 || i === 7)) continue;
+    if (!rygg && j === 2) { if (snagg && !(i === 0 || i === 7)) continue; if (!sida && [3, 4].includes(i) && !lock) continue; if (sida && i > 5) continue; }
+    let c = i < 2 ? H[1] : i > 5 ? H[2] : H[1]; if (j <= 0 && i > 1 && i < 5) c = H[0]; if (rygg && j > 1 && i % 3 === 2) c = H[2]; if (rygg && j === 6) c = H[2]; X(hx + i, h + j, c);
   }
-  if(!ov) px(sx1, tT, H.b);
-  // arm (svänger), bär den saken hålls den stilla och lite framåt
-  const sving = sak === 'glass' ? 2 : haller ? 1 : gar ? -fas : 0;
-  const ax = (barn ? 6 : 6);
-  let hyS = handY;
-  for(let y = tT + 1; y < hyS; y++){ const o = y >= tT + 3 ? sving : 0, arm = L.kortarm && y > tT + 2 ? H : c;
-    px(ax + o, y, arm.b); px(ax + 1 + o, y, arm.s); }
-  const hxS = ax + (hyS > tT + 3 ? sving : 0);
-  px(hxS, hyS, H.l); px(hxS + 1, hyS, H.b);
-  // huvud
-  for(let r = 0; r < 8; r++){ const x0 = r === 0 || r === 7 ? 4 : 3, x1 = r === 0 || r === 7 ? 10 : 11;
-    for(let x = x0; x <= x1; x++) px(x, T + r, r === 7 || x === 3 ? H.b : H.l); }
-  px(9, T + 3, GLIMT); px(10, T + 3, OGA); px(10, T + 4, OGA);
-  px(9, T + 5, KIND); px(11, T + 5, MUN);
-  karta(P, T - 3, FRISYR[L.frisyr].sida, hairPal);
-  px(6, T + 4, H.b); px(6, T + 5, H.s);                       // örat
-  if(L.hatt) karta(P, T - 3, HATT[L.hatt].sida, hatPal);
-  // saker
-  if(sak === 'hink'){ const m = KL.plat, x0 = hxS, y0 = hyS + 1;
-    for(let x = x0; x < x0 + 3; x++){ px(x, y0, x === x0 ? m.l : m.b); px(x, y0 + 1, x === x0 ? m.b : m.s); px(x, y0 + 2, x === x0 + 2 ? m.d : m.s); }
-    px(x0 + 1, y0, KL.orange.b); px(x0 + 2, y0 - 1, KL.orange.l); }
-  if(sak === 'kvast'){ const t = KL.brun, x = hxS + 2;
-    for(let y = tT - 3; y < 20; y++) px(x, y, y % 4 === 0 ? t.l : t.b);
-    px(x, 20, KL.rod.b); px(x - 1, 20, KL.rod.s); px(x + 1, 20, KL.rod.s);
-    for(let y = 21; y <= 22; y++) for(let k = -1; k <= 1; k++) px(x + k, y, k < 0 ? KL.gul.l : y === 22 ? KL.gul.s : KL.gul.b);
-    px(x + 2, 22, KL.gul.s); }
-  if(sak === 'glass'){ px(hxS + 2, hyS, H.b); glass(hxS + 2, hyS, 1); }
+  if (!rygg && !snagg) { if (sida) { R(hx, h + 2, 3, o.frisyr === 'kort' ? 3 : 5, H[1]); R(hx, h + 3, 1, 2, H[0]); X(hx + 2, h + 4, H[2]); if (o.frisyr === 'kort') { X(hx + 2, h + 4, hud[1]); X(hx + 2, h + 5, hud[2]); } } else { R(hx, h + 2, 1, 3, H[1]); R(hx + 7, h + 2, 1, 3, H[2]); } }
+  const lang = barn ? 9 : 11;
+  if (o.frisyr === 'lang') { if (rygg) for (let j = 6; j < lang; j++) for (let i = 0; i < 8; i++) X(hx + i, h + j, i % 3 === 2 ? H[2] : j === lang - 1 ? H[2] : i < 2 ? H[0] : H[1]); else if (sida) { R(hx - 1, h + 2, 4, lang - 3, H[1]); R(hx - 1, h + 3, 1, lang - 5, H[0]); R(hx + 2, h + 5, 1, lang - 6, H[2]); R(hx - 1, h + lang - 2, 4, 1, H[2]); } else { R(hx - 1, h + 2, 2, lang - 3, H[1]); R(hx - 1, h + 3, 1, lang - 5, H[0]); R(hx + 7, h + 2, 2, lang - 3, H[2]); X(hx + 7, h + 3, H[1]); X(hx - 1, h + lang - 2, H[2]); } }
+  if (o.frisyr === 'tofs') { const V = o.rosett || K.rod; if (rygg) { R(hx + 3, h + 3, 3, 7, H[1]); R(hx + 3, h + 4, 1, 5, H[0]); R(hx + 5, h + 4, 1, 6, H[2]); R(hx + 3, h + 2, 3, 1, V[1]); } else if (sida) { R(hx - 2, h + 1 + ned, 2, 6, H[1]); R(hx - 3, h + 2 + ned, 1, 4, H[0]); X(hx - 2, h + 7 + ned, H[2]); R(hx - 1, h + 1, 1, 2, V[1]); } else { R(hx + 8, h + 1 + ned, 2, 6, H[1]); X(hx + 9, h + 6 + ned, H[2]); X(hx + 8, h + 7 + ned, H[2]); R(hx + 7, h + 1, 1, 2, V[1]); } }
+  if (lock) { const p = rygg ? [[-1, 1], [-1, 4], [8, 1], [8, 4], [1, -2], [4, -2], [-1, 6], [8, 6], [2, 7], [5, 7]] : sida ? [[-1, 1], [-1, 4], [1, -2], [4, -2], [-1, 6], [1, 6]] : [[-1, 1], [-1, 4], [7, 1], [7, 4], [1, -2], [4, -2]]; for (const [i, j] of p) { R(hx + i, h + j, 2, 2, H[1]); X(hx + i, h + j, H[0]); X(hx + i + 1, h + j + 1, H[2]); } }
+  if (o.frisyr === 'flator') { const V = o.rosett || K.rosa, fl = (x) => { for (let j = 0; j < 4; j++) { X(x, h + 5 + j + ned, j % 2 ? H[2] : H[0]); X(x + 1, h + 5 + j + ned, j % 2 ? H[1] : H[2]); } R(x, h + 4 + ned, 2, 1, V[0]); X(x, h + 9 + ned, V[1]); }; if (sida) fl(hx); else { fl(hx - 1); fl(hx + 7); } }
+  // ---------- hatt ----------
+  const V = o.hattF; if (o.hatt === 'keps') { R(hx + 1, h - 2, 6, 1, V[0]); R(hx, h - 1, 8, 3, V[1]); R(hx, h - 1, 2, 2, V[0]); R(hx + 6, h - 1, 2, 3, V[2]); if (sida) { R(hx + 5, h + 1, 6, 1, V[1]); R(hx + 6, h + 2, 5, 1, V[3]); } else if (!rygg) { R(hx, h + 1, 8, 1, V[0]); R(hx, h + 2, 8, 1, V[3]); X(hx + 3, h - 1, 0xfff8e8); X(hx + 4, h - 1, 0xfff8e8); } else { R(hx + 2, h + 1, 4, 1, H[1]); } }
+  if (o.hatt === 'solhatt' || o.hatt === 'safari') { const b = o.hatt === 'solhatt' ? 2 : 1, D = o.band; R(hx + 1, h - 3, 6, 1, V[0]); R(hx, h - 2, 8, 2, V[1]); R(hx, h - 2, 2, 2, V[0]); R(hx + 6, h - 2, 2, 2, V[2]); R(hx, h, 8, 1, D[1]); R(hx + 6, h, 2, 1, D[2]); R(hx - b, h + 1, 8 + 2 * b, 1, V[0]); R(hx - b, h + 2, 8 + 2 * b, 1, V[2]); if (o.hatt === 'safari') { X(hx + 3, h - 2, V[2]); X(hx + 3, h - 1, V[2]); } }
+  if (o.mossa) { const M = o.mossa; R(hx + 1, h - 2, 6, 1, M[0]); R(hx, h - 1, 8, 2, M[1]); R(hx + 6, h - 1, 2, 2, M[2]); R(hx, h + 1, 8, 1, M[2]); }
+  // ---------- det man håller i ----------
+  const hy = kt + (barn ? 4 : 6), hand = sida ? [8 - 2 * steg + (steg ? 0 : 2), hy] : [rygg ? 3 : 14, hy - (steg < 0 ? 1 : 0)];
+  if (o.sak === 'ballong') { const bx = Math.min(14, hand[0] + (rygg ? 0 : 0)), C = o.ballong || K.rod, by = 2; for (let y = by + 5; y < hand[1]; y++) X(bx + (y % 6 > 3 ? 1 : 0), y, 0x8c6c58); R(bx - 1, by - 1, 3, 7, C[1]); R(bx - 2, by, 5, 5, C[1]); R(bx + 1, by + 1, 2, 3, C[2]); R(bx - 1, by + 5, 3, 1, C[2]); X(bx - 1, by + 1, 0xfff8ec); X(bx - 1, by, C[0]); X(bx, by, C[0]); X(bx - 2, by + 1, C[0]); }
+  if (o.sak === 'glass' && !rygg) { const gx = sida ? 12 : 13; R(gx, kt - 1, 3, 2, 0xffd0d8); X(gx + 1, kt - 2, 0xfff0f0); X(gx + 2, kt, 0xe87c90); X(gx, kt + 1, 0xd8a058); X(gx + 1, kt + 1, 0xf0bc70); X(gx + 1, kt + 2, 0xd8a058); if (sida) { X(gx - 1, kt + 2, hud[1]); X(gx - 2, kt + 2, T[1]); X(gx - 3, kt + 1, T[1]); } }
+  if (o.sak === 'hink') { const [x, y] = hand, b = Math.min(13, x - 1); R(b, y + 1, 4, 4, K.plat[1]); R(b, y + 1, 1, 4, K.plat[0]); R(b + 3, y + 1, 1, 4, K.plat[2]); R(b, y + 1, 4, 1, K.gron[1]); X(b + 1, y, K.gron[0]); X(b + 2, y, K.orange[1]); X(b + 1, y + 4, K.plat[2]); }
+  if (o.sak === 'kvast') { const x = sida ? 13 : rygg ? 3 : 14, d = sida && steg ? 1 : 0; for (let y = kt - 4; y < G - 2; y++) X(x + d, y, y % 5 ? K.sand[1] : K.sand[2]); R(x - 1 + d, G - 3, 3, 1, K.rod[1]); R(x - 1 + d, G - 2, 3, 2, K.gul[1]); X(x - 1 + d, G - 1, K.gul[2]); X(x + 1 + d, G - 1, K.gul[2]); X(x + d, G, K.gul[2]); X(x + d, hy, hud[1]); }
 }
-
-const FIG = L => ({ w: 14, h: 24, ram: 12, rita: (P, f) => figur(P, f, L) });
-
+const FIG = (o) => ({ w: 18, h: 25, ram: 12, rita: (P, f) => figur(P, f, o) });
 export const FOLK = {
-  vuxen_0: FIG({ hud: 1, har: HAR.brun, frisyr: 'kort', hatt: 'keps', hattF: KL.rod, troja: KL.gul, byxa: KL.jeans, balte: true, sko: KL.skoVit }),
-  vuxen_1: FIG({ hud: 3, har: HAR.svart, frisyr: 'lockig', troja: KL.lila, byxa: KL.sand, kjol: KL.sand, sko: KL.sko }),
-  vuxen_2: FIG({ hud: 0, har: HAR.blond, frisyr: 'lang', hatt: 'solhatt', hattF: KL.halm, band: KL.rod, troja: KL.vit, byxa: KL.bla, kjol: KL.bla, kortarm: true, sko: KL.skoRod }),
-  vuxen_3: FIG({ hud: 4, har: HAR.svart, frisyr: 'snagg', troja: KL.bla, byxa: KL.sand, ryggsack: KL.orange, sko: KL.skoMork, kortarm: true }),
-  vuxen_4: FIG({ hud: 2, har: HAR.rod, frisyr: 'tofs', rosett: KL.gron, troja: KL.gron, byxa: KL.marin, sko: KL.sko }),
-  vuxen_5: FIG({ hud: 0, har: HAR.gra, frisyr: 'kort', troja: KL.rosa, byxa: KL.brun, balte: true, sko: KL.skoMork }),
-  barn_0: FIG({ barn: true, hud: 2, har: HAR.kastanj, frisyr: 'tofs', rosett: KL.gul, troja: KL.gul, byxa: KL.bla, shorts: true, sak: 'ballong', sko: KL.skoRod }),
-  barn_1: FIG({ barn: true, hud: 0, har: HAR.blond, frisyr: 'kort', troja: KL.bla, byxa: KL.sand, shorts: true, kortarm: true, sak: 'glass', sko: KL.skoVit }),
-  barn_2: FIG({ barn: true, hud: 4, har: HAR.svart, frisyr: 'flator', rosett: KL.rosa, troja: KL.lila, byxa: KL.lila, kjol: KL.lila, klanning: true, sko: KL.skoRod }),
-  barn_3: FIG({ barn: true, hud: 1, har: HAR.rod, frisyr: 'kort', hatt: 'keps', hattF: KL.bla, troja: KL.gron, byxa: KL.jeans, sko: KL.sko }),
-  skotare: FIG({ hud: 2, har: HAR.brun, frisyr: 'kort', hatt: 'safari', hattF: KL.sand, band: KL.brun, troja: KL.sand, overall: KL.skog, byxa: KL.skog, kortarm: true, sak: 'hink', sko: KL.sko }),
-  stadare: FIG({ hud: 3, har: HAR.svart, frisyr: 'snagg', troja: KL.vit, overall: KL.bla, byxa: KL.bla, sak: 'kvast', sko: KL.skoMork }),
+  vuxen_0: FIG({ hud: 1, har: HAR.brun, frisyr: 'kort', hatt: 'keps', hattF: K.rod, troja: K.gul, byxa: K.jeans, balte: true, sko: K.vit, kortarm: true }),
+  vuxen_1: FIG({ hud: 3, har: HAR.svart, frisyr: 'lockig', troja: K.lila, byxa: K.sand, kjol: K.halm, sko: K.brun, krage: K.vit }),
+  vuxen_2: FIG({ hud: 0, har: HAR.blond, frisyr: 'lang', hatt: 'solhatt', hattF: K.halm, band: K.rod, troja: K.vit, byxa: K.bla, kjol: K.bla, kortarm: true, sko: K.rod }),
+  vuxen_3: FIG({ hud: 4, har: HAR.svart, frisyr: 'snagg', troja: K.bla, byxa: K.sand, ryggsack: K.orange, sko: K.svart, kortarm: true, kamera: true }),
+  vuxen_4: FIG({ hud: 2, har: HAR.rod, frisyr: 'tofs', rosett: K.gron, troja: K.mint, byxa: K.marin, sko: K.brun, glas: true }),
+  vuxen_5: FIG({ hud: 0, har: HAR.gra, frisyr: 'kort', troja: K.rosa, byxa: K.brun, balte: true, sko: K.svart, skagg: true, krage: K.vit }),
+  barn_0: FIG({ barn: true, hud: 2, har: HAR.kastanj, frisyr: 'tofs', rosett: K.gul, troja: K.gul, byxa: K.bla, shorts: true, sak: 'ballong', sko: K.rod }),
+  barn_1: FIG({ barn: true, hud: 0, har: HAR.blond, frisyr: 'kort', troja: K.bla, rand: K.vit, byxa: K.sand, shorts: true, kortarm: true, sak: 'glass', sko: K.vit }),
+  barn_2: FIG({ barn: true, hud: 4, har: HAR.svart, frisyr: 'flator', rosett: K.rosa, troja: K.lila, byxa: K.lila, kjol: K.lila, sko: K.rod }),
+  barn_3: FIG({ barn: true, hud: 1, har: HAR.rod, frisyr: 'kort', hatt: 'keps', hattF: K.bla, troja: K.gron, byxa: K.jeans, sko: K.brun }),
+  skotare: FIG({ hud: 2, har: HAR.brun, frisyr: 'kort', hatt: 'safari', hattF: K.sand, band: K.brun, troja: K.sand, overall: K.skog, byxa: K.skog, kortarm: true, sak: 'hink', sko: K.brun }),
+  stadare: FIG({ hud: 3, har: HAR.svart, frisyr: 'snagg', mossa: K.bla, troja: K.vit, overall: K.bla, byxa: K.bla, sak: 'kvast', sko: K.svart }),
 };
