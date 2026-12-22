@@ -32,6 +32,8 @@ for (const lang of SPRAK) {
     const sida = await ctx.newPage();
     const fel = [];
     sida.on('pageerror', (e) => fel.push(e.message));
+    // datumet låst till oktober: butiksbilderna visas hela året, utan vinterhändelsens snö
+    await sida.addInitScript(() => { const D = Date, dt = D.UTC(2026, 9, 10, 11) - D.now(); window.Date = class extends D { constructor(...a) { a.length ? super(...a) : super(D.now() + dt); } static now() { return D.now() + dt; } }; });
     await sida.goto(`http://127.0.0.1:${PORT}/?lang=${lang}${E.safe ? '&safe' : ''}`);
     await sida.waitForFunction(() => window.__pz?.ready, null, { timeout: 30000 });
     const r = await byggPark(sida, false, PPO);
