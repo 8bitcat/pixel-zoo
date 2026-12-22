@@ -500,7 +500,7 @@ function djurTick(a, dt) {
   if (a.in) { const ds = Math.hypot(a.x - a.in.x, a.y - a.in.y); a.hopp = ds < 22 ? Math.round(Math.sin((ds / 22) * Math.PI) * 9) : 0; }
   const s = Math.min(d, fart * dt); a.x += (dx / d) * s; a.y += (dy / d) * s;
   if (Math.abs(dx) > 0.3) a.flip = dx < 0;
-  a.anim = 2 + (Math.floor(a.t * 6) % 2);
+  a.anim = [2, 6, 3, 7][Math.floor(a.t * 9) % 4];
 }
 
 // ---------- huvudtakten ----------

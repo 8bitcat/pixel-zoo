@@ -12,10 +12,8 @@ const ladda = async (fil, namn, grupp) => {
 };
 export async function laddaGrafik() {
   await Promise.all([
-    ladda('djur-a', 'DJUR_A', 'djur'), ladda('djur-b', 'DJUR_B', 'djur'), ladda('djur-c', 'DJUR_C', 'djur'), ladda('djur-d', 'DJUR_D', 'djur'), ladda('djur-d', 'BYGG_D', 'bygg'),
-    ladda('djur-a', 'AGG_A', 'agg'), ladda('djur-b', 'AGG_B', 'agg'), ladda('djur-c', 'AGG_C', 'agg'),
-    ladda('byggen', 'BYGGEN', 'bygg'), ladda('folk', 'FOLK', 'folk'), ladda('ikoner', 'IKON', 'ikon'), ladda('ikoner', 'APPIKON', 'app'),
-    ladda('mark', 'MARKBITAR', 'mark'),
+    ladda('djur1', 'DJUR_1', 'djur'), ladda('djur2', 'DJUR_2', 'djur'), ladda('djur2', 'AGG', 'agg'),
+    ladda('byggen', 'BYGGEN', 'bygg'), ladda('natur', 'NATUR', 'bygg'), ladda('folk', 'FOLK', 'folk'), ladda('ikoner', 'IKON', 'ikon'), ladda('ikoner', 'APPIKON', 'app'),
   ]);
   guldStatyer();
 }
@@ -26,19 +24,19 @@ const STATYDJUR = { sma: 'kanin', hov: 'get', bjorn: 'rodpanda', rov: 'varg', ap
 function guldStatyer() {
   const B = (KALLOR.bygg ||= {}), S = A.PAL.sten;
   for (const [g, art] of Object.entries(STATYDJUR)) {
-    B['guld_' + g] = { tw: 2, th: 1, w: 32, h: 36, rita(P) {
+    B['guld_' + g] = { tw: 2, th: 1, w: 36, h: 42, rita(P) {
       const G = P.h - 2;
-      // sockel: två block, ljus från vänster, och en guldskylt
-      P.rect(5, G - 9, 22, 3, S[0]); P.rect(5, G - 7, 22, 1, S[1]);
-      P.rect(7, G - 6, 18, 6, S[1]); P.rect(7, G - 6, 2, 6, S[0]); P.rect(22, G - 6, 3, 6, S[2]);
-      P.rect(4, G - 1, 24, 2, S[2]); P.rect(4, G - 1, 24, 1, S[1]);
-      P.rect(13, G - 5, 6, 3, GULD[1]); P.rect(13, G - 5, 6, 1, GULD[0]); P.rect(13, G - 3, 6, 1, GULD[3]);
+      // sockel: marmor i två steg med guldlist och skylt, ljus från vänster
+      P.rect(4, G - 2, 28, 3, S[1]); P.rect(4, G - 2, 28, 1, S[0]); P.rect(28, G - 1, 4, 2, S[2]); P.rect(4, G, 28, 1, S[3]);
+      P.rect(6, G - 8, 24, 6, S[1]); P.rect(6, G - 8, 3, 6, S[0]); P.rect(25, G - 8, 5, 6, S[2]); P.rect(6, G - 3, 24, 1, S[3]);
+      P.rect(5, G - 10, 26, 2, S[0]); P.rect(5, G - 9, 26, 1, GULD[1]); P.rect(25, G - 9, 6, 1, GULD[2]); P.px(10, G - 6, S[2]); P.px(11, G - 5, S[2]); P.px(23, G - 6, S[3]);
+      P.rect(13, G - 7, 10, 4, GULD[2]); P.rect(13, G - 7, 10, 1, GULD[0]); P.rect(13, G - 4, 10, 1, GULD[3]); P.rect(15, G - 6, 6, 1, GULD[4]);
       // djuret i guld
       const d = KALLOR.djur?.[art];
       if (!d) return;
       const D = A.Pix(d.w, d.h);
       try { d.rita(D, 0); } catch { return; }
-      const ox = Math.round((32 - d.w) / 2), oy = G - 9 - d.h + 1;
+      const ox = Math.round((36 - d.w) / 2), oy = G - 10 - d.h + 1;
       for (let y = 0; y < d.h; y++) for (let x = 0; x < d.w; x++) {
         const c = D.get(x, y);
         if (c < 0) continue;
@@ -76,6 +74,9 @@ export function spr(grupp, id, f = 0) {
   CACHE.set(k, s);
   return s;
 }
+// djurets gångruta ur ett steg som växer med tiden: 2 steg, 6 benen passerar, 3 steg, 7 passerar
+export const GANG = [2, 6, 3, 7];
+export const gangRuta = (n) => GANG[((Math.floor(n) % 4) + 4) % 4];
 export const ramar = (grupp, id) => KALLOR[grupp]?.[id]?.ram || 1;
 
 // ett eget motiv som ritas en gång (UI-bitar, mark): egen(nyckel, w, h, (P) => …, kontur?)

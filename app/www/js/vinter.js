@@ -40,27 +40,9 @@ export const vinterAttTa = () => vinterAktiv() && VUPP.some((u, i) => vuppKlar(i
 // Isbjörnsveckan: Isbjörnen i Björnarnas rop från nivå 6, tre gånger så stor vikt
 export const isbjornLvl = () => (vinterAktiv() ? 6 : null);
 
-// ---------- grafiken: julgranen och snöflingan ----------
-const P0 = A.PAL;
-lagg('bygg', 'julgran', { w: 16, h: 32, rita(P) {
-  const G = P.h - 2, L = [0x6aa84a, 0x4c8a36, 0x386c2e, 0x285a2a], V = P0.vitt;
-  P.rect(7, G - 4, 2, 4, P0.tra[2]); P.px(7, G - 4, P0.tra[1]);
-  // tre våningar, ljus från vänster, snö på kanterna
-  const vaning = (top, bot, hw) => {
-    for (let y = top; y <= bot; y++) {
-      const w = Math.round(1 + ((y - top) / (bot - top)) * hw);
-      for (let x = 8 - w; x < 8 + w; x++) P.px(x, y, x < 8 - w / 2 ? L[0] : x < 8 ? L[1] : x < 8 + w / 2 ? L[2] : L[3]);
-    }
-    for (let x = 8 - hw; x < 8 + hw; x += 2) P.px(x, bot, V[x < 8 ? 0 : 1]);
-  };
-  vaning(7, 14, 4); vaning(11, 20, 5.5); vaning(16, G - 5, 7);
-  // kulor och stjärna
-  for (const [x, y, c] of [[6, 12, P0.rod[1]], [10, 13, P0.gul[1]], [5, 18, P0.bla[1]], [9, 17, P0.rod[1]], [11, 19, P0.gul[1]], [4, 24, P0.gul[1]], [8, 23, P0.bla[1]], [12, 25, P0.rod[1]], [6, 26, P0.rod[1]]]) { P.px(x, y, c); }
-  P.px(8, 3, P0.gul[0]); P.rect(7, 4, 3, 1, P0.gul[1]); P.px(8, 5, P0.gul[1]); P.px(8, 6, P0.gul[2]); P.px(6, 4, P0.gul[2]); P.px(10, 4, P0.gul[2]);
-} });
+// ---------- grafiken: snöflingan (julgranen ligger i art/natur.js) ----------
 lagg('ikon', 'sno', { w: 16, h: 16, rita(P) {
-  const V = P0.vitt, B = P0.bla;
-  for (let i = -6; i <= 6; i++) { P.px(8 + i, 8, i ? V[0] : B[0]); P.px(8, 8 + i, V[0]); }
-  for (let i = -4; i <= 4; i++) { P.px(8 + i, 8 + i, V[1]); P.px(8 + i, 8 - i, V[1]); }
-  for (const [x, y] of [[2, 7], [2, 9], [14, 7], [14, 9], [7, 2], [9, 2], [7, 14], [9, 14]]) P.px(x, y, B[0]);
+  // sexuddig flinga: varje arm har två grenar, ljus uppe till vänster och isblå nere till höger
+  const K = ['.......w.......', '.....w.w.w.....', '......www......', '.w.....w.....b.', '..w.w..w..w.b..', 'w..ww..w..wb..b', '.wwwwwwwwwwbbb.', '...ww.wiw.bb...', '.wwwwwwwbbbbbb.', 'w..ww..b..bb..b', '..w.w..b..b.b..', '.w.....b.....b.', '......bbb......', '.....b.b.b.....', '.......b.......'];
+  K.forEach((r, j) => { for (let i = 0; i < 15; i++) if (r[i] !== '.') P.px(i + 0, j, r[i] === 'w' ? 0xffffff : r[i] === 'i' ? 0x6cb8e8 : 0xb8e0f4); });
 } });

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.30",
-  "title": "Dino Zoo först i Fler spel",
-  "zip": "app-paket/pixelzoo-1.0.30.zip",
-  "sha256": "4861426165f684e5a770143a8d322950b7000f582d83d584ce7e7fe66b050ce6"
+  "version": "1.0.31",
+  "title": "Ny grafik i hela parken",
+  "zip": "app-paket/pixelzoo-1.0.31.zip",
+  "sha256": "34146dac44b68bd9e005d6c6899cfc9df24dbb3d6253c6b265a997dfcd66a377"
 }
