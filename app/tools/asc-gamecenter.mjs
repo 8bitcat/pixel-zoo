@@ -212,10 +212,17 @@ async function bildPa(l) {
   try { return (await get(`/v1/gameCenterAchievementLocalizations/${l.id}/gameCenterAchievementImage`)).data || null; } catch (e) { if (e.status === 404) return null; throw e; }
 }
 
-// laddar upp bilden till en språkversion (en bild som redan är klar byts bara med --om)
+// språkversionerna med bilden inbakad (l.bild): ett anrop per prestation i stället för ett per språk
+async function lokMedBild(aid) {
+  const j = await get(`/v1/gameCenterAchievements/${aid}/localizations?limit=50&include=gameCenterAchievementImage`);
+  const bild = new Map((j.included || []).map((x) => [x.id, x]));
+  return j.data.map((l) => ({ ...l, bild: bild.get(l.relationships?.gameCenterAchievementImage?.data?.id) || null }));
+}
+
+// laddar upp bilden till en språkversion (en klar bild byts bara med --om, och bara om filen är en annan)
 async function laddaBild(l, fil, om, kanHa = true) {
-  const g = kanHa ? await bildPa(l) : null;
-  if (g && !om && KLAR.includes(g.attributes?.assetDeliveryState?.state)) return 'finns redan';
+  const g = !kanHa ? null : l.bild !== undefined ? l.bild : await bildPa(l);
+  if (g && KLAR.includes(g.attributes?.assetDeliveryState?.state) && (!om || g.attributes.fileSize === fs.statSync(fil).size)) return 'finns redan';
   if (g) await call('DELETE', `/v1/gameCenterAchievementImages/${g.id}`);
   const buf = fs.readFileSync(fil);
   const res = (await call('POST', '/v1/gameCenterAchievementImages', { data: { type: 'gameCenterAchievementImages', attributes: { fileName: path.basename(fil), fileSize: buf.length }, relationships: { gameCenterAchievementLocalization: rel('gameCenterAchievementLocalizations', l.id) } } })).data;
@@ -328,7 +335,7 @@ async function bilder() {
     const a = harA.find((x) => x.attributes.vendorIdentifier === p.id);
     const fil = bildAvP(p);
     if (!a || !fs.existsSync(fil)) { console.log(`✗ ${p.id}: ${a ? 'bild saknas ' + fil : 'prestationen finns inte'}`); process.exitCode = 1; continue; }
-    for (const l of await alla(`/v1/gameCenterAchievements/${a.id}/localizations?limit=50`)) await steg(`  ${p.id} ${l.attributes.locale}`, () => laddaBild(l, fil, OM));
+    for (const l of await lokMedBild(a.id)) await steg(`  ${p.id} ${l.attributes.locale}`, () => laddaBild(l, fil, OM));
   }
 }
 
@@ -360,10 +367,10 @@ async function koll() {
   console.log(`Prestationer: ${achs.length} i ASC, ${PRESTATIONER.length} i skriptet`);
   let utan = 0, saknasSprak = 0;
   for (const x of achs) {
-    const lok = await alla(`/v1/gameCenterAchievements/${x.id}/localizations?limit=50`);
+    const lok = await lokMedBild(x.id);
     const rader = [];
     for (const l of lok) {
-      const b = await bildPa(l), st = b?.attributes?.assetDeliveryState?.state;
+      const b = l.bild, st = b?.attributes?.assetDeliveryState?.state;
       if (!b || !KLAR.includes(st)) { utan++; rader.push(`${l.attributes.locale} UTAN BILD${b ? ` (${st})` : ''}`); }
     }
     const fattas = SPRAK.map((k) => LOC[k]).filter((loc) => !lok.some((l) => l.attributes.locale === loc));

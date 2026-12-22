@@ -1,5 +1,12 @@
 # Pixel Zoo – överlämning (22 dec 2026, avslutad – väntar bara på Apple)
 
+## Läget 23 dec: omritningen
+- All grafik är omritad. Kontraktet för ritkoden står i `docs/ARK-KONTRAKT.md`, formmotorn i `js/art/form.js`.
+- Före- och efterbilder: `node tools/omritning.mjs` (50 vyer). Butiksbilder: `tools/storebilder.mjs`. Game Center-bilder: `tools/gc-bilder.mjs`.
+- Självuppdatering 1.0.32 är ute. Version 1.2 (bygge 1) har samma grafik, ny ikon och nya butiksbilder.
+- När 1.2 är godkänd: gör om bilderna i produktsidetestet (se BESLUT.md 23 dec) innan testet startas.
+- Den gamla grafiken finns i git före 1.0.31.
+
 Pixel Zoo är en djurpark i pixelstil. Spelaren bygger gångar och inhägnader och lockar djur med ljudrop från
 Ljudtornet. Fåglar och kräldjur kläcks i Kläckeriet. App: io.eightbitcat.pixelzoo, ASC-id 6847596953.
 Repot är D:\GamesProjects\pixel-zoo (junction till C:\GamesProjects\pixel-zoo) och på GitHub 8bitcat/pixel-zoo
