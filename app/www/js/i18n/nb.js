@@ -432,6 +432,11 @@ export default {
     "Sex dekorer som bara finns här: ljusslinga, karusellhäst, ballongbåge, isskulptur, solros och vindsnurra": "Seks dekorasjoner som bare finnes her: lysslynge, karusellhest, ballongbue, isskulptur, solsikke og vindmølle",
     "Sex unika dekorer till parken": "Seks unike dekorasjoner til parken",
     "Finns i Dekorpaketet": "Finnes i Dekorpakken",
+    "Gratis": "Gratis",
+    "Finns kvar i butiken. Ingen brådska.": "Blir i butikken. Ingen hast.",
+    "10 kort i butiken: {0}": "10 kort i butikken: {0}",
+    "Alla tre klara: +1 lockropskort": "Alle tre ferdige: +1 lokkeropkort",
+    "+1 lockropskort": "+1 lokkeropkort",
   },
   dec: ",", tus: " ",
 };

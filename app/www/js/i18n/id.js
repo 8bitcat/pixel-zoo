@@ -432,6 +432,11 @@ export default {
     "Sex dekorer som bara finns här: ljusslinga, karusellhäst, ballongbåge, isskulptur, solros och vindsnurra": "Enam dekorasi khusus: lampu hias, kuda komidi, gapura balon, patung es, bunga matahari, dan kincir angin",
     "Sex unika dekorer till parken": "Enam dekorasi unik untuk tamanmu",
     "Finns i Dekorpaketet": "Ada di Paket Dekorasi",
+    "Gratis": "Gratis",
+    "Finns kvar i butiken. Ingen brådska.": "Tetap ada di toko. Tak perlu buru-buru.",
+    "10 kort i butiken: {0}": "10 kartu di toko: {0}",
+    "Alla tre klara: +1 lockropskort": "Ketiganya selesai: +1 kartu panggilan",
+    "+1 lockropskort": "+1 kartu panggilan",
   },
   dec: ",", tus: ".",
 };

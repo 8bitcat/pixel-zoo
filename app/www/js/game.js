@@ -214,7 +214,7 @@ export function ritaHud(g) {
     ['djurbok', 'bok', t('Djur'), null, false],
     ['uppdrag', 'uppdrag', t('Mål'), null, G.uppdragKlart()],
     ['gava', 'gava', t('Gåva'), null, giftReady()],
-    ['butik', 'butik', t('Butik'), G.startKvar(), false],
+    ['butik', 'butik', t('Butik'), null, false],
   ];
   if (vinterAktiv()) kol.splice(4, 0, ['vinter', 'sno', t('Vinter'), null, vinterAttTa()]);
   const steg = Math.min(36, Math.floor((ui.H - 50 - 44 - 44) / kol.length));   // plats kvar för zoomknapparna

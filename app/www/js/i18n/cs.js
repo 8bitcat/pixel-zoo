@@ -432,6 +432,11 @@ export default {
     "Sex dekorer som bara finns här: ljusslinga, karusellhäst, ballongbåge, isskulptur, solros och vindsnurra": "Šest ozdob jen odtud: světýlka, koník z kolotoče, balónkový oblouk, ledová socha, slunečnice a větrník",
     "Sex unika dekorer till parken": "Šest jedinečných ozdob do parku",
     "Finns i Dekorpaketet": "V balíčku ozdob",
+    "Gratis": "Zdarma",
+    "Finns kvar i butiken. Ingen brådska.": "Zůstává v obchodě. Není kam spěchat.",
+    "10 kort i butiken: {0}": "10 karet v obchodě: {0}",
+    "Alla tre klara: +1 lockropskort": "Všechny tři hotové: +1 karta vábení",
+    "+1 lockropskort": "+1 karta vábení",
   },
   dec: ",", tus: " ",
 };

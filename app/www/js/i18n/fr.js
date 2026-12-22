@@ -432,6 +432,11 @@ export default {
     "Sex dekorer som bara finns här: ljusslinga, karusellhäst, ballongbåge, isskulptur, solros och vindsnurra": "Six décos uniques : guirlande, cheval de manège, arche de ballons, sculpture de glace, tournesol et moulinet",
     "Sex unika dekorer till parken": "Six décos uniques pour ton parc",
     "Finns i Dekorpaketet": "Dans le pack déco",
+    "Gratis": "Gratuit",
+    "Finns kvar i butiken. Ingen brådska.": "Il reste en boutique. Rien ne presse.",
+    "10 kort i butiken: {0}": "10 cartes en boutique : {0}",
+    "Alla tre klara: +1 lockropskort": "Les trois faites : +1 carte d'appel",
+    "+1 lockropskort": "+1 carte d'appel",
   },
   dec: ",", tus: " ",
 };
