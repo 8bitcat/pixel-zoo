@@ -15,7 +15,7 @@ const keys = new Set(), bokstavliga = new Set();
 const add = (k) => { if (typeof k === 'string' && /[A-Za-zÅÄÖåäö]/.test(k)) keys.add(k); };
 const addL = (k) => { add(k); bokstavliga.add(k); };
 
-const filer = fs.readdirSync(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js') && !f.startsWith('i18n') && !['kit.js', 'stats8.js', 'flerspel8.js'].includes(f));
+const filer = fs.readdirSync(path.join(ROOT, 'js')).filter((f) => f.endsWith('.js') && !f.startsWith('i18n') && !['kit.js', 'stats8.js', 'balans8.js', 'flerspel8.js'].includes(f));
 for (const f of filer) {
   const src = rd('js/' + f);
   for (const m of src.matchAll(/\bt\(\s*'((?:[^'\\]|\\.)*)'/g)) addL(unq(m[1]));

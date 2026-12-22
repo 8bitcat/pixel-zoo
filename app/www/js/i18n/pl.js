@@ -432,6 +432,11 @@ export default {
     "Sex dekorer som bara finns här: ljusslinga, karusellhäst, ballongbåge, isskulptur, solros och vindsnurra": "Sześć ozdób tylko tutaj: lampki, konik z karuzeli, łuk z balonów, rzeźba z lodu, słonecznik i wiatraczek",
     "Sex unika dekorer till parken": "Sześć wyjątkowych ozdób do parku",
     "Finns i Dekorpaketet": "W pakiecie ozdób",
+    "Gratis": "Gratis",
+    "Finns kvar i butiken. Ingen brådska.": "Zostaje w sklepie. Bez pośpiechu.",
+    "10 kort i butiken: {0}": "10 kart w sklepie: {0}",
+    "Alla tre klara: +1 lockropskort": "Wszystkie trzy: +1 karta wabika",
+    "+1 lockropskort": "+1 karta wabika",
   },
   dec: ",", tus: " ",
 };

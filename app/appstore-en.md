@@ -86,7 +86,7 @@ https://8bitcat.github.io/pixel-zoo/
 
 4) A casual zoo game for all ages (4+). Cartoon animals; no blood, violence, chat, user content or gambling. Random rewards (calls and wild eggs) show their odds before anything is spent and cost only in-game coins or call cards.
 
-5) In-app purchases: Coin Purse (consumable, 3,000 coins), Starter Pack (non-consumable: 8,000 coins, 3 call cards, 1 golden card; also offered once for 72 hours), Golden Ticket (non-consumable: entrance fees doubled), Call Pack (consumable: 10 call cards and 1 golden card that guarantees at least Rare), Everything (non-consumable: Starter Pack, Golden Ticket, faster Sound Tower and Hatchery) and Coin Vault (consumable, 90,000 coins). Everything can be reached without buying anything. Restore purchases is in the shop and the settings.
+5) In-app purchases: Coin Purse (consumable, 3,000 coins), Starter Pack (non-consumable: 8,000 coins, 3 call cards, 1 golden card; shown once after an early success, then stays in the shop), Golden Ticket (non-consumable: entrance fees doubled), Call Pack (consumable: 10 call cards and 1 golden card that guarantees at least Rare), Everything (non-consumable: Starter Pack, Golden Ticket, faster Sound Tower and Hatchery) and Coin Vault (consumable, 90,000 coins). Everything can be reached without buying anything. Restore purchases is in the shop and the settings.
 
 6) Friends: optional, no accounts. A random friend code and a made-up name from fixed word lists (e.g. "Happy Panda 42"); no typed names or messages. Friends see each other's park level and visitors today. Stored on our server pixelzoo.8bitcat.io; deleted after 60 days (results) and 13 months unused (code and name).
 
@@ -98,7 +98,7 @@ https://8bitcat.github.io/pixel-zoo/
 
 10) Third-party content: none. All art, animals, names, music and code are original (8bitcat).
 
-11) New in 1.2: all art is redrawn (animals, visitors, buildings, plants, icons and the app icon), and labels fit the screen in all 15 languages. Same gameplay, no new data collection. The Decor Pack (non-consumable, submitted separately) unlocks six extra decorations; its art is part of this build.
+11) New in 1.2: all art is redrawn (animals, visitors, buildings, plants, icons and the app icon), and labels fit the screen in all 15 languages. Pacing is rebalanced (levels, hatching times, offline income) and the first skip of a wait is free. No new data collection. The Decor Pack (non-consumable, submitted separately) unlocks six extra decorations; its art is part of this build.
 
 12) Game Center (Menu > Game Center): 12 achievements and 3 leaderboards; signing in is optional. Friends > Visit shows a read-only snapshot of a friend's park; "Like the zoo" gives both players 100 coins, once per friend and day.
 ```

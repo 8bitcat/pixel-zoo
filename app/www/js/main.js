@@ -27,6 +27,7 @@ import { fx, nyFx } from './fx.js';
 import { gruppAv, samlad } from './samling.js';
 import { vinterAktiv, vinter } from './vinter.js';
 import { startGameCenter } from './gamecenter.js';
+import { bortaKr, BORTA_MAX, nivaGava, overgang } from './balans.js';
 
 startaAppuppdatering();   // tidigt: Capgo vill ha notifyAppReady inom 15 s
 
@@ -120,19 +121,14 @@ const G = {
   efterNiva(n) { if (n >= 4) happyMoment('niva', save.days.length); G.kollaStart(); },
   efterKop(k) { G.toast(t('Tack!')); persist(); },
   efterBorta() {},
-  // Startpaketet (G2): en gång, efter en framgång i parken (ny art eller ny nivå), tidigast tredje sessionen, i 72
-  // timmar. Aldrig på startskärmen; under tiden har Butik ett märke med hur länge det gäller.
+  // Startpaketet (G2): rutan visas en gång, efter en framgång i parken (ny art eller ny nivå), tidigast tredje sessionen.
+  // Aldrig på startskärmen. Paketet finns kvar i butiken efteråt, därför ingen nedräkning.
   kollaStart() {
     if (G.scen !== 'spel' || !styr.startpaket || owns('starter') || owns('allt') || save.offered.starter || save.sessions < 3 || !(save.stat.rop > 0)) return;
     save.offered.starter = Date.now(); persist();
     G.visaSnart('erbjudande');
   },
-  startAktiv: () => !owns('starter') && !!save.offered.starter && Date.now() < save.offered.starter + 72 * 3600e3,
-  startKvar() {
-    if (!G.startAktiv()) return null;
-    const m = Math.max(1, Math.ceil((save.offered.starter + 72 * 3600e3 - Date.now()) / 60000));
-    return m >= 60 ? Math.floor(m / 60) + ' h' : m + ' min';   // h och min förstås på alla spelets språk
-  },
+  startAktiv: () => !owns('starter') && !!save.offered.starter,
   async dela(kod) {
     const s = kod ? t('Bygg ett zoo med mig i Pixel Zoo! Min vänkod: {0}', kod) : t('Jag bygger ett eget zoo i Pixel Zoo – kom och titta! Nivå {0}, {1} arter.', save.lvl, Object.keys(save.kand).length);
     window.__pz.delat = `${s} https://apps.apple.com/app/id${APP_STORE_ID}`;
@@ -194,7 +190,7 @@ rt.hand.onArt = (art, kalla, ny) => {
 };
 rt.hand.onAgg = (art, kalla) => { play('agg_spricker'); G.toast(kalla === 'avel' ? t('Ett ägg! Det ligger i Kläckeriet.') : t('Ägget ligger i Kläckeriet.')); save.dag.agg = (save.dag.agg || 0) + 1; };
 rt.hand.onKlack = () => {};
-rt.hand.onNiva = (n) => { play('nivaupp'); G.st8Once('niva_' + n); G.visaSnart('niva', n); };
+rt.hand.onNiva = (n) => { nivaGava(n); window.balans8?.niva(n); play('nivaupp'); G.st8Once('niva_' + n); G.visaSnart('niva', n); };
 rt.hand.onUnge = (e) => { G.toast(t('En unge föddes hos {0}!', t(ART[e.art].namn))); play('djur_' + e.art, { reserv: 'belonning' }); };
 rt.hand.onSale = () => {};
 
@@ -237,7 +233,7 @@ function ritaStart(g, dt) {
   const cw = Math.min(40, Math.floor((ui.W - ui.safeL - ui.safeR - 4) / ik.length)), x0 = cx - (ik.length * cw) / 2;
   ik.forEach(([n, lab, f, dot], i) => {
     const bx2 = Math.round(x0 + i * cw + (cw - 24) / 2);
-    iconButton(g, bx2, y0 + 42, n, f, { dot, label: fit(lab, cw - 2, 'small'), color: n === 'butik' ? 'orange' : 'gradde', badge: n === 'butik' ? G.startKvar() : null, badgeColor: C.gold, badgeInk: C.ink });
+    iconButton(g, bx2, y0 + 42, n, f, { dot, label: fit(lab, cw - 2, 'small'), color: n === 'butik' ? 'orange' : 'gradde', badge: null });
     L['start_' + n] = [bx2, y0 + 42, 24, 24];
   });
   text(g, `v${VERSION}`, ui.W - ui.safeR - 4, ui.H - 10, { font: 'small', align: 'right', color: C.cream, outline: C.ink });
@@ -270,7 +266,7 @@ function frame(now) {
 }
 function ritaRuta(now) {
   const dt = window.__pz.frys ? 0 : Math.min(0.1, (now - last) / 1000); last = now;   // frys: testerna stoppar klockan för stillbilder
-  ui.t += dt;
+  ui.t += dt; window.balans8?.tick(dt);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#4c8a36'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.imageSmoothingEnabled = false;
@@ -398,10 +394,10 @@ window.addEventListener('keydown', (e) => {
 function sessionTick() {
   const now = Date.now();
   if (!save.sistSedd || now - save.sistSedd > 30 * 60000) { save.sessions = (save.sessions | 0) + 1; if (save.sessions === 3) G.st8Once('session_3'); }
-  // inkomsten medan man var borta (hälften av vanlig takt, högst 8 timmar), när man varit borta minst 5 minuter
+  // inkomsten medan man var borta (balans.js bortaKr, högst 8 timmar), när man varit borta minst 5 minuter
   const borta = save.sistSedd ? (now - save.sistSedd) / 60000 : 0;
   if (borta >= 5 && inkomstPerMin() > 0) {
-    const min = Math.min(480, Math.floor(borta)), kr = Math.round(inkomstPerMin() * min * 0.5);
+    const min = Math.min(BORTA_MAX, Math.floor(borta)), kr = bortaKr(inkomstPerMin(), borta);
     if (kr > 0) G.visaSnart('borta', { kr, min });
   }
   save.sistSedd = now; persist();
@@ -426,7 +422,7 @@ startShop((k) => { if (k) G.efterKop(k); });
 
 Promise.all([laddaTypsnitt(), laddaGrafik()]).then(() => {
   const forsta = isNew || !save.mark;
-  startSim();
+  startSim(); overgang(forsta);
   if (forsta) {
     // första starten: två kaniner från zooföreningen väntar, och guiden börjar direkt i parken
     save.vantar = [{ art: 'kanin', fodd: Date.now() }, { art: 'kanin', fodd: Date.now() }];

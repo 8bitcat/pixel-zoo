@@ -432,6 +432,11 @@ export default {
     "Sex dekorer som bara finns här: ljusslinga, karusellhäst, ballongbåge, isskulptur, solros och vindsnurra": "Sadece burada olan altı süs: ışık dizisi, atlıkarınca atı, balon kemeri, buz heykeli, ayçiçeği ve fırıldak",
     "Sex unika dekorer till parken": "Parkın için altı eşsiz süs",
     "Finns i Dekorpaketet": "Süs Paketi'nde",
+    "Gratis": "Ücretsiz",
+    "Finns kvar i butiken. Ingen brådska.": "Mağazada kalır. Acele yok.",
+    "10 kort i butiken: {0}": "Mağazada 10 kart: {0}",
+    "Alla tre klara: +1 lockropskort": "Üçü de tamam: +1 çağrı kartı",
+    "+1 lockropskort": "+1 çağrı kartı",
   },
   dec: ",", tus: ".",
 };

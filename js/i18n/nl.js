@@ -432,6 +432,11 @@ export default {
     "Sex dekorer som bara finns här: ljusslinga, karusellhäst, ballongbåge, isskulptur, solros och vindsnurra": "Zes decoraties die alleen hier zijn: lichtsnoer, draaimolenpaard, ballonnenboog, ijssculptuur, zonnebloem en windmolentje",
     "Sex unika dekorer till parken": "Zes unieke decoraties voor je park",
     "Finns i Dekorpaketet": "Zit in het decorpakket",
+    "Gratis": "Gratis",
+    "Finns kvar i butiken. Ingen brådska.": "Blijft in de winkel. Geen haast.",
+    "10 kort i butiken: {0}": "10 kaarten in de winkel: {0}",
+    "Alla tre klara: +1 lockropskort": "Alle drie klaar: +1 lokroepkaart",
+    "+1 lockropskort": "+1 lokroepkaart",
   },
   dec: ",", tus: ".",
 };

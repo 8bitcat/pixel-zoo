@@ -432,6 +432,11 @@ export default {
     "Sex dekorer som bara finns här: ljusslinga, karusellhäst, ballongbåge, isskulptur, solros och vindsnurra": "Kuusi koristetta vain täältä: valosarja, karusellihevonen, ilmapallokaari, jääveistos, auringonkukka ja tuulimylly",
     "Sex unika dekorer till parken": "Kuusi ainutlaatuista koristetta puistoon",
     "Finns i Dekorpaketet": "Kuuluu koristepakettiin",
+    "Gratis": "Ilmainen",
+    "Finns kvar i butiken. Ingen brådska.": "Pysyy kaupassa. Ei kiirettä.",
+    "10 kort i butiken: {0}": "10 korttia kaupassa: {0}",
+    "Alla tre klara: +1 lockropskort": "Kaikki kolme: +1 huutokortti",
+    "+1 lockropskort": "+1 huutokortti",
   },
   dec: ",", tus: " ",
 };

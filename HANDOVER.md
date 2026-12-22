@@ -3,7 +3,7 @@
 ## Läget 23 dec: omritningen
 - All grafik är omritad. Kontraktet för ritkoden står i `docs/ARK-KONTRAKT.md`, formmotorn i `js/art/form.js`.
 - Före- och efterbilder: `node tools/omritning.mjs` (50 vyer). Butiksbilder: `tools/storebilder.mjs`. Game Center-bilder: `tools/gc-bilder.mjs`.
-- Självuppdatering 1.0.32 är ute. Version 1.2 (bygge 1) har samma grafik, ny ikon och nya butiksbilder.
+- Självuppdatering 1.0.33 är ute (grafiken 1.0.32 plus balansrundan). Version 1.2 (bygge 2) har samma innehåll, ny ikon och nya butiksbilder.
 - När 1.2 är godkänd: gör om bilderna i produktsidetestet (se BESLUT.md 23 dec) innan testet startas.
 - Den gamla grafiken finns i git före 1.0.31.
 
