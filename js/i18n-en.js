@@ -431,4 +431,9 @@ export const EN = {
   "Sex dekorer som bara finns här: ljusslinga, karusellhäst, ballongbåge, isskulptur, solros och vindsnurra": "Six decorations found only here: string lights, carousel horse, balloon arch, ice sculpture, sunflower and pinwheel",
   "Sex unika dekorer till parken": "Six unique decorations for your park",
   "Finns i Dekorpaketet": "Part of the Decor Pack",
+  "Gratis": "Free",
+  "Finns kvar i butiken. Ingen brådska.": "It stays in the shop. No rush.",
+  "10 kort i butiken: {0}": "10 cards in the shop: {0}",
+  "Alla tre klara: +1 lockropskort": "All three done: +1 call card",
+  "+1 lockropskort": "+1 call card",
 };

@@ -3,11 +3,11 @@
 // via: 'rop' = lockas med ljud från Ljudtornet (däggdjur), 'agg' = kommer ur ägg i Kläckeriet (fåglar och kräldjur).
 
 export const RAR = [
-  { namn: 'Vanlig', farg: '#b0a898', ljus: '#d8d0c0', pris: 200, avel: 4, klack: 1 },
-  { namn: 'Ovanlig', farg: '#67a63e', ljus: '#a8d65a', pris: 600, avel: 7, klack: 3 },
-  { namn: 'Sällsynt', farg: '#3d6cb8', ljus: '#b8d8ff', pris: 1800, avel: 12, klack: 8 },
-  { namn: 'Episk', farg: '#7a4ca8', ljus: '#e0b8f0', pris: 5000, avel: 20, klack: 20 },
-  { namn: 'Legendarisk', farg: '#d8a030', ljus: '#fff0a0', pris: 15000, avel: 35, klack: 45 },
+  { namn: 'Vanlig', farg: '#b0a898', ljus: '#d8d0c0', pris: 200, avel: 4, klack: 1, klack0: 1 },
+  { namn: 'Ovanlig', farg: '#67a63e', ljus: '#a8d65a', pris: 600, avel: 7, klack: 10, klack0: 3 },
+  { namn: 'Sällsynt', farg: '#3d6cb8', ljus: '#b8d8ff', pris: 1800, avel: 12, klack: 45, klack0: 8 },
+  { namn: 'Episk', farg: '#7a4ca8', ljus: '#e0b8f0', pris: 5000, avel: 20, klack: 120, klack0: 20 },
+  { namn: 'Legendarisk', farg: '#d8a030', ljus: '#fff0a0', pris: 15000, avel: 35, klack: 360, klack0: 45 },
 ];
 // grundvikter för ett rop eller ett vildägg (procent före justering)
 export const VIKT = [60, 28, 9, 2.5, 0.5];
@@ -144,7 +144,10 @@ export const PRIS = { gang: 5, staket: 10, mark: 4, riv: 0.5 };
 
 // Nivåbanan: xp som krävs för nivå n (n ≥ 2) och vad varje nivå låser upp (räknas fram ur arter, marker och byggen).
 export const MAXLVL = 20;
-export const xpFor = (n) => Math.round(30 * Math.pow(n - 1, 1.75));
+// Kravet är en tabell sedan balansen 22 dec: nivå 2 och 3 som förut, sedan ungefär en nivå om dagen och nivå 20 efter tre veckor.
+export const xpFor0 = (n) => Math.round(30 * Math.pow(n - 1, 1.75));      // kurvan till och med 1.0.31 (bara för gamla sparfiler)
+const XP = [0, 0, 30, 101, 233, 480, 900, 1800, 3100, 4600, 6200, 7600, 9000, 10700, 12400, 14500, 17600, 21500, 25500, 34000, 45000];
+export const xpFor = (n) => XP[Math.max(0, Math.min(MAXLVL, n))];
 export function upplast(n) {
   const ut = [];
   for (const [k, m] of Object.entries(MARK)) if (m.lvl === n && n > 1) ut.push({ typ: 'mark', id: k });

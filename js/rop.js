@@ -58,7 +58,7 @@ export function prova(fam, toner) {
 }
 export const facit = (fam) => monster()[fam].slice();
 
-// oddsen för ett rop (q = rätt toner 0–4) eller ett vildägg (fam = null) → [{ rar, p, arter }]
+// oddsen för ett rop (q = rätt toner 0–4) eller ett vildägg (fam = null, chansen till sällsynta växer var femte nivå) → [{ rar, p, arter }]
 export function odds(fam, q = 0, guld = false) {
   // Isbjörnsveckan (Vinterzoo): Isbjörnen kan komma tidigare och har tre gånger så stor vikt
   const ib = isbjornLvl(), lv = (a) => (ib && a.id === 'isbjorn' ? Math.min(a.lvl, ib) : a.lvl);
@@ -68,7 +68,7 @@ export function odds(fam, q = 0, guld = false) {
     if (guld && r < 2) continue;
     const arter = pool.filter((a) => a.rar === r);
     if (!arter.length) continue;
-    const w = VIKT[r] * (1 + q * 0.45 * r) * (fam && r >= 2 && fam === dagensSpar() ? 2 : 1);
+    const w = VIKT[r] * (1 + (fam ? q : Math.floor(save.lvl / 5)) * 0.45 * r) * (fam && r >= 2 && fam === dagensSpar() ? 2 : 1);
     // Isbjörnen får en egen rad med tre gånger vikten; resten av nivån står kvar som vanligt
     if (ib && arter.some((a) => a.id === 'isbjorn')) {
       const ovr = arter.filter((a) => a.id !== 'isbjorn');

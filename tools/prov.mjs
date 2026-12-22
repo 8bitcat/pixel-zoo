@@ -517,7 +517,7 @@ if (arg.includes('--ladda')) {
   await sida.evaluate(async () => {
     window.__h = []; window.stats8.h = (n) => window.__h.push(n);
     const { save } = await import('/js/state.js');
-    save.tut = { skip: 1 }; save.lvl = 6; save.rop.laddning = 0; save.rop.t = Date.now(); save.rop.kort = 1;
+    save.tut = { skip: 1 }; save.lvl = 6; save.rop.laddning = 0; save.rop.t = Date.now(); save.rop.kort = 1; save.hoppat = 1;   // det gratis första hoppet är redan använt
     if (!save.obj.some((o) => o.typ === 'ljudtorn')) save.obj.push({ typ: 'ljudtorn', x: 30, y: 30, id: 9999 });
     window.__pz.G.menus.visa('ljudtorn');
   });

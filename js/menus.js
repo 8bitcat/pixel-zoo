@@ -7,6 +7,7 @@ import { save, persist, resetSave } from './state.js';
 import { rt, kapacitet, trivsel, klackeri, klackPl, klack, laggAgg, nyttDjur, anstall, sagUpp, LON, skotareBehov, inkomstPerMin, riv, kanSatta, geXp } from './sim.js';
 import { ZONER, zonFor } from './data.js';
 import { ART, ARTER, RAR, MARK, MARKER, BYGG, MENY_BYGG, FAMILJ, FAMILJER, xpFor, MAXLVL, upplast, biljett, UPPDRAG, PRIS } from './data.js';
+import { hoppGratis, tagHopp, nivaKort, uppdragGava } from './balans.js';
 import { t, tal, kort, LANG, LANGS, setLang, DEC } from './i18n.js';
 import { styr } from './styr.js';
 import { play, setMuted, isMuted, setMusicOff, isMusicOff, tonSpela } from './sound.js';
@@ -25,6 +26,8 @@ import { laddaFler, flerLista, fler } from './more.js';
 import { VERSION, APP_STORE_ID } from './config.js';
 
 let G = null;
+// vad kort kostar i pengar, med App Stores eget pris (tomt tills det har svarat)
+const kortPris = () => { const p = priceText('ropspaket'); return p ? t('10 kort i butiken: {0}', p) : ''; };
 const artPris = (a) => Math.round(RAR[a.rar].pris * styr.artPris);   // G4: faktorn från servern
 const M = { oppen: null, arg: null, stack: [], t: 0, msg: null, msgT: 0 };
 // en ruta som lagts ovanpå en annan (nytt djur över Ljudtornet/Kläckeriet) stängs tillbaka till den undre
@@ -432,9 +435,11 @@ const DRAW = {
     };
     const extra = (r.kort ? 1 : 0) + (r.guld ? 1 : 0), sw = p.w - extra * 46;
     // tomt torn (p3): «Ladda nu» – ett lockropskort ger en laddning, utan kort öppnas butiken med Lockropspaketet och Allt först
-    if (r.laddning <= 0) button(g, p.x, by, sw, 24, t('Ladda nu'), () => {
+    if (r.laddning <= 0 && !hoppGratis() && kortPris() && eh >= h1 + (inlart(R.fam) ? 10 : 24)) text(g, fit(kortPris(), p.w, 'small'), p.x + p.w, by - 38, { font: 'small', align: 'right', color: C.brown });
+    if (r.laddning <= 0) button(g, p.x, by, sw, 24, fit(t('Ladda nu') + (hoppGratis() ? ' • ' + t('Gratis') : ''), sw - 22, 'small'), () => {
+      if (hoppGratis()) { tagHopp(); r.laddning = 1; persist(); play('belonning'); G.st8?.('hopp_gratis'); return; }
       if (r.kort > 0) { r.kort--; r.laddning = 1; persist(); play('belonning'); say(t('Ett lockropskort laddade tornet')); G.st8?.('ladda_kort'); return; }
-      G.st8?.('ladda_nu'); G.menus.visa('butik', 'rop_tomt');
+      window.balans8?.valutaSlut(); G.st8?.('ladda_nu'); G.menus.visa('butik', 'rop_tomt');
     }, { color: 'gul', icon: 'torn', font: 'small' });
     else button(g, p.x, by, sw, 24, t('Skicka ropet'), () => sk('laddning'), { color: 'lila', icon: 'torn', font: 'small' });
     L.skicka = [p.x, by, sw, 24];
@@ -497,11 +502,12 @@ const DRAW = {
       const borja = () => { M.klAnim = { e, t0: ui.t }; play('agg_spricker'); };
       if (klar) { button(g, cx + 3, cy + 54, cw - 6, 26, t('Kläck!'), borja, { color: 'gul', font: 'small' }); if (i === 0) L.klack0 = [cx + 3, cy + 54, cw - 6, 26]; }
       else {
-        bar(g, cx + 4, cy + 51, cw - 8, 1 - kvar / (ART[e.art] ? RAR[ART[e.art].rar].klack * 60 * (owns('allt') ? 0.5 : 1) : 60), 4, C.sky);
+        bar(g, cx + 4, cy + 51, cw - 8, 1 - kvar / Math.max(1, (e.klar - (e.start || 0)) / 1000), 4, C.sky);
         text(g, fmtTid(kvar), cx + cw / 2, cy + 57, { font: 'small', align: 'center', color: C.brown });
         // «Kläck nu» för ett lockropskort; utan kort leder knappen till butiken
-        button(g, cx + 3, cy + 66, cw - 6, 16, fit(t('Kläck nu'), cw - 10, 'small'), () => {
-          if (!save.rop.kort) { say(t('Inga kort kvar')); play('fel'); G.menus.visa('butik', 'klack_nu'); return; }
+        button(g, cx + 3, cy + 66, cw - 6, 16, fit(hoppGratis() ? t('Gratis') : t('Kläck nu'), cw - 10, 'small'), () => {
+          if (hoppGratis()) { tagHopp(); e.klar = Date.now(); G.st8?.('hopp_gratis'); persist(); borja(); return; }
+          if (!save.rop.kort) { window.balans8?.valutaSlut(); say(t('Inga kort kvar')); play('fel'); G.menus.visa('butik', 'klack_nu'); return; }
           save.rop.kort--; e.klar = Date.now(); G.st8?.('klack_nu'); persist(); borja();
         }, { color: 'gul', font: 'small' });
         if (i === 0) L.klackNu = [cx + 3, cy + 66, cw - 6, 16];
@@ -509,11 +515,12 @@ const DRAW = {
     }
     const dy = (rader - 1) * RH;
     if (save.korg.length) text(g, t('{0} ägg väntar på en plats', save.korg.length), p.x, p.y + 87 + dy, { font: 'small', color: C.brown });
-    else if (k.platser.some((e) => e.klar > Date.now())) text(g, fit(t('Kläck nu kostar 1 lockropskort. Du har {0}.', save.rop.kort), p.w, 'small'), p.x, p.y + 87 + dy, { font: 'small', color: C.brown });
+    else if (k.platser.some((e) => e.klar > Date.now())) text(g, fit(hoppGratis() ? t('Kläck nu') + ': ' + t('Gratis') : t('Kläck nu kostar 1 lockropskort. Du har {0}.', save.rop.kort), p.w, 'small'), p.x, p.y + 87 + dy, { font: 'small', color: C.brown });
     // vildägg
     const oy = p.y + 96 + dy, kol = p.w >= 234 ? 3 : 2, kw = p.w >= 234 ? 78 : Math.floor(p.w / 2);
     text(g, t('Vildägg • chans'), p.x, oy, { font: 'small', color: C.brown });
     odds(null, 0).forEach((o, i) => { const ox = p.x + (i % kol) * kw, yy = oy + 10 + Math.floor(i / kol) * 9; g.fillStyle = RAR[o.rar].farg; g.fillRect(ox, yy, 6, 7); text(g, `${t(RAR[o.rar].namn)} ${(o.p * 100).toFixed(o.p < 0.1 ? 1 : 0).replace('.', DEC)} %`, ox + 9, yy, { font: 'small' }); });
+    if (!hoppGratis() && kortPris() && k.platser.some((e) => e.klar > Date.now())) text(g, fit(kortPris(), p.w, 'small'), p.x, oy + 13 + Math.ceil(odds(null, 0).length / kol) * 11, { font: 'small', color: C.brown });
     button(g, p.x + p.w - 120, p.y + p.h - 24, 120, 24, t('Köp vildägg • {0}', tal(aggPris())), () => {
       if (save.kr < aggPris()) { say(t('Inte tillräckligt med mynt')); play('fel'); return; }
       const a = kopAgg(); if (a) { laggAgg(a, 'kop'); play('kop'); }
@@ -702,9 +709,9 @@ const DRAW = {
       bar(g, p.x + 4, yy + 32, p.w - 80, n / u.mal, 7, klar ? C.green : C.gold);
       text(g, `${n}/${u.mal}`, p.x + p.w - 77, yy + 23, { font: 'small', align: 'right', color: C.brown });
       if (u.tagen) text(g, t('Klart'), p.x + p.w - 34, yy + 26, { font: 'small', align: 'center', color: C.green2 });
-      else button(g, p.x + p.w - 68, yy + rh - 25, 64, 21, '+' + tal(u.kr), () => { u.tagen = true; save.kr += u.kr; geXp(5); persist(); play('belonning'); G.happy('uppdrag'); }, { color: klar ? 'gul' : 'gradde', icon: 'mynt', font: 'small', disabled: !klar });
+      else button(g, p.x + p.w - 68, yy + rh - 25, 64, 21, '+' + tal(u.kr), () => { u.tagen = true; save.kr += u.kr; geXp(5); const kg = uppdragGava(); persist(); play('belonning'); if (kg) say(t('+1 lockropskort')); G.happy('uppdrag'); }, { color: klar ? 'gul' : 'gradde', icon: 'mynt', font: 'small', disabled: !klar });
     });
-    text(g, t('Nya uppdrag i morgon'), p.x + p.w / 2, p.y + p.h - 8, { font: 'small', align: 'center', color: C.grey });
+    text(g, fit(save.uppdrag.kort ? t('Nya uppdrag i morgon') : t('Alla tre klara: +1 lockropskort'), p.w, 'small'), p.x + p.w / 2, p.y + p.h - 8, { font: 'small', align: 'center', color: save.uppdrag.kort ? C.grey : C.lila });
   },
 
   nivaer(g) {
@@ -770,7 +777,7 @@ const DRAW = {
     const erb = !!G.startAktiv?.(), list = butiksOrdning(erb, M.arg === 'rop_tomt' || M.arg === 'klack_nu').filter((k) => k !== 'dekorpaket' || dekorSyns()), vh = p.h - 48, dw = p.w - 28, kbw = 50;
     const besk = (k) => t(PRODUCTS[k].kortText || PRODUCTS[k].desc);
     // namn och köpknapp på första raden, beskrivningen under i hela bredden: alla sex ryms utan att man scrollar
-    const hojd = list.map((k) => 25 + paraH(besk(k), k === 'starter' && erb ? dw - tw(t('{0} kvar', G.startKvar()), 'small') - 12 : dw, 'small', 9) + 3);
+    const hojd = list.map((k) => 25 + paraH(besk(k), dw, 'small', 9) + 3);
     const top = hojd.map((_, i) => hojd.slice(0, i).reduce((a, b) => a + b + 3, 0));
     const sc = ui.scroll('butik', p.x, p.y, p.w, vh, top[list.length - 1] + hojd[list.length - 1]);
     ui.clip(g, p.x, p.y, p.w, vh);
@@ -780,17 +787,16 @@ const DRAW = {
       const erbjuds = k === 'starter' && erb && !agd;
       nine(g, k === 'allt' || erbjuds ? 'lapp' : 'bubbla', p.x, yy, p.w, rh);
       icon(g, pr.icon, p.x + 4, yy + 3);
-      // märket: tiden som är kvar på erbjudandet, annars produktens eget märke
-      const mk = erbjuds ? t('{0} kvar', G.startKvar()) : agd || k === 'starter' ? null : pr.badge ? t(pr.badge) : null;
-      // erbjudandets tid står under köpknappen, andra märken efter namnet
-      const bw2 = mk ? tw(mk, 'small') + 6 : 0, nx = p.x + 24, nmax = p.w - 28 - kbw - 4 - (mk && !erbjuds ? bw2 + 3 : 0);
+      // produktens eget märke efter namnet
+      const mk = agd ? null : pr.badge ? t(pr.badge) : null;
+      const bw2 = mk ? tw(mk, 'small') + 6 : 0, nx = p.x + 24, nmax = p.w - 28 - kbw - 4 - (mk ? bw2 + 3 : 0);
       const nm = fit(t(pr.name), nmax);
       text(g, nm, nx, yy + 6);
       if (mk) {
-        const bx = erbjuds ? p.x + p.w - bw2 - 4 : nx + tw(nm) + 3, by2 = erbjuds ? yy + 23 : yy + 6;
-        g.fillStyle = erbjuds ? C.gold : k === 'allt' ? C.red : C.lila; g.fillRect(bx, by2, bw2, 9); text(g, mk, bx + 3, by2 + 1, { font: 'small', color: erbjuds ? C.ink : C.cream });
+        const bx = nx + tw(nm) + 3, by2 = yy + 6;
+        g.fillStyle = k === 'allt' ? C.red : C.lila; g.fillRect(bx, by2, bw2, 9); text(g, mk, bx + 3, by2 + 1, { font: 'small', color: C.cream });
       }
-      para(g, besk(k), nx, yy + 22, erbjuds ? dw - bw2 - 6 : dw, { font: 'small', color: C.brown, lh: 9 });
+      para(g, besk(k), nx, yy + 22, dw, { font: 'small', color: C.brown, lh: 9 });
       if (agd) text(g, t('Upplåst'), p.x + p.w - kbw / 2 - 4, yy + 8, { align: 'center', color: C.green2, font: 'small' });
       else button(g, p.x + p.w - kbw - 4, yy + 3, kbw, 18, fit(priceText(k) || (canBuy() ? '…' : t('I appen')), kbw - 4, 'small'), async () => {
         const r = await buy(k);
@@ -948,7 +954,7 @@ const DRAW = {
     dim(g, 0.5);
     const e = ui.t - (M.oppnadT || 0);
     konfetti(g, e);
-    const n = M.arg, u = upplast(n).slice(0, 8), rader = Math.max(1, Math.ceil(u.length / 4)), w = PW(200), h = 74 + rader * 56, [x, y0] = center(w, h);
+    const n = M.arg, u = upplast(n).slice(0, 8), rader = Math.max(1, Math.ceil(u.length / 4)), w = PW(200), h = 86 + rader * 56, [x, y0] = center(w, h);
     const studs = e < 0.45 ? Math.round(-60 * (1 - e / 0.45) ** 2 + Math.sin((e / 0.45) * Math.PI) * 6) : 0, y = y0 + studs;
     const p = panel(g, x, y, w, h, t('Nivå {0}!', n), null);
     para(g, u.length ? t('Nytt i parken:') : t('Fler besökare hittar till ditt zoo.'), p.x, p.y, p.w, { align: 'center' });
@@ -964,6 +970,7 @@ const DRAW = {
       text(g, fit(malText([it]), 38, 'small'), cx + 20, cy + 40, { font: 'small', align: 'center' });
     });
     const vidare = nivaVidare(u), by = p.y + p.h - 24;
+    text(g, fit(nivaKort(n) === 1 ? t('+1 lockropskort') : t('+{0} lockropskort', nivaKort(n)), p.w, 'small'), p.x + p.w / 2, by - 11, { font: 'small', align: 'center', color: C.lila });
     if (vidare) {
       const bw = (p.w - 4) >> 1;
       button(g, p.x, by, bw, 24, t('Härligt!'), () => { close(); G.efterNiva?.(n); }, { color: 'gradde', font: 'small' });
@@ -984,8 +991,7 @@ const DRAW = {
     const pr = PRODUCTS.starter, w = PW(260), h = 140, [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Startpaketet'), close);
     icon(g, 'gava', p.x + p.w / 2 - 8, p.y + 2);
     para(g, t(pr.desc), p.x, p.y + 22, p.w, { align: 'center' });
-    const kvar = (save.offered.starter || 0) + 72 * 3600e3 - Date.now();
-    text(g, t('Erbjudandet gäller {0}', fmtTid(kvar / 1000)), p.x + p.w / 2, p.y + 58, { font: 'small', align: 'center', color: C.red });
+    text(g, fit(t('Finns kvar i butiken. Ingen brådska.'), p.w, 'small'), p.x + p.w / 2, p.y + 58, { font: 'small', align: 'center', color: C.brown });
     button(g, p.x + p.w / 2 - 60, p.y + p.h - 24, 120, 24, priceText('starter') || t('I appen'), async () => { const r = await buy('starter'); if (r === 'ok') { play('kop'); close(); G.efterKop?.('starter'); } else if (r === 'web') say(t('Köp finns i appen')); }, { color: 'orange' });
   },
 };

@@ -6,6 +6,7 @@ import { save, persist } from './state.js';
 import { ART, ARTER, BYGG, RAR, PASSAR, PRIS, MARK, xpFor, MAXLVL, biljett, klackPlatser, zonFor } from './data.js';
 import { owns } from './kop.js';
 import { samlarBonus, samlad } from './samling.js';
+import { klackMs } from './balans.js';
 
 export const T = 16;                       // en ruta = 16 bildpunkter
 export const W = 40, H = 28;
@@ -255,7 +256,7 @@ export const klackeri = () => save.obj.find((o) => o.typ === 'klackeri') || null
 export const klackPl = () => klackPlatser(save.lvl, owns('allt') ? 1 : 0);
 export function laggAgg(art, kalla = 'avel') {
   const k = klackeri();
-  if (k && k.platser.length < klackPl()) { k.platser.push({ art, start: Date.now(), klar: Date.now() + RAR[ART[art].rar].klack * 60000 * (owns('allt') ? 0.5 : 1) }); }
+  if (k && k.platser.length < klackPl()) { k.platser.push({ art, start: Date.now(), klar: Date.now() + klackMs(art) }); }
   else save.korg.push({ art });
   rt.hand.onAgg?.(art, kalla);
   persist();
@@ -263,7 +264,7 @@ export function laggAgg(art, kalla = 'avel') {
 export function flyttaFranKorg() {
   const k = klackeri();
   if (!k) return;
-  while (save.korg.length && k.platser.length < klackPl()) { const a = save.korg.shift(); k.platser.push({ art: a.art, start: Date.now(), klar: Date.now() + RAR[ART[a.art].rar].klack * 60000 * (owns('allt') ? 0.5 : 1) }); }
+  while (save.korg.length && k.platser.length < klackPl()) { const a = save.korg.shift(); k.platser.push({ art: a.art, start: Date.now(), klar: Date.now() + klackMs(a.art) }); }
 }
 // ett ägg som är klart: knacka på det → djuret till «Väntande djur»
 export function klack(i) {
@@ -519,8 +520,10 @@ export function tick(dt) {
     save.betyg = rt.betyg;
   }
   // nya besökare vid grinden
-  if (rt.grindKopplad && rt.dragning > 0) {
-    const perMin = Math.min(40, 3 + rt.dragning * 0.45 * (0.5 + rt.betyg / 5));
+  // de tre första besökarna är nyfikna och kommer så fort gången är dragen, innan några djur finns
+  const nyfikna = (save.stat.besok || 0) < 3 && rt.dragning <= 0 && save.mark.reduce((n, m) => n + (m === 'gang'), 0) > 6;
+  if (rt.grindKopplad && (rt.dragning > 0 || nyfikna)) {
+    const perMin = nyfikna ? 9 : Math.min(40, 3 + rt.dragning * 0.45 * (0.5 + rt.betyg / 5));
     const tak = Math.min(90, 12 + Math.round(rt.dragning * 0.9));
     spawnAck += dt * perMin / 60;
     while (spawnAck >= 1) {
