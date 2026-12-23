@@ -8,6 +8,11 @@
 - När 1.2 är godkänd: gör om bilderna i produktsidetestet (se BESLUT.md 23 dec) innan testet startas.
 - Den gamla grafiken finns i git före 1.0.31.
 
+**Nästa steg (23 dec, inget pågår):**
+1. Vänta på Apples svar om 1.2 (5a229978) och Dekorpaketet (5fce0acb).
+2. När 1.2 är godkänd: `node tools/storebilder.mjs --ppo`, sedan `asc-ppo skapa --om`, och först därefter startas produktsidetestet.
+3. `C:\GamesProjects\_pz-fore` (kopia av gamla koden) kan tas bort när Carl har sagt ja.
+
 Pixel Zoo är en djurpark i pixelstil. Spelaren bygger gångar och inhägnader och lockar djur med ljudrop från
 Ljudtornet. Fåglar och kräldjur kläcks i Kläckeriet. App: io.eightbitcat.pixelzoo, ASC-id 6847596953.
 Repot är D:\GamesProjects\pixel-zoo (junction till C:\GamesProjects\pixel-zoo) och på GitHub 8bitcat/pixel-zoo
