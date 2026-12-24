@@ -29,7 +29,7 @@ const SFX = {
 };
 // djurens egna läten (djur_<art>), kommer med GPU-jobbet; saknas filen spelas reserven
 const DJURLJUD = ['get', 'anka', 'zebra', 'lejon', 'elefant', 'apa', 'pingvin', 'varg', 'uggla', 'papegoja', 'bjorn', 'sal'];
-const DJURALIAS = { kanin: 'get', alpacka: 'get', kanguru: 'get', okapi: 'zebra', giraff: 'zebra', flamingo: 'anka', guldpafagel: 'papegoja', lemur: 'apa', gorilla: 'apa', tiger: 'lejon', snoleopard: 'lejon', isbjorn: 'bjorn', panda: 'bjorn', rodpanda: 'bjorn' };
+const DJURALIAS = { kanin: 'get', alpacka: 'get', kanguru: 'get', okapi: 'zebra', giraff: 'zebra', flamingo: 'anka', guldpafagel: 'papegoja', kasuar: 'papegoja', lemur: 'apa', gorilla: 'apa', tiger: 'lejon', snoleopard: 'lejon', isbjorn: 'bjorn', panda: 'bjorn', rodpanda: 'bjorn' };
 for (const d of DJURLJUD) SFX['djur_' + d] = { f: 'djur_' + d, v: 0.5, j: 0.06 };
 const LOOPS = { zoo: { f: 'zoo_dag', v: 0.18 } };
 const MUSIC = { meny: { f: 'musik_meny', v: 0.3 }, park: { f: 'musik_park', v: 0.24 } };

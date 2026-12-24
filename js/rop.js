@@ -104,10 +104,20 @@ export function skicka(fam, toner, med = 'laddning') {
 }
 // vildägg i kläckeriet: pris och odds
 export const aggPris = () => Math.round((300 + save.lvl * 120) * styr.aggPris);
+// Ny art-garantin: efter AGG_GARANTI - 1 vildägg i rad utan en ny art är nästa ägg alltid en art man saknar (den vanligaste först).
+export const AGG_GARANTI = 9;
+const pagaende = () => new Set([...(save.obj.find((o) => o.typ === 'klackeri')?.platser || []), ...save.korg].map((e) => e.art));
+const okandaAgg = () => { const pa = pagaende(); return ARTER.filter((a) => a.via === 'agg' && a.lvl <= save.lvl && !save.kand[a.id] && !pa.has(a.id)).sort((a, b) => a.rar - b.rar); };
+export const nyArtOm = () => (okandaAgg().length ? Math.max(1, AGG_GARANTI - (save.aggTom || 0)) : 0);   // 0 = inget nytt att få just nu
+// gåvans ägg: nästa art man saknar, även om den låses upp på en senare nivå (null = man har alla)
+export const saknadeAgg = () => { const pa = pagaende(); return ARTER.filter((a) => a.via === 'agg' && !save.kand[a.id] && !pa.has(a.id)).sort((a, b) => a.lvl - b.lvl); };
+export const nastaAgg = () => saknadeAgg()[0] || null;
 export function kopAgg() {
   if (save.kr < aggPris()) return null;
   save.kr -= aggPris();
-  const a = dra(odds(null, 0));
+  const nya = okandaAgg(); let a = dra(odds(null, 0));
+  if (nya.length && !nya.includes(a) && nyArtOm() <= 1) a = nya[0];
+  save.aggTom = !nya.length || nya.includes(a) ? 0 : (save.aggTom || 0) + 1;
   persist();
   return a.id;
 }

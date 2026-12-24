@@ -220,6 +220,30 @@ const papegoja = djur(19, 21, (F, f, G) => {
   if (sov || f === 1) F.pxs(INK, hx + 1, hy, hx + 2, hy); else { F.px(hx + 1, hy - 0.4, INK); F.px(hx + 1, hy + 0.6, INK); F.px(hx + 2, hy - 0.4, 0xf6c840); } if (at) mat(F, 15, G, 'gras');
 });
 
+// ---------- kasuar ----------
+const KA = { p: ramp(0x54465c, 5, { dark: 0.36, lite: 0.26 }), h: ramp(0x3f86c8), r: ramp(0xe04a40), k: ramp(0xc8a070), b: ramp(0xa89884) };
+const kasuar = djur(25, 34, (F, f, G) => {
+  const sov = f === 5, at = f === 4, b = gupp(f), y = sov ? G - 5 : G - 13 + b, g = gait(f);
+  const lem = (x, fx, lyft, dl) => { F.part({ shadow: false }); const ky = (y + G) / 2 + 1.6; F.cap(x, y + 3, x - 0.8, ky, 1.9, 1, KA.p, { dl }); F.cap(x - 0.8, ky, fx, G - 1 - lyft, 0.9, 0.8, KA.b, { dl }); F.pxs(KA.b[dl ? 3 : 2], fx, G - lyft, fx + 1, G - lyft, fx + 2, G - lyft); };
+  if (!sov) { lem(11.6, 11.4 - g * 2.4, f === 7 ? 3 : 0, -0.5); lem(8.6, 8.4 + g * 2.4, f === 6 ? 3 : 0, 0); }
+  // kroppen: en rund svart fjäderboll med hängande tofsar
+  F.part(); F.kedja([[4.6, y + 1.6, 2.8], [8.6, y - 0.6, 5.2], [13, y, 4.4]], KA.p);
+  F.kedja([[3.6, y + 2, 1.6], [1.8, y + 4.4 + (f === 1 ? -1 : 0), 0.8]], KA.p);
+  F.pxs(KA.p[1], 6, y - 3, 7, y - 3, 10, y - 3, 5, y - 1, 9, y - 1, 12, y - 1); F.pxs(KA.p[3], 5, y + 2, 5, y + 3, 8, y + 2, 8, y + 3, 11, y + 2, 11, y + 3);
+  let hx, hy, N;
+  if (at) { hx = 19; hy = G - 5; N = [[14.6, y - 1.4, 2.6], [17.8, y - 1, 1.7], [18.8, G - 7, 1.4]]; }
+  else if (sov) { hx = 17.4; hy = y - 4; N = [[14.4, y - 1, 2.4], [17, y - 2, 1.7]]; }
+  else { hx = 17.6; hy = y - 11.4; N = [[14.2, y - 2, 2.7], [16, y - 5.4, 1.7], [16.6, y - 9, 1.4]]; }
+  F.part({ shadow: false }); F.kedja(N, KA.h);
+  if (!sov) { const [nx, ny] = N[1]; F.pxs(KA.r[1], nx - 1, ny - 1, nx - 1, ny); F.part({ shadow: false }); F.cap(nx + 1.6, ny + 0.4, nx + 1.8, ny + 2.6, 0.8, 0.9, KA.r); }
+  // hjälmen, huvudet och näbben
+  F.part(); F.kedja([[hx - 0.4, hy - 2, 1.7], [hx - 1, hy - 4.6, 1.2]], KA.k);
+  F.part({ line: false }); F.ell(hx, hy, 2.5, 2.1, KA.h);
+  F.part(); if (at) F.kedja([[hx + 1.4, hy + 1.8, 1], [hx + 2, hy + 3.6, 0.6]], KA.b); else F.kedja([[hx + 2.6, hy + 0.4, 1], [hx + 4.8, hy + 1, 0.6]], KA.b);
+  oga(F, hx - 0.4, hy - 1, sov || f === 1, { b: 1, h: 2 });
+  if (at) mat(F, 22, G, 'gras');
+});
+
 // ---------- okapi ----------
 const OK = { p: ramp(0x7c3e30, 5, { lite: 0.38 }), v: ramp(0xfff0dc), m: ramp(0x4c2c2c), a: ramp(0xd0a888) };
 const okapi = djur(31, 34, (F, f, G) => {
@@ -326,7 +350,7 @@ const delfin = djur(35, 20, (F, f, G) => {
   if (hopp) F.pxs(0xe8f8fc, 7, G - 3, 25, G - 4, 27, G - 2); if (at) mat(F, 32 - 2, G - 6, 'fisk');
 });
 
-export const DJUR_2 = { rodpanda, uggla, pingvin, varg, sal, sjolejon, delfin, krokodil, skoldpadda, lemur, papegoja, isbjorn, panda, gorilla, tiger, snoleopard, okapi, guldpafagel };
+export const DJUR_2 = { rodpanda, uggla, pingvin, varg, sal, sjolejon, delfin, krokodil, skoldpadda, lemur, papegoja, kasuar, isbjorn, panda, gorilla, tiger, snoleopard, okapi, guldpafagel };
 
 // ---------- äggen: 10×12, ruta 0 helt, ruta 1 med en spricka (menus.js aggKlacks ritar fler sprickor ovanpå) ----------
 import { Form } from './djurkit.js';
@@ -346,6 +370,7 @@ export const AGG = {
   uggla: agg(0xf6e8d0, [[5, 4, 0xb8885c], [3, 7, 0xb8885c], [6, 7, 0xb8885c, 2], [5, 9, 0xb8885c]], 1),
   krokodil: agg(0xe0e4c0, [[3, 7, 0x9cac6c, 2], [6, 5, 0x9cac6c], [5, 9, 0x9cac6c]]),
   papegoja: agg(0xfcd8cc, [[5, 4, 0xe8604c, 2], [3, 7, 0x5a90dc], [6, 8, 0xf6c840], [4, 9, 0xe8604c]]),
+  kasuar: agg(0x9ccc8c, [[5, 4, 0x5c9c6c, 2], [2, 7, 0x5c9c6c], [6, 7, 0x5c9c6c, 2], [4, 9, 0x5c9c6c]], 1),
   guldpafagel: agg(0xf6c848, [[5, 4, 0x38b0b0, 2], [2, 7, 0x38b0b0, 2], [6, 7, 0x3a78c8], [4, 9, 0x38b0b0]]),
   komodo: agg(0xe0d0a8, [[3, 5, 0x9c8c5c], [5, 7, 0x9c8c5c, 2], [2, 8, 0x9c8c5c], [6, 9, 0x9c8c5c]]),
 };

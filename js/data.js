@@ -36,7 +36,7 @@ export const FAMILJER = Object.keys(FAMILJ);
 export const ZONER = {
   savann: { namn: 'Savannen', arter: ['surikat', 'zebra', 'giraff', 'lejon', 'elefant'], farg: ['#f6d050', '#d8a030'] },
   arktis: { namn: 'Arktis', arter: ['pingvin', 'sal', 'isbjorn'], farg: ['#b8d8ff', '#5a90dc'] },
-  djungel: { namn: 'Djungeln', arter: ['lemur', 'papegoja', 'gorilla', 'tiger', 'okapi'], farg: ['#86c04a', '#4c8a36'] },
+  djungel: { namn: 'Djungeln', arter: ['lemur', 'papegoja', 'gorilla', 'tiger', 'okapi', 'kasuar'], farg: ['#86c04a', '#4c8a36'] },
 };
 export const zonFor = (art) => Object.keys(ZONER).find((z) => ZONER[z].arter.includes(art)) || null;
 
@@ -68,6 +68,7 @@ export const ARTER = [
   { id: 'panda', namn: 'Jättepanda', rar: 3, via: 'rop', fam: 'bjorn', mark: 'skog', lvl: 12, rum: 9, flock: [1, 2], drag: 36, mat: 'vaxt' },
   { id: 'gorilla', namn: 'Gorilla', rar: 3, via: 'rop', fam: 'apa', mark: 'djungel', lvl: 13, rum: 10, flock: [2, 5], drag: 32, mat: 'vaxt' },
   { id: 'tiger', namn: 'Tiger', rar: 3, via: 'rop', fam: 'rov', mark: 'djungel', lvl: 14, rum: 12, flock: [1, 2], drag: 36, mat: 'kott' },
+  { id: 'kasuar', namn: 'Kasuar', rar: 3, via: 'agg', mark: 'djungel', lvl: 17, rum: 8, flock: [1, 2], drag: 36, mat: 'vaxt' },
   { id: 'snoleopard', namn: 'Snöleopard', rar: 4, via: 'rop', fam: 'rov', mark: 'is', lvl: 16, rum: 12, flock: [1, 2], drag: 60, mat: 'kott' },
   { id: 'okapi', namn: 'Okapi', rar: 4, via: 'rop', fam: 'hov', mark: 'djungel', lvl: 17, rum: 10, flock: [1, 3], drag: 56, mat: 'vaxt' },
   { id: 'guldpafagel', namn: 'Guldpåfågel', rar: 4, via: 'agg', mark: 'ang', lvl: 18, rum: 4, flock: [1, 4], drag: 58, mat: 'vaxt' },
@@ -146,7 +147,9 @@ export const PRIS = { gang: 5, staket: 10, mark: 4, riv: 0.5 };
 export const MAXLVL = 20;
 // Kravet är en tabell sedan balansen 22 dec: nivå 2 och 3 som förut, sedan ungefär en nivå om dagen och nivå 20 efter tre veckor.
 export const xpFor0 = (n) => Math.round(30 * Math.pow(n - 1, 1.75));      // kurvan till och med 1.0.31 (bara för gamla sparfiler)
-const XP = [0, 0, 30, 101, 233, 480, 900, 1800, 3100, 4600, 6200, 7600, 9000, 10700, 12400, 14500, 17600, 21500, 25500, 34000, 45000];
+const XP = [0, 0, 30, 101, 233, 480, 900, 1800, 3100, 4600, 6200, 7600, 9000, 10700, 12400, 14500, 17600, 20700, 25500, 34000, 45000];
+// nivå 20 (kasuaren, 1.0.35): 56 000 för nya parker, 45 000 för dem som startade förut (save.xpv 2)
+export const satXp20 = (gammal) => { XP[20] = gammal ? 45000 : 56000; };
 export const xpFor = (n) => XP[Math.max(0, Math.min(MAXLVL, n))];
 export function upplast(n) {
   const ut = [];

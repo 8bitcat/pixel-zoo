@@ -9,6 +9,8 @@ const KEY = 'pixelzoo.gavor';
 export const CARDS = [
   { coins: 300 }, { coins: 400 }, { coins: 200, kort: 1 }, { coins: 600 }, { mystery: true }, { coins: 800 }, { coins: 1500, guld: 1, big: true },
 ];
+// från och med andra veckan ligger det också ett ägg med en art man saknar i korten dag 3, 6 och 7 (alltså dag 10, 13 och 14)
+export const nyttAgg = (ix) => gv.weeks >= 1 && (ix === 2 || ix === 5 || ix === 6);
 export const MILESTONES = [{ n: 3, coins: 500 }, { n: 7, coins: 1500 }, { n: 14, coins: 3000 }, { n: 30, coins: 8000 }];
 function read() { try { return { ix: 0, last: '', streak: 0, freeze: 1, best: 0, weeks: 0, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ix: 0, last: '', streak: 0, freeze: 1, best: 0, weeks: 0 }; } }
 export const gv = read();
@@ -39,7 +41,7 @@ export function claim(now = Date.now()) {
   gv.last = today; gv.best = Math.max(gv.best, gv.streak);
   if (gv.streak % 7 === 0) gv.freeze = Math.min(2, gv.freeze + 1);
   const ix = gv.ix % 7, card = CARDS[ix];
-  const out = { card, ix, coins: card.coins || 0, streak: gv.streak, usedFreeze, milestone: null };
+  const out = { card, ix, coins: card.coins || 0, streak: gv.streak, usedFreeze, milestone: null, nyttAgg: nyttAgg(ix) };
   if (card.mystery) {
     let h = 0; for (const c of today) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const m = h % 3;

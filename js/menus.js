@@ -11,14 +11,14 @@ import { hoppGratis, tagHopp, nivaKort, uppdragGava } from './balans.js';
 import { t, tal, kort, LANG, LANGS, setLang, DEC } from './i18n.js';
 import { styr } from './styr.js';
 import { play, setMuted, isMuted, setMusicOff, isMusicOff, tonSpela } from './sound.js';
-import { CARDS, gv, giftReady, claim, streakNow } from './gavor.js';
+import { CARDS, gv, giftReady, claim, streakNow, nyttAgg } from './gavor.js';
 import { PRODUCTS, ORDER, owns, butiksOrdning } from './kop.js';
 import { buy, restore, priceText, canBuy } from './shop.js';
 // Dekorpaketet (p8) syns först när App Store har svarat med priset (köpet godkänt), eller när det redan är köpt
 const dekorSyns = () => owns('dekorpaket') || !!priceText('dekorpaket');
 import { vinterAktiv, vinter, VUPP, vuppN, vuppKlar, dagarKvar, isbjornLvl } from './vinter.js';
 import { GRUPPER, gruppArter, gruppNamn, antalKand, samlad, BONUS } from './samling.js';
-import { ladda, ladMax, nastaLaddning, prova, skicka, odds, familjOppen, familjLvl, inlart, facit, TONER, LANGD, aggPris, kopAgg, dagensSpar } from './rop.js';
+import { ladda, ladMax, nastaLaddning, prova, skicka, odds, familjOppen, familjLvl, inlart, facit, TONER, LANGD, aggPris, kopAgg, nyArtOm, nastaAgg, saknadeAgg, dagensSpar } from './rop.js';
 import { valjVerktyg, verktyg, centrera, malText, L } from './game.js';
 import { notisOn, setNotis, notisAvailable, askOnce, declineAsk } from './notify.js';
 import { V, nameText, addFriend, removeFriend, loadFriends } from './vanner.js';
@@ -519,6 +519,7 @@ const DRAW = {
     // vildägg
     const oy = p.y + 96 + dy, kol = p.w >= 234 ? 3 : 2, kw = p.w >= 234 ? 78 : Math.floor(p.w / 2);
     text(g, t('Vildägg • chans'), p.x, oy, { font: 'small', color: C.brown });
+    if (nyArtOm()) text(g, fit(t('Ny art inom {0} ägg', nyArtOm()), p.w, 'small'), p.x + p.w, p.y + p.h - 34, { font: 'small', align: 'right', color: C.green2 });
     odds(null, 0).forEach((o, i) => { const ox = p.x + (i % kol) * kw, yy = oy + 10 + Math.floor(i / kol) * 9; g.fillStyle = RAR[o.rar].farg; g.fillRect(ox, yy, 6, 7); text(g, `${t(RAR[o.rar].namn)} ${(o.p * 100).toFixed(o.p < 0.1 ? 1 : 0).replace('.', DEC)} %`, ox + 9, yy, { font: 'small' }); });
     if (!hoppGratis() && kortPris() && k.platser.some((e) => e.klar > Date.now())) text(g, fit(kortPris(), p.w, 'small'), p.x, oy + 13 + Math.ceil(odds(null, 0).length / kol) * 11, { font: 'small', color: C.brown });
     button(g, p.x + p.w - 120, p.y + p.h - 24, 120, 24, t('Köp vildägg • {0}', tal(aggPris())), () => {
@@ -748,7 +749,7 @@ const DRAW = {
   // ---------- dagens gåva ----------
   gava(g) {
     const w = PW(240), h = 196, [x, y] = center(w, h), p = panel(g, x, y, w, h, t('Dagens gåva'), close);
-    const klar = giftReady(), cw = Math.floor((p.w - 9) / 4), dag = gv.ix % 7;
+    const klar = giftReady(), cw = Math.floor((p.w - 9) / 4), dag = gv.ix % 7, ny = saknadeAgg();
     CARDS.forEach((c, i) => {
       const r = i < 4 ? 0 : 1, kol = i < 4 ? i : i - 4, rx = r ? p.x + Math.floor((p.w - (3 * cw + 6)) / 2) : p.x;
       const cx = rx + kol * (cw + 3), cy = p.y + r * 58, idag = i === dag;
@@ -757,6 +758,7 @@ const DRAW = {
       icon(g, c.mystery ? 'gava' : c.guld ? 'guldbiljett' : c.kort ? 'kort' : 'mynt', cx + cw / 2 - 8, cy + 14);
       text(g, c.mystery ? '?' : kort(c.coins), cx + cw / 2, cy + 33, { font: 'small', align: 'center' });
       if (c.kort || c.guld) text(g, c.guld ? '+' + t('guld') : '+' + c.kort, cx + cw / 2, cy + 43, { font: 'small', align: 'center', color: C.lila });
+      if (i >= dag && nyttAgg(i) && ny.length) blit(g, spr('agg', ny.shift().id, 0), cx + cw - 12, cy + 13);
       if (i < dag) { g.fillStyle = 'rgba(255,244,220,.5)'; g.fillRect(cx + 1, cy + 1, cw - 2, 53); icon(g, 'bock', cx + cw / 2 - 8, cy + 20); }
     });
     const st = streakNow();
@@ -764,8 +766,9 @@ const DRAW = {
     button(g, p.x, p.y + p.h - 24, p.w, 24, klar ? t('Ta emot') : t('Kom tillbaka i morgon'), () => {
       const r = claim(); if (!r) return;
       if (r.agg) laggAgg(ARTER.filter((a) => a.via === 'agg' && a.lvl <= save.lvl)[0].id, 'gava');
+      const na = r.nyttAgg && nastaAgg(); if (na) laggAgg(na.id, 'gava');
       play('belonning'); G.st8?.('gava_tagen');
-      say(t('+{0} mynt', tal(r.coins)) + (r.kort ? ' • ' + t('+{0} lockropskort', r.kort) : '') + (r.guld ? ' • ' + t('+1 guldkort') : '') + (r.agg ? ' • ' + t('+1 ägg') : ''));
+      say(t('+{0} mynt', tal(r.coins)) + (r.kort ? ' • ' + t('+{0} lockropskort', r.kort) : '') + (r.guld ? ' • ' + t('+1 guldkort') : '') + (r.agg || na ? ' • ' + t('+1 ägg') : ''));
       G.happy('gava');
     }, { color: klar ? 'gul' : 'gradde', icon: 'gava', disabled: !klar });
   },
